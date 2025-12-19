@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background-image: url(imgs/theme.jpeg);
+            background-repeat: no-repeat;
+            background-size: cover;
+        }
+        h2 {
+            font-size: 40px;
+            padding-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <ol>
+            <li><a href="index.html"><img src="imgs/logo1.jpeg" alt="sndlogo" class="logo"></a></li>
+            <a href="Main.html"><li class="list-text">Home</li></a>
+            <li class="list-text2">Get Products</li>
+            <a href="index.html#about"><li class="list-text">About Us</li></a>
+            <a href="index.html#Contact"><li style="float: right;">Contact Us</li></a>
+        </ol>
+    </div>
+    <div class="form-container">
+
+    <section >
+
+
+    <h2>Sound Equipment Request</h2>
+    <form id="equipmentForm" action="https://formsubmit.co/inioluwaogunlowo@gmail.com" method="POST">
+
+      <br><br><br>
+      
+      <!-- Buy or Rent -->
+      <label>Would you like to:</label>
+      <div class="radio-group">
+        <label><input type="radio" name="purchase-type" value="buy" required> Buy</label>
+        <label><input type="radio" name="purchase-type" value="rent"> Rent</label>
+      </div>
+
+      <!-- Equipment Category (Multiple Selection) -->
+      <label>Select Equipment Categories:</label>
+      <div class="checkbox-group">
+        <label><input type="checkbox" name="equipment[]" value="Speakers"> Speakers</label>
+        <label><input type="checkbox" name="equipment[]" value="Microphones"> Microphones</label>
+        <label><input type="checkbox" name="equipment[]" value="Mixing Consoles"> Mixing Consoles</label>
+        <label><input type="checkbox" name="equipment[]" value="Amplifiers"> Amplifiers</label>
+        <label><input type="checkbox" name="equipment[]" value="Lighting Equipment"> Lighting Equipment</label>
+      </div>
+      <br>
+      <br>
+      <!-- User Info -->
+      <label for="name">Full Name:</label>
+      <input type="text" id="name" name="name" required>
+      <br>
+      <br>
+      <br>
+      <label for="organisation">Organisation:</label>
+      <input type="text" id="organisation" name="organisation">
+      <br>
+      <br>
+      <br>
+      <label for="email">Email Address:</label>
+      <input type="email" id="email" name="email" required>
+      <br>
+      <br>
+      <br>
+      <label for="phone">Phone Number:</label>
+      <input type="tel" id="phone" name="phone" required>
+      <br>
+      <br>
+      <button class="btn" type="submit">Submit Request</button>
+    </form>
+
+    
+
+    <!-- Success Message -->
+    <div id="successMessage" style="display: none;">
+      <p>✅ Thank you! We’ve received your request. You will get an email or call within 24 hours.</p>
+    </div>
+  </section>
+  </div>
+
+  <br><br><br><br><br><br><br><br><br><br><br><br><br><br><br>
+
+  <script>
+    document.getElementById("equipmentForm").addEventListener("submit", function(event) {
+      event.preventDefault(); 
+      document.getElementById("successMessage").style.display = "block";
+      setTimeout(() => {
+        event.target.submit();
+      }, 2000);
+    });
+  </script>
+   
+
+    <div>
+        <!--Back to Contact Us (Button)-->
+    </div>
+    
+    
+    
+</body>
+</html>

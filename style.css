@@ -1,0 +1,333 @@
+a {
+    text-decoration: none;
+    color: inherit;
+
+}
+
+ 
+
+body {
+    background-image: url(imgs/bground1.jpg);
+    background-attachment: scroll;
+    background-size: cover;
+    font-family: Arial, Helvetica, sans-serif;
+    color: whitesmoke;
+    margin:  0;
+}
+
+.btn {
+    border: 1px solid;
+    border-radius: 5px;
+    background-color: darkviolet;
+    color: whitesmoke;
+    margin-top: 30px;
+    padding: 15px;
+    font-size: 20px;
+
+    transition: transform 0.3s ease;
+}
+
+.btn:hover {
+    background-color: violet;
+    -webkit-transform: translateY(-4px);
+    transform: translateY(-4px);
+
+}
+
+.contact-card {
+    text-align: center;
+}
+
+.des1 {
+    background-image: url(imgs/service3.webp);
+    height: 700px;
+    background-size: cover;
+    background-repeat: no-repeat;
+    text-align: center;
+}
+
+.des1nobg {
+   
+    height: 700px;
+    background-size: cover;
+    background-repeat: no-repeat;
+    text-align: center;
+}
+
+.des2 {
+    background-image: url(imgs/consultx.jpg);
+    background-repeat: no-repeat;
+    background-size: cover;
+    height: max-content;
+}
+
+
+
+
+.final {
+    height: 300px;
+    background-color: black;
+    color: antiquewhite;
+
+}
+
+hr {
+    width: 50%;
+    border-top: 5px dotted whitesmoke;
+    border-bottom: none;
+    
+}
+
+h1 {
+    margin: 0;
+    padding: 100px 0;
+    font-size: 80px;
+}
+
+h2 {
+    margin: 0;
+    padding: 60px ;
+    padding-bottom: 0;
+    font-size: 30px;
+    display: inline-block;
+}
+
+
+li {
+    margin: 0;
+    display: inline;
+    padding: 20px;
+    
+}
+
+
+
+.list-text {
+    position: relative;
+    top: 20px;
+}
+.list-text2 {
+    position: relative;
+    top: 20px;
+    background-color: whitesmoke;
+    color: #531520;
+    border-radius: 1px;
+}
+
+
+.list-text:hover {
+    background-color: whitesmoke;
+    color: #531520;
+    border-radius: 1px;
+}
+.logo{
+    height: 60px;
+    border-radius: 40%;
+    float: left;
+}
+
+.navbar{
+    margin: 0;
+    background-color: #00162a;
+    position: fixed;
+    width: 100%;
+    z-index: 3;
+
+    text-align: center;
+}
+
+ol {
+    list-style-type: none;
+    margin: 0;
+    display: block;
+    padding: 0;
+}
+
+
+
+
+
+/* this is the form styles    */
+
+body {
+  background-color: #121212;
+  color: #e0e0e0;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+.form-container {
+  max-width: 900px;
+  margin: 0px auto;
+  padding: 30px;
+  background-color: #1e1e1e;
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.6);
+  position: relative;
+  top: 100px;
+}
+
+
+
+label {
+  display: inline;
+  margin-top: 15px;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+input {
+    display: inline;
+    margin-left: 10px;
+}
+
+input, select, textarea {
+  width: 60%;
+  padding: 10px;
+  border: none;
+  border-radius: 5px;
+  background-color: #2a2a2a;
+  color: #ffffff;
+  font-size: 14px;
+
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border: 1px solid #4caf50;
+}
+
+.radio-group, .checkbox-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+.radio-group label,
+.checkbox-group label {
+  background: #2a2a2a;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.radio-group input,
+.checkbox-group input {
+  margin-right: 8px;
+}
+
+
+#successMessage {
+  margin-top: 20px;
+  background: #2e7d32;
+  color: white;
+  padding: 15px;
+  border-radius: 5px;
+  text-align: center;
+}
+
+
+/* code for grid page */
+
+#services {
+  padding: 50px 20px;
+  text-align: center;
+}
+
+#services h2 {
+  font-size: 2em;
+  margin-bottom: 15px;
+}
+
+#services .intro {
+  max-width: 700px;
+  margin: 0 auto 40px;
+  font-size: 1.1em;
+  color: whitesmoke;
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+ justify-items: center;
+
+}
+
+.services-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  
+  justify-items: center;
+}
+
+.service-box {
+  background: #00162b;
+  color: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease;
+  
+  text-align: center;
+  max-width: 400px;
+}
+
+.service-box:hover {
+  transform: translateY(-5px);
+}
+
+.service-box h3 {
+  margin-bottom: 10px;
+  font-size: 1.2em;
+  color: white;
+}
+
+.service-box p {
+  font-size: 0.95em;
+  color: white;
+}
+
+
+
+/* Responsive for smaller screens */
+@media (max-width: 768px) {
+  .services-grid {
+    
+    display: block;
+    
+  }
+
+  .services-grid2 {
+    
+    display: block;
+
+    
+  }
+
+  .service-box {
+    margin-bottom: 30px;
+  }
+  
+  h1 {
+    font-size: 40px;
+  }
+  p {
+    font-size: 10px;
+  }
+
+  .list-text {
+    display: none;
+  }
+
+  .list-text2 {
+    display: none;
+    margin: 0;
+  }
+
+}
+
+
