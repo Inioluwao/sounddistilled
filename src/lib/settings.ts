@@ -1,0 +1,28 @@
+import { db } from "./db";
+
+/** Settings the client can change in Admin › Settings, with their defaults. */
+export const SETTING_DEFAULTS = {
+  /** What the shop calls products sourced outside official stores. Approved by Nix on 2026-12-19; changeable in Admin › Settings. */
+  nonOfficialLabel: "Non-official stock",
+  officialLabel: "Official",
+} as const;
+
+export type SettingKey = keyof typeof SETTING_DEFAULTS;
+
+export async function getSettings(): Promise<Record<SettingKey, string>> {
+  const rows = await db.setting.findMany();
+  const out = { ...SETTING_DEFAULTS } as Record<SettingKey, string>;
+  for (const row of rows) if (row.key in out) out[row.key as SettingKey] = row.value;
+  return out;
+}
+
+export const PRODUCT_SOURCES = ["OFFICIAL", "NON_OFFICIAL"] as const;
+export type ProductSource = (typeof PRODUCT_SOURCES)[number];
+
+/**
+ * Labels used inside the admin portal. Nix asked for the portal to say
+ * "Non-official stock (black market)" while the shop shows only the setting.
+ */
+export function adminSourceLabels(settings: Record<SettingKey, string>) {
+  return { official: settings.officialLabel, nonOfficial: `${settings.nonOfficialLabel} (black market)` };
+}

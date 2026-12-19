@@ -1,0 +1,260 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { checkImage, filesFrom, imageKey } from "@/lib/images";
+import { parseAmount } from "@/lib/money";
+import { slugify } from "@/lib/slug";
+import { getStorage } from "@/lib/storage";
+import { uniqueSlug } from "@/lib/unique-slug";
+
+export type ProductFormState = {
+  errors?: Partial<Record<string, string>>;
+  message?: string;
+  saved?: boolean;
+};
+
+const productSchema = z.object({
+  name: z.string().trim().min(1, "Please enter the product name.").max(200),
+  slug: z.string().trim().max(100).optional(),
+  sku: z.string().trim().max(80).optional(),
+  description: z.string().trim().max(20000).optional(),
+  productType: z.string().trim().max(120).optional(),
+  brandId: z.string().optional(),
+  seriesId: z.string().optional(),
+  status: z.enum(["DRAFT", "PUBLISHED"]),
+  featured: z.boolean(),
+  source: z.enum(["OFFICIAL", "NON_OFFICIAL"]),
+  stock: z.number({ error: "Stock must be a whole number." }).int("Stock must be a whole number.").min(0, "Stock can't be below 0."),
+});
+
+const empty = (v: string | undefined) => (v && v.length > 0 ? v : null);
+
+/** Read and check the product fields shared by create and edit. */
+async function readProduct(formData: FormData, productId?: string) {
+  const errors: Record<string, string> = {};
+  const stockText = String(formData.get("stock") ?? "").trim();
+  const parsed = productSchema.safeParse({
+    name: String(formData.get("name") ?? ""),
+    slug: String(formData.get("slug") ?? ""),
+    sku: String(formData.get("sku") ?? ""),
+    description: String(formData.get("description") ?? ""),
+    productType: String(formData.get("productType") ?? ""),
+    brandId: String(formData.get("brandId") ?? ""),
+    seriesId: String(formData.get("seriesId") ?? ""),
+    status: formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
+    featured: formData.get("featured") === "on",
+    source: formData.get("source") === "NON_OFFICIAL" ? "NON_OFFICIAL" : "OFFICIAL",
+    stock: stockText === "" ? 0 : Number(stockText),
+  });
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) errors[String(issue.path[0])] ??= issue.message;
+  }
+
+  const price = parseAmount(formData.get("price"));
+  if (price === null || Number.isNaN(price)) errors.price = "Enter a price, for example 150000 or 150000.50.";
+  const compareAtPrice = parseAmount(formData.get("compareAtPrice"));
+  if (Number.isNaN(compareAtPrice)) errors.compareAtPrice = "Enter an amount, or leave it empty.";
+
+  if (!parsed.success || Object.keys(errors).length) return { errors } as const;
+  const data = parsed.data;
+
+  // Brand and series must exist, and a series must belong to the chosen brand.
+  let brandId = empty(data.brandId);
+  const seriesId = empty(data.seriesId);
+  if (brandId && !(await db.brand.findUnique({ where: { id: brandId } }))) errors.brandId = "Choose a brand from the list.";
+  if (seriesId) {
+    const series = await db.series.findUnique({ where: { id: seriesId } });
+    if (!series) errors.seriesId = "Choose a series from the list.";
+    else if (series.brandId && brandId && series.brandId !== brandId)
+      errors.seriesId = "That series belongs to a different brand.";
+    else if (series.brandId && !brandId) brandId = series.brandId;
+  }
+
+  const sku = empty(data.sku);
+  if (sku) {
+    const clash = await db.product.findFirst({ where: { sku, NOT: productId ? { id: productId } : undefined } });
+    if (clash) errors.sku = `Another product ("${clash.name}") already uses this SKU.`;
+  }
+
+  const wantedSlug = slugify(data.slug || data.name);
+  if (data.slug && !wantedSlug) errors.slug = "Use letters and numbers in the web address.";
+  if (Object.keys(errors).length) return { errors } as const;
+
+  const slug = await uniqueSlug(wantedSlug, async (s) =>
+    Boolean(await db.product.findFirst({ where: { slug: s, NOT: productId ? { id: productId } : undefined } })),
+  );
+
+  const categoryIds = formData.getAll("categoryIds").map(String).filter(Boolean);
+  const validCategories = await db.category.findMany({ where: { id: { in: categoryIds } }, select: { id: true } });
+
+  return {
+    data: {
+      name: data.name,
+      slug,
+      sku,
+      description: empty(data.description),
+      productType: empty(data.productType),
+      brandId,
+      seriesId,
+      status: data.status,
+      featured: data.featured,
+      source: data.source,
+      stock: data.stock,
+      price: price as number,
+      compareAtPrice,
+    },
+    categoryIds: validCategories.map((c) => c.id),
+  } as const;
+}
+
+/** Save uploaded images after the existing ones. Returns messages for files that were skipped. */
+async function saveImages(productId: string, files: File[]): Promise<string[]> {
+  const problems: string[] = [];
+  if (!files.length) return problems;
+  const storage = getStorage();
+  const last = await db.productImage.findFirst({ where: { productId }, orderBy: { sortOrder: "desc" } });
+  let order = last ? last.sortOrder + 1 : 0;
+  for (const file of files) {
+    const checked = await checkImage(file);
+    if ("error" in checked) {
+      problems.push(checked.error);
+      continue;
+    }
+    const stored = await storage.save(imageKey(productId, checked.ext), checked.data, checked.type);
+    await db.productImage.create({
+      data: { productId, storageKey: stored.key, url: stored.url, sortOrder: order++ },
+    });
+  }
+  return problems;
+}
+
+export async function createProduct(_prev: ProductFormState, formData: FormData): Promise<ProductFormState> {
+  await requireAdmin();
+  const result = await readProduct(formData);
+  if ("errors" in result) return { errors: result.errors, message: "Please fix the highlighted fields." };
+
+  const product = await db.product.create({
+    data: {
+      ...result.data,
+      categories: { create: result.categoryIds.map((categoryId) => ({ categoryId })) },
+    },
+  });
+  const problems = await saveImages(product.id, filesFrom(formData, "images"));
+  revalidatePath("/admin/products");
+  redirect(`/admin/products/${product.id}?msg=product-created${problems.length ? "&skipped=" + problems.length : ""}`);
+}
+
+export async function updateProduct(productId: string, _prev: ProductFormState, formData: FormData): Promise<ProductFormState> {
+  await requireAdmin();
+  const existing = await db.product.findUnique({ where: { id: productId } });
+  if (!existing) return { message: "This product no longer exists." };
+  const result = await readProduct(formData, productId);
+  if ("errors" in result) return { errors: result.errors, message: "Please fix the highlighted fields." };
+
+  await db.$transaction([
+    db.productCategory.deleteMany({ where: { productId } }),
+    db.product.update({
+      where: { id: productId },
+      data: { ...result.data, categories: { create: result.categoryIds.map((categoryId) => ({ categoryId })) } },
+    }),
+  ]);
+  revalidatePath("/admin/products");
+  revalidatePath(`/admin/products/${productId}`);
+  return { saved: true, message: "Changes saved." };
+}
+
+export async function deleteProduct(productId: string) {
+  await requireAdmin();
+  const images = await db.productImage.findMany({ where: { productId } });
+  await db.product.delete({ where: { id: productId } }).catch(() => null);
+  const storage = getStorage();
+  await Promise.all(images.map((img) => storage.delete(img.storageKey).catch(() => undefined)));
+  revalidatePath("/admin/products");
+  redirect("/admin/products?msg=product-deleted");
+}
+
+/* ---------- Images ---------- */
+
+export type ImageActionResult = { ok: boolean; problems?: string[] };
+
+export async function uploadProductImages(productId: string, formData: FormData): Promise<ImageActionResult> {
+  await requireAdmin();
+  if (!(await db.product.findUnique({ where: { id: productId } }))) return { ok: false, problems: ["Product not found."] };
+  const problems = await saveImages(productId, filesFrom(formData, "images"));
+  revalidatePath(`/admin/products/${productId}`);
+  revalidatePath("/admin/products");
+  return { ok: problems.length === 0, problems };
+}
+
+/** Save a new order. `orderedIds[0]` becomes the main image. */
+export async function reorderProductImages(productId: string, orderedIds: string[]): Promise<ImageActionResult> {
+  await requireAdmin();
+  const images = await db.productImage.findMany({ where: { productId }, select: { id: true } });
+  const known = new Set(images.map((i) => i.id));
+  if (orderedIds.length !== known.size || !orderedIds.every((id) => known.has(id))) {
+    return { ok: false, problems: ["The photo list changed. Reload the page and try again."] };
+  }
+  await db.$transaction(
+    orderedIds.map((id, index) => db.productImage.update({ where: { id }, data: { sortOrder: index } })),
+  );
+  revalidatePath(`/admin/products/${productId}`);
+  revalidatePath("/admin/products");
+  return { ok: true };
+}
+
+export async function updateImageAlt(productId: string, imageId: string, alt: string): Promise<ImageActionResult> {
+  await requireAdmin();
+  await db.productImage.updateMany({
+    where: { id: imageId, productId },
+    data: { alt: alt.trim().slice(0, 300) || null },
+  });
+  revalidatePath(`/admin/products/${productId}`);
+  return { ok: true };
+}
+
+export async function deleteProductImage(productId: string, imageId: string): Promise<ImageActionResult> {
+  await requireAdmin();
+  const image = await db.productImage.findFirst({ where: { id: imageId, productId } });
+  if (!image) return { ok: true };
+  await db.productImage.delete({ where: { id: image.id } });
+  await getStorage().delete(image.storageKey).catch(() => undefined);
+  // Close the gap so positions stay 0, 1, 2, ...
+  const rest = await db.productImage.findMany({ where: { productId }, orderBy: { sortOrder: "asc" } });
+  await db.$transaction(rest.map((img, index) => db.productImage.update({ where: { id: img.id }, data: { sortOrder: index } })));
+  revalidatePath(`/admin/products/${productId}`);
+  revalidatePath("/admin/products");
+  return { ok: true };
+}
+
+/* ---------- Location prices ---------- */
+
+export async function saveRegionPrices(productId: string, formData: FormData) {
+  await requireAdmin();
+  const regions = await db.region.findMany({ select: { id: true } });
+  const upserts: { regionId: string; price: number }[] = [];
+  const removals: string[] = [];
+  for (const region of regions) {
+    const field = `price_${region.id}`;
+    if (!formData.has(field)) continue;
+    const amount = parseAmount(formData.get(field));
+    if (Number.isNaN(amount)) redirect(`/admin/products/${productId}?error=bad-price#location-prices`);
+    if (amount === null) removals.push(region.id);
+    else upserts.push({ regionId: region.id, price: amount });
+  }
+  await db.$transaction([
+    db.productRegionPrice.deleteMany({ where: { productId, regionId: { in: removals } } }),
+    ...upserts.map(({ regionId, price }) =>
+      db.productRegionPrice.upsert({
+        where: { productId_regionId: { productId, regionId } },
+        update: { price },
+        create: { productId, regionId, price },
+      }),
+    ),
+  ]);
+  revalidatePath(`/admin/products/${productId}`);
+  redirect(`/admin/products/${productId}?msg=prices-saved#location-prices`);
+}

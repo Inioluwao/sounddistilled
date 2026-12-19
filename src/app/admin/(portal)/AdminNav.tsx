@@ -1,0 +1,34 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const LINKS = [
+  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/products", label: "Products" },
+  { href: "/admin/categories", label: "Categories" },
+  { href: "/admin/brands", label: "Brands" },
+  { href: "/admin/series", label: "Series" },
+  { href: "/admin/regions", label: "Locations" },
+  { href: "/admin/settings", label: "Settings" },
+];
+
+export function AdminNav() {
+  const pathname = usePathname();
+  return (
+    <nav className="admin-nav" aria-label="Admin">
+      <ul>
+        {LINKS.map((link) => {
+          const active = link.href === "/admin" ? pathname === "/admin" : pathname.startsWith(link.href);
+          return (
+            <li key={link.href}>
+              <Link href={link.href} aria-current={active ? "page" : undefined}>
+                {link.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

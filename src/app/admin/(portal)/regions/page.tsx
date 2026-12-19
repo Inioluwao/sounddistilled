@@ -1,0 +1,99 @@
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { Flash } from "@/components/Flash";
+import { db } from "@/lib/db";
+import { createRegion, deleteRegion, toggleRegion } from "./actions";
+
+export const metadata = { title: "Locations" };
+
+const KIND_LABEL: Record<string, string> = { STATE: "State", COUNTRY: "Country", ZONE: "Delivery zone" };
+
+export default async function RegionsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const regions = await db.region.findMany({
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+    include: { _count: { select: { regionPrices: true } } },
+  });
+  return (
+    <>
+      <div className="page-head">
+        <h1>Locations</h1>
+      </div>
+      <Flash params={params} />
+      <p className="muted">
+        Locations let a product have a different price depending on where the buyer is. Set the prices on each product's
+        page. Turned-off locations are hidden there.
+      </p>
+
+      <section className="card">
+        <h2>Add a location</h2>
+        <form action={createRegion} className="field-row" style={{ alignItems: "end" }}>
+          <div className="field">
+            <label htmlFor="new-name">Name</label>
+            <input id="new-name" name="name" type="text" required placeholder="e.g. Lagos Island" />
+          </div>
+          <div className="field">
+            <label htmlFor="new-code">
+              Short code <span className="hint">Unique, e.g. LAG-ISLAND</span>
+            </label>
+            <input id="new-code" name="code" type="text" required />
+          </div>
+          <div className="field">
+            <label htmlFor="new-kind">Kind</label>
+            <select id="new-kind" name="kind" defaultValue="ZONE">
+              <option value="STATE">State</option>
+              <option value="COUNTRY">Country</option>
+              <option value="ZONE">Delivery zone</option>
+            </select>
+          </div>
+          <div className="field">
+            <button type="submit" className="btn btn-primary">
+              Add location
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Location</th>
+              <th scope="col">Kind</th>
+              <th scope="col">Products with own price</th>
+              <th scope="col">In use</th>
+              <th scope="col">
+                <span className="visually-hidden">Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {regions.map((r) => (
+              <tr key={r.id} id={`region-${r.id}`}>
+                <td>
+                  <strong>{r.name}</strong> <span className="muted">{r.code}</span>
+                </td>
+                <td>{KIND_LABEL[r.kind] ?? r.kind}</td>
+                <td>{r._count.regionPrices}</td>
+                <td>{r.active ? "On" : <span className="muted">Off</span>}</td>
+                <td>
+                  <form action={toggleRegion.bind(null, r.id)} className="actions">
+                    <button type="submit" className="btn-small">
+                      {r.active ? "Turn off" : "Turn on"} <span className="visually-hidden">{r.name}</span>
+                    </button>
+                    <ConfirmButton
+                      className="btn btn-danger btn-small"
+                      formAction={deleteRegion.bind(null, r.id)}
+                      message={`Delete "${r.name}" and any prices set for it?`}
+                    >
+                      Delete <span className="visually-hidden">{r.name}</span>
+                    </ConfirmButton>
+                  </form>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </>
+  );
+}
