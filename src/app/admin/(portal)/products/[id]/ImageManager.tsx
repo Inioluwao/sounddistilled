@@ -1,6 +1,6 @@
 "use client";
 
-import { upload as uploadToBlob } from "@vercel/blob/client";
+import { upload as uploadWithToken, uploadPresigned } from "@vercel/blob/client";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   attachUploadedImages,
@@ -23,7 +23,8 @@ const EXT_BY_TYPE: Record<string, string> = {
 const MAX_BYTES = 10 * 1024 * 1024;
 
 /** Upload photos from the browser straight to Vercel Blob, then link them to the product. */
-async function uploadDirect(productId: string, files: File[]): Promise<ImageActionResult> {
+async function uploadDirect(productId: string, files: File[], mode: "token" | "presigned"): Promise<ImageActionResult> {
+  const uploadToBlob = mode === "token" ? uploadWithToken : uploadPresigned;
   const problems: string[] = [];
   const uploaded: { url: string; pathname: string }[] = [];
   for (const file of files) {
@@ -58,13 +59,13 @@ export function ImageManager({
   productId,
   productName,
   images,
-  directUpload,
+  uploadMode,
 }: {
   productId: string;
   productName: string;
   images: Img[];
-  /** True on Vercel: photos go straight from the browser to Vercel Blob. */
-  directUpload: boolean;
+  /** "token" or "presigned" on Vercel: photos go straight from the browser to Vercel Blob. */
+  uploadMode: "token" | "presigned" | "server";
 }) {
   const [items, setItems] = useState(images);
   const [announcement, setAnnouncement] = useState("");
@@ -103,8 +104,8 @@ export function ImageManager({
     if (!list.length) return;
     run(async () => {
       let result: ImageActionResult;
-      if (directUpload) {
-        result = await uploadDirect(productId, list);
+      if (uploadMode !== "server") {
+        result = await uploadDirect(productId, list, uploadMode);
       } else {
         const data = new FormData();
         list.forEach((f) => data.append("images", f));

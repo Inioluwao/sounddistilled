@@ -5,7 +5,7 @@ import { Flash } from "@/components/Flash";
 import { db } from "@/lib/db";
 import { formatMoney, STORE_CURRENCY, toInputAmount } from "@/lib/money";
 import { adminSourceLabels, getSettings } from "@/lib/settings";
-import { usesVercelBlob } from "@/lib/storage";
+import { uploadMode } from "@/lib/storage";
 import { deleteProduct, saveRegionPrices, updateProduct } from "../actions";
 import { getProductFormOptions } from "../form-data";
 import { ProductForm } from "../ProductForm";
@@ -65,7 +65,7 @@ export default async function EditProductPage({
           productId={product.id}
           productName={product.name}
           images={product.images.map((img) => ({ id: img.id, url: img.url, alt: img.alt ?? "" }))}
-          directUpload={usesVercelBlob()}
+          uploadMode={uploadMode()}
         />
       </section>
 

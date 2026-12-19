@@ -7,6 +7,31 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 
 ---
 
+## 2026-12-19 (day 1, part 3): Vercel variable fixes
+
+Nix connected a public Blob store; Vercel added only `BLOB_STORE_ID` and
+`BLOB_WEBHOOK_PUBLIC_KEY` (no `BLOB_READ_WRITE_TOKEN`), and no database variables appeared.
+
+### Done
+- Blob works with either setup. `@vercel/blob` 3 signs in with Vercel's OIDC token plus
+  `BLOB_STORE_ID` for server calls; browser uploads use presigned URLs
+  (`handleUploadPresigned` / `uploadPresigned`) in that case, and client tokens when a
+  read-write token exists. `src/lib/storage/index.ts` → `uploadMode()`.
+- Database names: `src/lib/database-url.ts` accepts `DATABASE_URL`, `POSTGRES_PRISMA_URL`,
+  `POSTGRES_URL` (+ `DATABASE_URL_UNPOOLED`, `POSTGRES_URL_NON_POOLING`), with or without a
+  prefix. The build wraps Prisma commands in `scripts/with-db-env.ts` and fails with a clear
+  "connect a database" message if none is set.
+- Verified: build; deploy build with prefixed `STORAGE_DATABASE_URL*`; migrations with only
+  `POSTGRES_PRISMA_URL`; app running in store-id mode (photo field hidden on create, upload
+  route refuses signed-out requests and bad paths, reaches Blob sign-in); local smoke test.
+  Real OIDC sign-in can only be tested on Vercel.
+
+### Waiting on Nix
+- Connect a Neon database to the project (none is connected yet), add `SESSION_SECRET`,
+  `ADMIN_EMAIL`, `ADMIN_PASSWORD`, redeploy the branch preview, check `/admin`, then merge.
+
+---
+
 ## 2026-12-19 (day 1, part 2): ready for Vercel
 
 Nix wants the store on their existing Vercel project for this repo (it serves `main`, the

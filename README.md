@@ -23,17 +23,22 @@ Neon Postgres for the database and Vercel Blob for product photos.
 
 The repo has a `vercel.json` that tells Vercel this is a Next.js app and to run
 `npm run vercel-build` (generate Prisma client → apply migrations → seed → build).
+`scripts/with-db-env.ts` maps whichever database variables Vercel set to the names Prisma uses.
 The seed only adds the starting categories and locations to empty tables, and only creates
 the admin if that email doesn't exist, so it is safe on every deploy.
 
 In the Vercel dashboard, in the project linked to this repo:
 
 1. **Database:** Storage tab → Create Database → **Neon** (Serverless Postgres) → create it →
-   connect it to this project for **Production, Preview and Development**. Leave the
-   environment variable prefix empty. This adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+   connect it to this project for **Production, Preview and Development**.
+   The app accepts any of these names, with or without a prefix such as `STORAGE_`:
+   `DATABASE_URL` / `POSTGRES_PRISMA_URL` / `POSTGRES_URL` (app), and
+   `DATABASE_URL_UNPOOLED` / `POSTGRES_URL_NON_POOLING` (migrations; falls back to the first).
+   If none is set, the build stops with a message saying to connect a database.
 2. **Photos:** Storage tab → Create → **Blob** → name it (e.g. `soundistilled-photos`) →
    choose **Public** access → connect it to this project for all environments.
-   This adds `BLOB_READ_WRITE_TOKEN`.
+   Newer stores add `BLOB_STORE_ID` (+ `BLOB_WEBHOOK_PUBLIC_KEY`) and sign in with Vercel's
+   built-in OIDC token; older ones add `BLOB_READ_WRITE_TOKEN`. Both work.
 3. **Settings → Environment Variables**, for Production and Preview:
    - `SESSION_SECRET`: a random string of at least 32 characters
      (e.g. `openssl rand -hex 32`, or any password generator set to 64 characters).
@@ -139,10 +144,11 @@ Money is stored as whole kobo (`Int`) to avoid rounding errors. The store curren
 Photos are JPG, PNG, WebP, GIF or AVIF, up to 10 MB each, saved through a small storage
 interface (`src/lib/storage/types.ts`):
 
-- **Vercel Blob** (used when `BLOB_READ_WRITE_TOKEN` is set): the browser asks
-  `/api/admin/blob-upload` for a short-lived upload token (admins only, product photo paths
-  only), uploads the file straight to Blob, then the `attachUploadedImages` server action
-  links it to the product after checking the URL and path.
+- **Vercel Blob** (used when `BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID` is set): the browser
+  asks `/api/admin/blob-upload` for permission to upload one photo (admins only, product photo
+  paths only): a client token with a read-write token, or a presigned URL with a store id + OIDC.
+  It uploads the file straight to Blob, then the `attachUploadedImages` server action links it
+  to the product after checking the URL and path.
 - **Local disk** (otherwise): photos are posted to the server, checked by their file contents,
   saved in `UPLOAD_DIR` and served at `/uploads/...`. They are not put in `public/` because
   Next.js only serves `public/` files that existed when the site was built.
