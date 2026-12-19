@@ -7,13 +7,52 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 
 ---
 
+## 2026-12-19 (day 1, part 2): ready for Vercel
+
+Nix wants the store on their existing Vercel project for this repo (it serves `main`, the
+static site, today) and chose to set it up for Vercel.
+
+### Done
+- Database is now **Postgres** everywhere (Neon on Vercel). `DATABASE_URL` (pooled) for the app,
+  `DATABASE_URL_UNPOOLED` (direct) for migrations: the names the Neon integration sets.
+  SQLite migrations replaced by one Postgres `init` migration. Product search is case-insensitive.
+- **Vercel Blob** photo storage, chosen automatically when `BLOB_READ_WRITE_TOKEN` is set.
+  Photos upload from the browser straight to Blob (avoids Vercel's 4.5 MB request limit);
+  the token route only serves signed-in admins and product photo paths, and the server
+  checks each returned URL before linking it. Local disk is still the fallback for development.
+  On Vercel, photos are added on the product page after the first save.
+- `vercel.json`: framework Next.js, build command `npm run vercel-build`
+  (`prisma generate && prisma migrate deploy && prisma db seed && next build`).
+- Seed is safe on every deploy: starting categories/locations only go into empty tables, and
+  the admin from `ADMIN_EMAIL`/`ADMIN_PASSWORD` is only created if missing.
+- Old static site moved to `public/legacy-site/` and served at its old addresses by rewrites
+  (`/`, `/index.html`, `/Contact.html`, `/style.css`, `/imgs/*`, `/favicon_io/*`). The home page
+  is byte-for-byte the old one, so merging won't change what visitors see. The placeholder
+  storefront page was removed.
+- README has a "Vercel setup" section with the exact steps and variable names.
+- Verified: build clean; smoke test passes against Postgres; old pages return 200; Blob mode
+  checked with a stand-in token (signed-out token requests refused, bad paths refused,
+  foreign URLs not linked, upload token issued for a valid path); `npm run vercel-build` run
+  twice on an empty database (first applies migration + seeds, second changes nothing).
+
+### Waiting on Nix (then merge to main)
+Do the 4 steps in README "Vercel setup" (Neon database, public Blob store, `SESSION_SECRET` +
+`ADMIN_EMAIL` + `ADMIN_PASSWORD`, redeploy the branch preview), check `/admin` on the preview
+link, then say so. Merging is held until then so the live site doesn't get a failed build.
+Not tested here against real Neon/Blob (no access from this environment).
+
+### Added to Next
+- An in-app "change my password" page, so the first password set in Vercel can be replaced.
+
+---
+
 ## 2026-12-19 (day 1): admin portal and database
 
 ### Done
 - Checked the repo: `main` only has the static site (`index.html`, `Contact.html`, `style.css`,
   `imgs/`, `favicon_io/`). Nix confirmed this is the starting point. Moved it unchanged into
-  `legacy-site/` so the new app can live at the repo root.
-- New app: Next.js 16 (App Router, TypeScript), Prisma 6, SQLite locally, Postgres-ready schema.
+  `legacy-site/` so the new app can live at the repo root (later moved to `public/legacy-site/`).
+- New app: Next.js 16 (App Router, TypeScript), Prisma 6, SQLite locally (switched to Postgres in part 2).
 - Database tables: products, categories (nested), product↔category links, product photos
   (ordered), brands, series, regions and per-region prices, settings, admin users.
 - Seeded 69 categories from the brief and the 36 Nigerian states + FCT as pricing locations.
@@ -57,8 +96,7 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 5. Hosting and deployment (needs the decisions below).
 
 ### Open questions for Nix
-- **Hosting and domain:** where will it run, and on which domain? This decides the database
-  (managed Postgres) and photo storage (e.g. Cloudinary or S3).
+- **Domain:** hosting is Vercel (Nix's existing project). Which domain should the store use?
 - **Payments:** Paystack, Flutterwave, or both? Also pay on delivery or bank transfer?
 - **Locations for pricing:** are states the right level, or a few delivery zones
   (e.g. Lagos Mainland, Lagos Island, rest of Nigeria)? Do prices differ, or only delivery fees?

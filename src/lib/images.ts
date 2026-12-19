@@ -41,3 +41,8 @@ export const CONTENT_TYPES: Record<string, string> = {
   webp: "image/webp",
   avif: "image/avif",
 };
+
+export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
+
+/** Pathname for a photo uploaded straight from the browser: products/<id>/<uuid>.<ext> */
+export const DIRECT_UPLOAD_PATH = /^products\/([a-z0-9]{20,40})\/[0-9a-f-]{36}\.(jpg|png|webp|gif|avif)$/;

@@ -30,11 +30,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const where: Prisma.ProductWhereInput = {};
   if (q) {
     where.OR = [
-      { name: { contains: q } },
-      { sku: { contains: q } },
-      { productType: { contains: q } },
-      { series: { name: { contains: q } } },
-      { brand: { name: { contains: q } } },
+      { name: { contains: q, mode: "insensitive" } },
+      { sku: { contains: q, mode: "insensitive" } },
+      { productType: { contains: q, mode: "insensitive" } },
+      { series: { name: { contains: q, mode: "insensitive" } } },
+      { brand: { name: { contains: q, mode: "insensitive" } } },
     ];
   }
   if (status === "DRAFT" || status === "PUBLISHED") where.status = status;

@@ -5,10 +5,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { checkImage, filesFrom, imageKey } from "@/lib/images";
+import { checkImage, DIRECT_UPLOAD_PATH, filesFrom, imageKey } from "@/lib/images";
 import { parseAmount } from "@/lib/money";
 import { slugify } from "@/lib/slug";
 import { getStorage } from "@/lib/storage";
+import { isBlobUrlFor } from "@/lib/storage/blob";
 import { uniqueSlug } from "@/lib/unique-slug";
 
 export type ProductFormState = {
@@ -188,6 +189,32 @@ export async function uploadProductImages(productId: string, formData: FormData)
   revalidatePath(`/admin/products/${productId}`);
   revalidatePath("/admin/products");
   return { ok: problems.length === 0, problems };
+}
+
+/**
+ * Link photos the browser uploaded straight to Vercel Blob to the product.
+ * Only accepts blob URLs at this product's photo path.
+ */
+export async function attachUploadedImages(
+  productId: string,
+  uploads: { url: string; pathname: string }[],
+): Promise<ImageActionResult> {
+  await requireAdmin();
+  if (!(await db.product.findUnique({ where: { id: productId } }))) return { ok: false, problems: ["Product not found."] };
+  const valid = uploads.filter((u) => {
+    const match = DIRECT_UPLOAD_PATH.exec(u.pathname);
+    return match && match[1] === productId && isBlobUrlFor(u.url, u.pathname);
+  });
+  const last = await db.productImage.findFirst({ where: { productId }, orderBy: { sortOrder: "desc" } });
+  let order = last ? last.sortOrder + 1 : 0;
+  for (const u of valid) {
+    const exists = await db.productImage.findFirst({ where: { productId, url: u.url } });
+    if (!exists) await db.productImage.create({ data: { productId, storageKey: u.url, url: u.url, sortOrder: order++ } });
+  }
+  revalidatePath(`/admin/products/${productId}`);
+  revalidatePath("/admin/products");
+  const skipped = uploads.length - valid.length;
+  return skipped ? { ok: false, problems: [`${skipped} photo${skipped === 1 ? " was" : "s were"} not added.`] } : { ok: true };
 }
 
 /** Save a new order. `orderedIds[0]` becomes the main image. */

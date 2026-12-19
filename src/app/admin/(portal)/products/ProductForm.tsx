@@ -226,6 +226,12 @@ export function ProductForm({
         </fieldset>
       </section>
 
+      {!withImages && (
+        <p className="notice notice-info">
+          You can add photos on the next page, after you save the product.
+        </p>
+      )}
+
       {withImages && (
         <section className="card">
           <h2>Photos</h2>

@@ -45,9 +45,13 @@ async function seedAdmin() {
   console.log(`Created admin ${email}.`);
 }
 
+// Safe to run on every deploy: the starting categories and locations are only
+// added to an empty table, so the client's own edits and deletions are kept.
 async function main() {
-  await seedCategories(CATEGORY_TREE, null);
-  await seedRegions();
+  if ((await prisma.category.count()) === 0) await seedCategories(CATEGORY_TREE, null);
+  else console.log("Categories already exist: leaving them as they are.");
+  if ((await prisma.region.count()) === 0) await seedRegions();
+  else console.log("Locations already exist: leaving them as they are.");
   await seedAdmin();
   const [categories, regions] = await Promise.all([prisma.category.count(), prisma.region.count()]);
   console.log(`Seed done: ${categories} categories, ${regions} regions.`);

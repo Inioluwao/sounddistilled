@@ -1,10 +1,11 @@
 # Soundistilled store
 
 The online store and admin portal for **Soundistilled** (professional sound equipment, Lagos).
-The original static site is kept unchanged in [`legacy-site/`](legacy-site/).
+The original static site is kept unchanged in [`public/legacy-site/`](public/legacy-site/) and is
+still served at its old addresses (`/`, `/Contact.html`, `/imgs/...`) until the new storefront replaces it.
 
-Built with Next.js (App Router, TypeScript), Prisma and SQLite for local development.
-The database schema is written to move to Postgres without changes to the app code.
+Built with Next.js (App Router, TypeScript) and Prisma on Postgres, hosted on Vercel with
+Neon Postgres for the database and Vercel Blob for product photos.
 
 ## What's here so far
 
@@ -16,18 +17,57 @@ The database schema is written to move to Postgres without changes to the app co
   - Brands and series (product ranges, optionally under a brand).
   - Locations: Nigerian states seeded, add delivery zones, turn on/off.
   - Settings: the shop-facing labels for official and non-official stock.
-- **Storefront**: only a placeholder home page for now (`/`). See [PROGRESS.md](PROGRESS.md).
+- **Storefront**: not built yet; `/` still shows the original site. See [PROGRESS.md](PROGRESS.md).
+
+## Vercel setup
+
+The repo has a `vercel.json` that tells Vercel this is a Next.js app and to run
+`npm run vercel-build` (generate Prisma client → apply migrations → seed → build).
+The seed only adds the starting categories and locations to empty tables, and only creates
+the admin if that email doesn't exist, so it is safe on every deploy.
+
+In the Vercel dashboard, in the project linked to this repo:
+
+1. **Database:** Storage tab → Create Database → **Neon** (Serverless Postgres) → create it →
+   connect it to this project for **Production, Preview and Development**. Leave the
+   environment variable prefix empty. This adds `DATABASE_URL` and `DATABASE_URL_UNPOOLED`.
+2. **Photos:** Storage tab → Create → **Blob** → name it (e.g. `soundistilled-photos`) →
+   choose **Public** access → connect it to this project for all environments.
+   This adds `BLOB_READ_WRITE_TOKEN`.
+3. **Settings → Environment Variables**, for Production and Preview:
+   - `SESSION_SECRET`: a random string of at least 32 characters
+     (e.g. `openssl rand -hex 32`, or any password generator set to 64 characters).
+   - `ADMIN_EMAIL`: the email the client signs in with.
+   - `ADMIN_PASSWORD`: their first password (at least 10 characters).
+   - `STORE_CURRENCY` (optional, default `NGN`).
+4. **Redeploy** so the new variables apply: Deployments → the latest deployment of the
+   branch → ⋯ → Redeploy. Then open its preview link and go to `/admin`.
+
+Photos are uploaded from the browser straight to Vercel Blob, so Vercel's 4.5 MB request
+limit doesn't apply (each photo can be up to 10 MB).
 
 ## Run it locally
 
-Needs Node.js 20 or newer.
+Needs Node.js 20 or newer and a Postgres database. The quickest local Postgres is Docker:
+
+```bash
+docker run -d --name sd-postgres -e POSTGRES_USER=sd -e POSTGRES_PASSWORD=sd \
+  -e POSTGRES_DB=soundistilled -p 5432:5432 postgres:16
+```
+
+Then:
 
 ```bash
 npm install                 # also generates the Prisma client
 cp .env.example .env        # then edit .env (see below)
-npx prisma migrate dev      # creates prisma/dev.db and the tables, then runs the seed
-npm run dev                 # http://localhost:3000, admin at http://localhost:3000/admin
+npx prisma migrate dev      # creates the tables
+npm run db:seed             # categories, locations, first admin
+npm run dev                 # admin at http://localhost:3000/admin
 ```
+
+With `BLOB_READ_WRITE_TOKEN` empty, photos are saved on disk in `UPLOAD_DIR`.
+(`vercel env pull .env` copies the real Vercel values instead, but then you are working on
+the live database and photo store.)
 
 In `.env`:
 
@@ -43,6 +83,7 @@ Useful commands:
 | --- | --- |
 | `npm run dev` | Development server with hot reload |
 | `npm run build && npm start` | Production build and server |
+| `npm run vercel-build` | What Vercel runs: migrations, seed, build |
 | `npm run db:migrate` | Apply schema changes in development (creates a migration) |
 | `npm run db:deploy` | Apply existing migrations on a server |
 | `npm run db:seed` | Seed categories, locations and the admin account (safe to run again) |
@@ -66,14 +107,16 @@ It adds test records, so run it against a local database, not the live one.
 
 ```
 prisma/schema.prisma        Database tables
-prisma/seed.ts              Seed: categories, Nigerian states, first admin
+prisma/seed.ts              Seed: categories, Nigerian states, first admin (safe to rerun)
 src/lib/catalog-seed-data.ts  The starting category tree from the brief
-src/lib/storage/            Where uploaded photos are kept (local disk driver now)
+src/lib/storage/            Photo storage: Vercel Blob when configured, else local disk
 src/lib/settings.ts         Admin-editable settings and their defaults
 src/app/admin/              Admin portal (login + pages under (portal)/)
-src/app/uploads/            Serves uploaded photos
+src/app/uploads/            Serves photos saved on local disk
+src/app/api/admin/blob-upload/  Issues upload tokens for direct-to-Blob photo uploads
 src/proxy.ts                Sends signed-out visitors of /admin to the login page
-legacy-site/                The original static site, untouched
+public/legacy-site/         The original static site, untouched (rewrites in next.config.ts)
+vercel.json                 Vercel framework and build command
 ```
 
 ### Data model
@@ -93,19 +136,13 @@ Money is stored as whole kobo (`Int`) to avoid rounding errors. The store curren
 
 ### Photos
 
-Photos are checked by their file contents (JPG, PNG, WebP, GIF, AVIF, up to 10 MB) and saved
-through a small storage interface (`src/lib/storage/types.ts`). The local driver writes to
-`UPLOAD_DIR` (default `storage/uploads/`) and they are served at `/uploads/...`.
-They are not put in `public/` because Next.js only serves `public/` files that existed when
-the site was built. To use S3, Cloudinary or Supabase later, add a driver with the same
-`save` / `delete` / `urlFor` methods and select it with `STORAGE_DRIVER`.
+Photos are JPG, PNG, WebP, GIF or AVIF, up to 10 MB each, saved through a small storage
+interface (`src/lib/storage/types.ts`):
 
-On a server, keep `UPLOAD_DIR` on a persistent disk and back it up with the database.
-
-### Moving to Postgres
-
-1. Set `provider = "postgresql"` in `prisma/schema.prisma` and point `DATABASE_URL` at Postgres.
-2. Delete `prisma/migrations/` (they are SQLite SQL) and run `npx prisma migrate dev --name init`
-   to create a Postgres baseline, then `npm run db:seed`.
-
-No application code changes are needed.
+- **Vercel Blob** (used when `BLOB_READ_WRITE_TOKEN` is set): the browser asks
+  `/api/admin/blob-upload` for a short-lived upload token (admins only, product photo paths
+  only), uploads the file straight to Blob, then the `attachUploadedImages` server action
+  links it to the product after checking the URL and path.
+- **Local disk** (otherwise): photos are posted to the server, checked by their file contents,
+  saved in `UPLOAD_DIR` and served at `/uploads/...`. They are not put in `public/` because
+  Next.js only serves `public/` files that existed when the site was built.

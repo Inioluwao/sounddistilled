@@ -1,7 +1,9 @@
 "use client";
 
+import { upload as uploadToBlob } from "@vercel/blob/client";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
+  attachUploadedImages,
   deleteProductImage,
   reorderProductImages,
   updateImageAlt,
@@ -11,7 +13,59 @@ import {
 
 type Img = { id: string; url: string; alt: string };
 
-export function ImageManager({ productId, productName, images }: { productId: string; productName: string; images: Img[] }) {
+const EXT_BY_TYPE: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/avif": "avif",
+};
+const MAX_BYTES = 10 * 1024 * 1024;
+
+/** Upload photos from the browser straight to Vercel Blob, then link them to the product. */
+async function uploadDirect(productId: string, files: File[]): Promise<ImageActionResult> {
+  const problems: string[] = [];
+  const uploaded: { url: string; pathname: string }[] = [];
+  for (const file of files) {
+    const ext = EXT_BY_TYPE[file.type];
+    if (!ext) {
+      problems.push(`"${file.name}" is not a JPG, PNG, WebP, GIF or AVIF image.`);
+      continue;
+    }
+    if (file.size > MAX_BYTES) {
+      problems.push(`"${file.name}" is larger than 10 MB.`);
+      continue;
+    }
+    try {
+      const blob = await uploadToBlob(`products/${productId}/${crypto.randomUUID()}.${ext}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/blob-upload",
+        contentType: file.type,
+      });
+      uploaded.push({ url: blob.url, pathname: blob.pathname });
+    } catch {
+      problems.push(`"${file.name}" couldn't be uploaded. Check your connection and try again.`);
+    }
+  }
+  if (uploaded.length) {
+    const result = await attachUploadedImages(productId, uploaded);
+    problems.push(...(result.problems ?? []));
+  }
+  return { ok: problems.length === 0, problems };
+}
+
+export function ImageManager({
+  productId,
+  productName,
+  images,
+  directUpload,
+}: {
+  productId: string;
+  productName: string;
+  images: Img[];
+  /** True on Vercel: photos go straight from the browser to Vercel Blob. */
+  directUpload: boolean;
+}) {
   const [items, setItems] = useState(images);
   const [announcement, setAnnouncement] = useState("");
   const [problems, setProblems] = useState<string[]>([]);
@@ -47,10 +101,15 @@ export function ImageManager({ productId, productName, images }: { productId: st
   const upload = (files: FileList | File[]) => {
     const list = Array.from(files);
     if (!list.length) return;
-    const data = new FormData();
-    list.forEach((f) => data.append("images", f));
     run(async () => {
-      const result = await uploadProductImages(productId, data);
+      let result: ImageActionResult;
+      if (directUpload) {
+        result = await uploadDirect(productId, list);
+      } else {
+        const data = new FormData();
+        list.forEach((f) => data.append("images", f));
+        result = await uploadProductImages(productId, data);
+      }
       if (fileInput.current) fileInput.current.value = "";
       return result;
     }, `${list.length} photo${list.length === 1 ? "" : "s"} uploaded.`);

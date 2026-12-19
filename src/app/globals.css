@@ -43,17 +43,6 @@ img { max-width: 100%; }
 .skip-link { position: absolute; left: -999px; top: 0; background: #fff; padding: 8px 12px; z-index: 10; }
 .skip-link:focus { left: 8px; top: 8px; }
 
-/* ---------- Storefront placeholder ---------- */
-.store { min-height: 100vh; background: var(--dark) url(/legacy-bg.jpg) center/cover; color: var(--whitesmoke); }
-.store-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--navy); }
-.store-header a { color: var(--whitesmoke); }
-.store-logo { height: 60px; border-radius: 40%; }
-.store-hero { max-width: 900px; margin: 0 auto; padding: 80px 24px; text-align: center; }
-.store-hero h1 { font-size: clamp(2.2rem, 6vw, 4.5rem); margin: 0 0 12px; }
-.store-tagline { font-style: italic; font-size: 1.25rem; }
-.store-services { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-.store-services li { background: var(--navy); padding: 16px; border-radius: 10px; }
-
 /* ---------- Admin shell ---------- */
 .admin { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
 .admin-sidebar { background: var(--navy); color: var(--whitesmoke); padding: 20px 16px; display: flex; flex-direction: column; gap: 20px; }
@@ -170,3 +159,4 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .login-card h1 { text-align: center; font-size: 1.4rem; margin: 0 0 20px; }
 .login-card .btn { width: 100%; }
 .inline-edit-panel { background: #fafbfc; border: 1px solid var(--border); border-radius: 6px; padding: 12px; margin: 6px 0 10px; max-width: 560px; }
+.notice-info { background: #eef3fb; border-color: #b9cbe6; color: #1d3b66; }

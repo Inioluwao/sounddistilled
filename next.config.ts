@@ -1,11 +1,31 @@
 import type { NextConfig } from "next";
 
+// The original static site lives in public/legacy-site/. These rewrites keep it
+// at the same addresses it has today (/, /index.html, /Contact.html, /imgs/...)
+// until the new storefront replaces it.
+const LEGACY = "/legacy-site";
+
 const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
-      // Product photos are uploaded through server actions; allow several large images at once.
+      // Local development uploads photos through server actions. On Vercel,
+      // photos go straight to Vercel Blob instead (Vercel caps requests at 4.5 MB).
       bodySizeLimit: "60mb",
     },
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/", destination: `${LEGACY}/index.html` },
+        { source: "/index.html", destination: `${LEGACY}/index.html` },
+        { source: "/Contact.html", destination: `${LEGACY}/Contact.html` },
+        { source: "/style.css", destination: `${LEGACY}/style.css` },
+        { source: "/imgs/:path*", destination: `${LEGACY}/imgs/:path*` },
+        { source: "/favicon_io/:path*", destination: `${LEGACY}/favicon_io/:path*` },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
   },
 };
 

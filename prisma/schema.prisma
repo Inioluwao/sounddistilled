@@ -1,7 +1,9 @@
 // Soundistilled store database schema.
 //
-// Local development uses SQLite. The schema avoids SQLite-only features so it
-// can move to Postgres by changing `provider` to "postgresql" and DATABASE_URL.
+// Postgres everywhere: Neon (through Vercel) in production and previews, and a
+// local Postgres for development. DATABASE_URL is the pooled connection the app
+// uses; DATABASE_URL_UNPOOLED is the direct one migrations need. These are the
+// names the Neon integration on Vercel sets.
 // Money is stored as whole minor units (kobo for NGN) in Int columns, which
 // avoids floating point rounding on every database.
 
@@ -10,8 +12,9 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model AdminUser {
@@ -84,7 +87,7 @@ model Product {
   /// Optional "was" price for showing a discount, minor units.
   compareAtPrice Int?
   stock          Int       @default(0)
-  /// "DRAFT" or "PUBLISHED". Kept as a string so SQLite and Postgres behave the same.
+  /// "DRAFT" or "PUBLISHED".
   status         String    @default("DRAFT")
   featured       Boolean   @default(false)
   /// "OFFICIAL" (from official distributors) or "NON_OFFICIAL" (sourced outside
@@ -116,7 +119,7 @@ model ProductImage {
   id         String   @id @default(cuid())
   productId  String
   product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  /// Key inside the storage driver (local folder, S3 bucket, ...).
+  /// Key inside the storage driver: a path for local disk, the blob URL for Vercel Blob.
   storageKey String
   /// Public URL the storefront uses to show the image.
   url        String
