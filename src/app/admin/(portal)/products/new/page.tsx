@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { STORE_CURRENCY } from "@/lib/money";
 import { usesVercelBlob } from "@/lib/storage";
 import { adminSourceLabels, getSettings } from "@/lib/settings";
 import { createProduct } from "../actions";
@@ -25,7 +24,7 @@ export default async function NewProductPage() {
           price: "", compareAtPrice: "", stock: "0", status: "DRAFT", featured: false, source: "OFFICIAL", categoryIds: [],
         }}
         {...options}
-        currency={STORE_CURRENCY}
+        currency={settings.currency}
         sourceLabels={adminSourceLabels(settings)}
         withImages={!usesVercelBlob()}
         submitLabel="Save product"

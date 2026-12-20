@@ -183,7 +183,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                     {p.series && <div className="muted">{p.series.name}</div>}
                   </td>
                   <td>{p.categories.map((c) => c.category.name).join(", ") || <span className="muted">–</span>}</td>
-                  <td>{formatMoney(p.price)}</td>
+                  <td>{formatMoney(p.price, settings.currency)}</td>
                   <td>{p.stock > 0 ? p.stock : <span className="muted">Out of stock</span>}</td>
                   <td>
                     <span className={`badge ${p.status === "PUBLISHED" ? "badge-published" : "badge-draft"}`}>

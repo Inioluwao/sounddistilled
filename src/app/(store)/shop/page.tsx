@@ -1,0 +1,28 @@
+import Link from "next/link";
+import { Catalog } from "@/components/store/Catalog";
+import { getCategoryList } from "@/lib/categories";
+
+export const metadata = { title: "Shop" };
+
+export default async function ShopPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const top = (await getCategoryList()).filter((c) => c.depth === 0);
+  return (
+    <>
+      <div className="store-page-head">
+        <h1>Shop</h1>
+        <p>Professional audio equipment for churches, venues, studios and events.</p>
+      </div>
+      <nav aria-label="Categories" className="category-chips">
+        <ul>
+          {top.map((c) => (
+            <li key={c.id}>
+              <Link href={`/shop/category/${c.slug}`}>{c.name}</Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <Catalog params={params} basePath="/shop" heading="All products" />
+    </>
+  );
+}

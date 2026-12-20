@@ -1,0 +1,69 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { RegionPicker } from "@/components/store/RegionPicker";
+import { CONTACT } from "@/lib/site-content";
+import { activeRegions, getShopperRegion } from "@/lib/storefront";
+
+export const dynamic = "force-dynamic";
+
+export default async function StoreLayout({ children }: { children: React.ReactNode }) {
+  const [regions, region] = await Promise.all([activeRegions(), getShopperRegion()]);
+  return (
+    <div className="store">
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <header className="store-header">
+        <div className="store-header-inner">
+          <Link href="/" className="store-brand">
+            <img src="/logo.jpeg" alt="" />
+            <span>Soundistilled</span>
+          </Link>
+          <nav aria-label="Main" className="store-nav">
+            <ul>
+              <li>
+                <Link href="/">Home</Link>
+              </li>
+              <li>
+                <Link href="/shop">Shop</Link>
+              </li>
+              <li>
+                <a href="/Contact.html">Contact</a>
+              </li>
+            </ul>
+          </nav>
+          <form action="/shop" method="get" role="search" className="store-search">
+            <label htmlFor="store-q" className="visually-hidden">
+              Search products
+            </label>
+            <input id="store-q" name="q" type="search" placeholder="Search products" />
+            <button type="submit">Search</button>
+          </form>
+          <Suspense>
+            <RegionPicker regions={regions.map((r) => ({ code: r.code, name: r.name }))} current={region?.code ?? null} />
+          </Suspense>
+        </div>
+      </header>
+      <main id="main" className="store-main">
+        {children}
+      </main>
+      <footer className="store-footer">
+        <div className="store-footer-inner">
+          <div>
+            <strong>Soundistilled Ventures</strong>
+            <p>Professional sound equipment, acoustic design and event sound.</p>
+          </div>
+          <div>
+            <p>{CONTACT.address}</p>
+            <p>
+              <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}>{CONTACT.phone}</a>
+            </p>
+            <p>
+              <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

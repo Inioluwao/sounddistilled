@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
 import { db } from "@/lib/db";
-import { formatMoney, STORE_CURRENCY, toInputAmount } from "@/lib/money";
+import { formatMoney, toInputAmount } from "@/lib/money";
 import { adminSourceLabels, getSettings } from "@/lib/settings";
 import { uploadMode } from "@/lib/storage";
 import { deleteProduct, saveRegionPrices, updateProduct } from "../actions";
@@ -88,7 +88,7 @@ export default async function EditProductPage({
           categoryIds: product.categories.map((c) => c.categoryId),
         }}
         {...options}
-        currency={STORE_CURRENCY}
+        currency={settings.currency}
         sourceLabels={adminSourceLabels(settings)}
         withImages={false}
         submitLabel="Save changes"
@@ -97,7 +97,7 @@ export default async function EditProductPage({
       <section className="card" id="location-prices" aria-labelledby="location-heading" style={{ marginTop: 20 }}>
         <h2 id="location-heading">Prices by location</h2>
         <p className="card-note">
-          Leave a box empty to use the normal price ({formatMoney(product.price)}). Fill it in to charge a different price
+          Leave a box empty to use the normal price ({formatMoney(product.price, settings.currency)}). Fill it in to charge a different price
           for buyers in that location.
         </p>
         {regions.length === 0 ? (
@@ -117,7 +117,7 @@ export default async function EditProductPage({
                   <thead>
                     <tr>
                       <th scope="col">Location</th>
-                      <th scope="col">Price ({STORE_CURRENCY})</th>
+                      <th scope="col">Price ({settings.currency})</th>
                     </tr>
                   </thead>
                   <tbody>

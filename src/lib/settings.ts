@@ -5,14 +5,23 @@ export const SETTING_DEFAULTS = {
   /** What the shop calls products sourced outside official stores. Approved by Nix on 2026-12-19; changeable in Admin › Settings. */
   nonOfficialLabel: "Non-official stock",
   officialLabel: "Official",
-} as const;
+  /** Currency prices are entered and shown in. Nix (2026-12-19): naira, with an admin toggle. */
+  currency: process.env.STORE_CURRENCY || "NGN",
+};
 
 export type SettingKey = keyof typeof SETTING_DEFAULTS;
+
+/** Currencies the admin can switch between in Settings. */
+export const CURRENCIES = [
+  { code: "NGN", label: "Naira (₦)" },
+  { code: "USD", label: "US dollar ($)" },
+] as const;
 
 export async function getSettings(): Promise<Record<SettingKey, string>> {
   const rows = await db.setting.findMany();
   const out = { ...SETTING_DEFAULTS } as Record<SettingKey, string>;
   for (const row of rows) if (row.key in out) out[row.key as SettingKey] = row.value;
+  if (!CURRENCIES.some((c) => c.code === out.currency)) out.currency = "NGN";
   return out;
 }
 

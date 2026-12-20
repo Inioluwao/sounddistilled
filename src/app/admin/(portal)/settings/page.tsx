@@ -1,5 +1,5 @@
 import { Flash } from "@/components/Flash";
-import { getSettings } from "@/lib/settings";
+import { CURRENCIES, getSettings } from "@/lib/settings";
 import { saveSettings } from "./actions";
 
 export const metadata = { title: "Settings" };
@@ -27,6 +27,20 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             </label>
             <input id="nonOfficialLabel" name="nonOfficialLabel" type="text" defaultValue={settings.nonOfficialLabel} />
           </div>
+        </div>
+        <h2>Currency</h2>
+        <p className="card-note">
+          Prices are typed and shown in this currency. Switching it doesn&apos;t convert prices you have already entered.
+        </p>
+        <div className="field">
+          <label htmlFor="currency">Shop currency</label>
+          <select id="currency" name="currency" defaultValue={settings.currency}>
+            {CURRENCIES.map((c) => (
+              <option key={c.code} value={c.code}>
+                {c.label}
+              </option>
+            ))}
+          </select>
         </div>
         <button type="submit" className="btn btn-primary">
           Save settings

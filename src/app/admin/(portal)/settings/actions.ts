@@ -4,14 +4,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { SETTING_DEFAULTS, type SettingKey } from "@/lib/settings";
+import { CURRENCIES, SETTING_DEFAULTS, type SettingKey } from "@/lib/settings";
 
 export async function saveSettings(formData: FormData) {
   await requireAdmin();
   for (const key of Object.keys(SETTING_DEFAULTS) as SettingKey[]) {
-    const value = String(formData.get(key) ?? "").trim().slice(0, 120) || SETTING_DEFAULTS[key];
+    let value = String(formData.get(key) ?? "").trim().slice(0, 120) || SETTING_DEFAULTS[key];
+    if (key === "currency" && !CURRENCIES.some((c) => c.code === value)) value = "NGN";
     await db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
   }
-  revalidatePath("/admin", "layout");
+  revalidatePath("/", "layout");
   redirect("/admin/settings?msg=saved");
 }
