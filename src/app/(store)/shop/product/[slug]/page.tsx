@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
 import { CONTACT } from "@/lib/site-content";
+import { addToCart } from "../../../actions";
 import { cardSelect, getShopperRegion, priceFor, PUBLISHED } from "@/lib/storefront";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -110,8 +111,19 @@ export default async function ProductPage({ params }: Props) {
             <dd>{nonOfficial ? <span className="tag tag-nonofficial">{settings.nonOfficialLabel}</span> : settings.officialLabel}</dd>
           </dl>
 
+          {product.stock > 0 && (
+            <form action={addToCart} className="add-to-cart">
+              <input type="hidden" name="productId" value={product.id} />
+              <input type="hidden" name="back" value={`/shop/product/${product.slug}`} />
+              <label htmlFor="quantity">Quantity</label>
+              <input id="quantity" name="quantity" type="number" min={1} max={Math.min(99, product.stock)} defaultValue={1} />
+              <button type="submit" className="btn btn-primary">
+                Add to cart
+              </button>
+            </form>
+          )}
           <div className="product-actions">
-            <a className="btn btn-primary" href={`https://wa.me/${whatsapp}?text=${enquiry}`} rel="noopener">
+            <a className="btn" href={`https://wa.me/${whatsapp}?text=${enquiry}`} rel="noopener">
               Ask about this on WhatsApp
             </a>
             <a className="btn" href={`mailto:${CONTACT.email}?subject=${enquiry}`}>

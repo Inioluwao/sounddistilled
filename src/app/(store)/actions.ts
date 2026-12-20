@@ -3,7 +3,11 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { REGION_COOKIE } from "@/lib/storefront";
+import { randomBytes } from "node:crypto";
+import { loadCart, MAX_QTY, readCartCookie, writeCartCookie } from "@/lib/cart";
+import { availableMethods, type PaymentMethod } from "@/lib/payments";
+import { getSettings } from "@/lib/settings";
+import { getShopperRegion, REGION_COOKIE } from "@/lib/storefront";
 
 /** Remember the shopper's location so prices for that place are shown. */
 export async function setRegion(formData: FormData) {
@@ -15,4 +19,97 @@ export async function setRegion(formData: FormData) {
   else store.delete(REGION_COOKIE);
   // Only go back to a page on this site.
   redirect(back.startsWith("/") && !back.startsWith("//") ? back : "/shop");
+}
+
+const safeBack = (back: FormDataEntryValue | null, fallback: string) => {
+  const b = String(back ?? "");
+  return b.startsWith("/") && !b.startsWith("//") ? b : fallback;
+};
+
+export async function addToCart(formData: FormData) {
+  const productId = String(formData.get("productId") ?? "");
+  const qty = Math.max(1, Math.min(MAX_QTY, Number.parseInt(String(formData.get("quantity") ?? "1"), 10) || 1));
+  const product = await db.product.findFirst({ where: { id: productId, status: "PUBLISHED" }, select: { id: true, stock: true } });
+  if (!product || product.stock <= 0) redirect(safeBack(formData.get("back"), "/shop"));
+  const cart = await readCartCookie();
+  const line = cart.find((e) => e.p === productId);
+  if (line) line.q = Math.min(line.q + qty, MAX_QTY, product!.stock);
+  else cart.push({ p: productId, q: Math.min(qty, product!.stock) });
+  await writeCartCookie(cart);
+  redirect("/shop/cart?added=1");
+}
+
+export async function updateCart(formData: FormData) {
+  const cart = await readCartCookie();
+  const next = cart
+    .map((e) => ({ p: e.p, q: Math.min(MAX_QTY, Number.parseInt(String(formData.get(`qty-${e.p}`) ?? e.q), 10)) }))
+    .filter((e) => Number.isInteger(e.q) && e.q > 0);
+  await writeCartCookie(next);
+  redirect("/shop/cart");
+}
+
+export async function removeFromCart(productId: string) {
+  await writeCartCookie((await readCartCookie()).filter((e) => e.p !== productId));
+  redirect("/shop/cart");
+}
+
+export type CheckoutState = { error?: string; values?: Record<string, string> };
+
+const FIELDS = ["customerName", "email", "phone", "address", "city", "notes", "paymentMethod"] as const;
+
+export async function placeOrder(_prev: CheckoutState, formData: FormData): Promise<CheckoutState> {
+  const values = Object.fromEntries(FIELDS.map((f) => [f, String(formData.get(f) ?? "").trim()])) as Record<(typeof FIELDS)[number], string>;
+  const fail = (error: string): CheckoutState => ({ error, values });
+  if (!values.customerName || !values.phone || !values.address || !values.city) return fail("Please fill in your name, phone number and delivery address.");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) return fail("Please enter a valid email address, so we can send your order details.");
+  if (!/^[+\d][\d\s()-]{6,19}$/.test(values.phone)) return fail("Please enter a valid phone number.");
+
+  const [settings, region] = await Promise.all([getSettings(), getShopperRegion()]);
+  const methods = availableMethods(settings);
+  const method = values.paymentMethod as PaymentMethod;
+  if (!methods.includes(method)) return fail("Please choose how you'd like to pay.");
+
+  const cart = await loadCart(region?.id ?? null);
+  if (cart.lines.length === 0) return fail("Your cart is empty.");
+  const short = cart.lines.find((l) => l.quantity > l.stock);
+  if (short) return fail(short.stock > 0 ? `Only ${short.stock} of "${short.name}" left. Please lower the quantity.` : `"${short.name}" is now out of stock. Please remove it from your cart.`);
+
+  let order;
+  try {
+    order = await db.$transaction(async (tx) => {
+      // Take the items out of stock as the order is placed, so two people can't buy the last one.
+      for (const l of cart.lines) {
+        const updated = await tx.product.updateMany({ where: { id: l.productId, stock: { gte: l.quantity } }, data: { stock: { decrement: l.quantity } } });
+        if (updated.count !== 1) throw new Error(`STOCK:${l.name}`);
+      }
+      return tx.order.create({
+        data: {
+          accessToken: randomBytes(18).toString("base64url"),
+          paymentMethod: method,
+          customerName: values.customerName.slice(0, 120),
+          email: values.email.toLowerCase().slice(0, 200),
+          phone: values.phone.slice(0, 30),
+          address: values.address.slice(0, 500),
+          city: values.city.slice(0, 120),
+          regionId: region?.id ?? null,
+          regionName: region?.name ?? null,
+          notes: values.notes.slice(0, 1000) || null,
+          currency: settings.currency,
+          subtotal: cart.subtotal,
+          deliveryFee: 0,
+          total: cart.subtotal,
+          items: {
+            create: cart.lines.map((l) => ({ productId: l.productId, name: l.name, sku: l.sku, unitPrice: l.unitPrice, quantity: l.quantity, lineTotal: l.lineTotal })),
+          },
+        },
+      });
+    });
+  } catch (e) {
+    if (e instanceof Error && e.message.startsWith("STOCK:")) return fail(`"${e.message.slice(6)}" just sold out or has fewer left. Please check your cart.`);
+    throw e;
+  }
+  await writeCartCookie([]);
+  const orderUrl = `/shop/order/${order.id}?t=${order.accessToken}`;
+  if (method === "BANK_TRANSFER") redirect(orderUrl);
+  redirect(`/api/payments/start?order=${order.id}&t=${order.accessToken}`);
 }

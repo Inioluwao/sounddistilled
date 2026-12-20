@@ -169,3 +169,57 @@ model Setting {
   value     String
   updatedAt DateTime @updatedAt
 }
+
+/// A customer's order. Prices are copied in when the order is placed, so later
+/// price changes don't alter it.
+model Order {
+  id            String      @id @default(cuid())
+  /// Short number shown to customers, e.g. SD-1001.
+  number        Int         @unique @default(autoincrement())
+  /// Secret in the customer's order link so others can't open it.
+  accessToken   String      @unique
+  /// "PENDING", "PROCESSING", "SHIPPED", "DELIVERED" or "CANCELLED".
+  status        String      @default("PENDING")
+  /// "BANK_TRANSFER", "PAYSTACK" or "FLUTTERWAVE".
+  paymentMethod String
+  /// "UNPAID", "PAID" or "REFUNDED".
+  paymentStatus String      @default("UNPAID")
+  /// Payment provider's reference, once a payment is started.
+  paymentRef    String?     @unique
+  paidAt        DateTime?
+  customerName  String
+  email         String
+  phone         String
+  address       String
+  city          String
+  regionId      String?
+  regionName    String?
+  notes         String?
+  currency      String
+  subtotal      Int
+  deliveryFee   Int         @default(0)
+  total         Int
+  /// Notes the shop keeps for itself (not shown to the customer).
+  adminNotes    String?
+  items         OrderItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// Kept as a plain id so deleting a product never deletes order history.
+  productId String?
+  name      String
+  sku       String?
+  unitPrice Int
+  quantity  Int
+  lineTotal Int
+
+  @@index([orderId])
+}

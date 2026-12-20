@@ -42,6 +42,24 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             ))}
           </select>
         </div>
+        <h2>Bank transfer details</h2>
+        <p className="card-note">
+          Shown to customers who choose bank transfer at checkout. Leave the account number empty to turn bank transfer off.
+        </p>
+        <div className="field-row">
+          <div className="field">
+            <label htmlFor="bankName">Bank</label>
+            <input id="bankName" name="bankName" type="text" defaultValue={settings.bankName} />
+          </div>
+          <div className="field">
+            <label htmlFor="bankAccountName">Account name</label>
+            <input id="bankAccountName" name="bankAccountName" type="text" defaultValue={settings.bankAccountName} />
+          </div>
+          <div className="field">
+            <label htmlFor="bankAccountNumber">Account number</label>
+            <input id="bankAccountNumber" name="bankAccountNumber" type="text" inputMode="numeric" defaultValue={settings.bankAccountNumber} />
+          </div>
+        </div>
         <button type="submit" className="btn btn-primary">
           Save settings
         </button>

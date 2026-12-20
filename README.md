@@ -16,8 +16,19 @@ Neon Postgres for the database and Vercel Blob for product photos.
   - Categories: nested tree (seeded from the client's brief), add, rename, move, delete.
   - Brands and series (product ranges, optionally under a brand).
   - Locations: Nigerian states seeded, add delivery zones, turn on/off.
-  - Settings: the shop-facing labels for official and non-official stock.
-- **Storefront**: not built yet; `/` still shows the original site. See [PROGRESS.md](PROGRESS.md).
+  - Orders: list with search and filters, order page to change status, mark paid,
+    add a delivery fee and keep team notes. Cancelling puts items back in stock.
+  - Users: add people who can sign in (email + password), change passwords, remove.
+    No public sign-up. A new `ADMIN_PASSWORD` in Vercel replaces the old one on the next deploy.
+  - Settings: shop-facing labels for official and non-official stock, currency
+    (naira or US dollar), bank details for bank transfer.
+- **Storefront** at `/shop` (`/` still shows the original site until launch):
+  search and filters, category pages, product pages with photos, location picker
+  (prices follow each location's own price), cart, checkout, order page.
+- **Payments**: bank transfer (shows the shop's bank details), Paystack and
+  Flutterwave (each appears at checkout once its key is set; payments are checked
+  with the provider before an order counts as paid, plus webhooks).
+  See `.env.example`. See [PROGRESS.md](PROGRESS.md).
 
 ## Vercel setup
 

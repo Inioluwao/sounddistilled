@@ -1,0 +1,51 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { parseAmount } from "@/lib/money";
+
+import { PAYMENT_LABELS, STATUS_LABELS } from "./labels";
+
+export async function updateOrder(id: string, formData: FormData) {
+  await requireAdmin();
+  const back = (q: string): never => redirect(`/admin/orders/${id}?${q}`);
+  const order = await db.order.findUnique({ where: { id }, include: { items: true } });
+  if (!order) redirect("/admin/orders?error=not-found");
+  const status = String(formData.get("status") ?? order!.status);
+  const paymentStatus = String(formData.get("paymentStatus") ?? order!.paymentStatus);
+  if (!(status in STATUS_LABELS) || !(paymentStatus in PAYMENT_LABELS)) back("error=bad-status");
+  const fee = parseAmount(formData.get("deliveryFee"));
+  if (Number.isNaN(fee)) back("error=bad-price");
+  const deliveryFee = fee ?? 0;
+  const adminNotes = String(formData.get("adminNotes") ?? "").trim().slice(0, 2000) || null;
+
+  await db.$transaction(async (tx) => {
+    // Cancelling puts the items back in stock; un-cancelling takes them out again.
+    const wasCancelled = order!.status === "CANCELLED";
+    const nowCancelled = status === "CANCELLED";
+    if (wasCancelled !== nowCancelled) {
+      for (const item of order!.items) {
+        if (!item.productId) continue;
+        await tx.product.updateMany({
+          where: { id: item.productId },
+          data: { stock: nowCancelled ? { increment: item.quantity } : { decrement: item.quantity } },
+        });
+      }
+    }
+    await tx.order.update({
+      where: { id },
+      data: {
+        status,
+        paymentStatus,
+        paidAt: paymentStatus === "PAID" ? (order!.paidAt ?? new Date()) : order!.paidAt,
+        deliveryFee,
+        total: order!.subtotal + deliveryFee,
+        adminNotes,
+      },
+    });
+  });
+  revalidatePath("/admin/orders");
+  back("msg=saved");
+}

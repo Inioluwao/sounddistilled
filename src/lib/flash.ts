@@ -29,6 +29,7 @@ const ERRORS: Record<string, string> = {
   "wrong-password": "Your current password isn't right.",
   "delete-self": "You can't remove your own account while signed in.",
   "last-user": "You can't remove the only user.",
+  "bad-status": "That status isn't one of the choices.",
 };
 
 export function flashFrom(params: Record<string, string | string[] | undefined>) {

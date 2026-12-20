@@ -7,6 +7,10 @@ export const SETTING_DEFAULTS = {
   officialLabel: "Official",
   /** Currency prices are entered and shown in. Nix (2026-12-19): naira, with an admin toggle. */
   currency: process.env.STORE_CURRENCY || "NGN",
+  /** Shop's own bank account, shown to customers who pay by bank transfer. Empty = bank transfer off. */
+  bankName: "",
+  bankAccountName: "",
+  bankAccountNumber: "",
 };
 
 export type SettingKey = keyof typeof SETTING_DEFAULTS;
