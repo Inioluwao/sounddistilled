@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/admin/brands", label: "Brands" },
   { href: "/admin/series", label: "Series" },
   { href: "/admin/regions", label: "Locations" },
+  { href: "/admin/users", label: "Users" },
   { href: "/admin/settings", label: "Settings" },
 ];
 

@@ -7,6 +7,9 @@ const MESSAGES: Record<string, string> = {
   "product-created": "Product created. You can add more photos and details below.",
   "product-deleted": "Product deleted.",
   "prices-saved": "Location prices saved.",
+  "user-created": "User added. They can now sign in with that email and password.",
+  "user-deleted": "User removed.",
+  "password-changed": "Password changed. Anyone signed in with the old password has been signed out.",
 };
 
 const ERRORS: Record<string, string> = {
@@ -19,6 +22,13 @@ const ERRORS: Record<string, string> = {
   "code-taken": "That code is already used.",
   "bad-price": "One of the prices isn't a valid amount. Use numbers like 150000 or 150000.50.",
   "not-found": "That item no longer exists.",
+  "bad-email": "Please enter a valid email address.",
+  "email-taken": "There is already a user with that email.",
+  "short-password": "Use a password of at least 10 characters.",
+  "password-mismatch": "The two passwords don't match.",
+  "wrong-password": "Your current password isn't right.",
+  "delete-self": "You can't remove your own account while signed in.",
+  "last-user": "You can't remove the only user.",
 };
 
 export function flashFrom(params: Record<string, string | string[] | undefined>) {

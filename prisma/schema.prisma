@@ -22,6 +22,8 @@ model AdminUser {
   email        String   @unique
   name         String?
   passwordHash String
+  /// Sessions signed before this time are refused (set when the password changes).
+  passwordChangedAt DateTime @default(now())
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }

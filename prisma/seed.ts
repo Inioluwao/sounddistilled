@@ -27,6 +27,11 @@ async function seedRegions() {
   }
 }
 
+// Remembers which ADMIN_PASSWORD was last applied (as a bcrypt hash), so a new
+// value set in Vercel replaces the password on the next deploy, while a password
+// changed inside the portal is kept until the Vercel value changes again.
+const ENV_PASSWORD_KEY = "_envAdminPasswordHash";
+
 async function seedAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
@@ -34,15 +39,31 @@ async function seedAdmin() {
     console.log("ADMIN_EMAIL / ADMIN_PASSWORD not set: skipping admin account.");
     return;
   }
+  if (password.length < 10) {
+    console.log("ADMIN_PASSWORD is shorter than 10 characters: skipping admin account.");
+    return;
+  }
+  const applied = await prisma.setting.findUnique({ where: { key: ENV_PASSWORD_KEY } });
+  const envChanged = !applied || !(await bcrypt.compare(password, applied.value));
   const existing = await prisma.adminUser.findUnique({ where: { email } });
-  if (existing) {
+
+  if (existing && !envChanged) {
     console.log(`Admin ${email} already exists (password unchanged).`);
     return;
   }
-  await prisma.adminUser.create({
-    data: { email, name: "Administrator", passwordHash: await bcrypt.hash(password, 12) },
+  const passwordHash = await bcrypt.hash(password, 12);
+  if (existing) {
+    await prisma.adminUser.update({ where: { email }, data: { passwordHash, passwordChangedAt: new Date() } });
+    console.log(`Admin ${email}: password updated from ADMIN_PASSWORD.`);
+  } else {
+    await prisma.adminUser.create({ data: { email, name: "Administrator", passwordHash } });
+    console.log(`Created admin ${email}.`);
+  }
+  await prisma.setting.upsert({
+    where: { key: ENV_PASSWORD_KEY },
+    update: { value: passwordHash },
+    create: { key: ENV_PASSWORD_KEY, value: passwordHash },
   });
-  console.log(`Created admin ${email}.`);
 }
 
 // Safe to run on every deploy: the starting categories and locations are only

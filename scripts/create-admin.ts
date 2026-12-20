@@ -21,7 +21,7 @@ async function main() {
   const passwordHash = await bcrypt.hash(password, 12);
   await prisma.adminUser.upsert({
     where: { email },
-    update: { passwordHash, ...(name ? { name } : {}) },
+    update: { passwordHash, passwordChangedAt: new Date(), ...(name ? { name } : {}) },
     create: { email, passwordHash, name: name ?? null },
   });
   console.log(`Admin ${email} is ready.`);
