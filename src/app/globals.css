@@ -275,3 +275,13 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
   .cart-line-image { width: 56px; height: 56px; }
   .cart-line-total { grid-column: 2; text-align: left; }
 }
+
+/* Services */
+.service-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.service-card a { display: flex; flex-direction: column; height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; color: var(--text); text-decoration: none; }
+.service-card a:hover { border-color: var(--violet); }
+.service-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.service-card-body { padding: 14px; display: flex; flex-direction: column; gap: 4px; }
+.service-card-name { font-weight: 700; font-size: 1.1rem; }
+.service-hero { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius); }
+.checkout-form textarea { min-height: 120px; }

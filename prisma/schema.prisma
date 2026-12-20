@@ -223,3 +223,24 @@ model OrderItem {
 
   @@index([orderId])
 }
+
+/// A message from the services pages (quote request, rental enquiry, etc.).
+model Enquiry {
+  id        String   @id @default(cuid())
+  /// Slug of the service it's about, e.g. "event-rentals".
+  service   String
+  name      String
+  email     String?
+  phone     String
+  /// For rentals and live sound: when the event is, as the customer typed it.
+  eventDate String?
+  location  String?
+  message   String
+  /// "NEW", "REPLIED" or "CLOSED".
+  status    String   @default("NEW")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}

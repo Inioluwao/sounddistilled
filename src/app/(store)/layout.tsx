@@ -30,6 +30,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
                 <Link href="/shop">Shop</Link>
               </li>
               <li>
+                <Link href="/services">Services</Link>
+              </li>
+              <li>
                 <a href="/Contact.html">Contact</a>
               </li>
             </ul>

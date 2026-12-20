@@ -4,7 +4,10 @@ import { db } from "@/lib/db";
 export const metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
-  const [products, published, drafts, outOfStock, categories, brands, series] = await Promise.all([
+  const [newOrders, unpaid, newEnquiries, products, published, drafts, outOfStock, categories, brands, series] = await Promise.all([
+    db.order.count({ where: { status: "PENDING" } }),
+    db.order.count({ where: { paymentStatus: "UNPAID", status: { not: "CANCELLED" } } }),
+    db.enquiry.count({ where: { status: "NEW" } }),
     db.product.count(),
     db.product.count({ where: { status: "PUBLISHED" } }),
     db.product.count({ where: { status: "DRAFT" } }),
@@ -14,6 +17,9 @@ export default async function DashboardPage() {
     db.series.count(),
   ]);
   const stats = [
+    { label: "New orders", value: newOrders, href: "/admin/orders?status=PENDING" },
+    { label: "Orders not paid", value: unpaid, href: "/admin/orders?payment=UNPAID" },
+    { label: "New enquiries", value: newEnquiries, href: "/admin/enquiries?status=NEW" },
     { label: "Products", value: products, href: "/admin/products" },
     { label: "Published", value: published, href: "/admin/products?status=PUBLISHED" },
     { label: "Drafts", value: drafts, href: "/admin/products?status=DRAFT" },
@@ -51,6 +57,12 @@ export default async function DashboardPage() {
           <li>
             <Link href="/admin/products/new">Add a product</Link> with photos. Keep it as a draft until it's ready, then
             set it to published.
+          </li>
+          <li>
+            In <Link href="/admin/settings">Settings</Link>, add the bank details for bank transfer payments.
+          </li>
+          <li>
+            Give the client their own sign-in under <Link href="/admin/users">Users</Link>.
           </li>
         </ol>
       </section>

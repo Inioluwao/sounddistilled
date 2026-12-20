@@ -1,14 +1,83 @@
 /**
- * Content for the storefront (later). Kept here so the services from the
- * client's brief are recorded in one place.
+ * The services from the client's brief, with the wording for their pages.
+ * Placeholder copy written from the original site; the client can review it.
  */
-export const SERVICES = [
-  "Equipment sales and supply",
-  "Architectural acoustic design",
-  "Live sound reinforcement",
-  "Training and maintenance",
-  "Event rentals",
-  "Consultancy",
+export type Service = {
+  slug: string;
+  name: string;
+  summary: string;
+  body: string[];
+  image: string;
+  /** Ask for the event date and venue on the enquiry form. */
+  eventDetails?: boolean;
+  /** Show a link to the shop. */
+  shopLink?: boolean;
+};
+
+export const SERVICES: Service[] = [
+  {
+    slug: "equipment-sales",
+    name: "Equipment sales and supply",
+    summary: "Speakers, microphones, amplifiers, mixers and lighting from trusted brands.",
+    body: [
+      "We supply professional audio equipment for churches, venues, studios, schools and event companies across Nigeria.",
+      "Browse the shop for items in stock, or tell us what you need and we'll source it and send you a quote.",
+    ],
+    image: "/imgs/equipment1.jpg",
+    shopLink: true,
+  },
+  {
+    slug: "acoustic-design",
+    name: "Architectural acoustic design",
+    summary: "Rooms that sound right: treatment, layout and system design for your space.",
+    body: [
+      "Good sound starts with the room. We assess your space and design acoustic treatment and speaker placement so speech is clear and music is full.",
+      "Ideal for churches, halls, auditoriums, studios and offices, whether you're building new or fixing an existing room.",
+    ],
+    image: "/imgs/church1.jpg",
+  },
+  {
+    slug: "live-sound",
+    name: "Live sound reinforcement",
+    summary: "On-site sound for concerts, conferences, weddings and corporate events.",
+    body: [
+      "Our engineers plan, set up and run the sound for your event, from small meetings to large outdoor concerts.",
+      "Tell us the date, venue and audience size and we'll recommend a setup and send a quote.",
+    ],
+    image: "/imgs/service.jpg",
+    eventDetails: true,
+  },
+  {
+    slug: "training-maintenance",
+    name: "Training and maintenance",
+    summary: "Keep your system working and your team confident using it.",
+    body: [
+      "We train sound teams to run their systems well, and we service, repair and maintain equipment so it lasts.",
+      "Regular maintenance plans are available for churches and venues.",
+    ],
+    image: "/imgs/service2.jpg",
+  },
+  {
+    slug: "event-rentals",
+    name: "Event rentals",
+    summary: "Rent speakers, mixers, microphones and lighting for your event.",
+    body: [
+      "Reliable rental equipment, with delivery, setup and an engineer if you need one.",
+      "Send us your event date and what you need, and we'll confirm availability and price.",
+    ],
+    image: "/imgs/service3.jpg",
+    eventDetails: true,
+  },
+  {
+    slug: "consultancy",
+    name: "Consultancy",
+    summary: "Expert advice on choosing the right equipment for your needs and budget.",
+    body: [
+      "Not sure what to buy? We'll look at your space, how you use it and your budget, and recommend a system that fits.",
+      "Consultations can be on-site or remote.",
+    ],
+    image: "/imgs/consultx.jpg",
+  },
 ];
 
 export const CONTACT = {
