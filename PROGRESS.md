@@ -7,6 +7,59 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 
 ---
 
+## 2026-12-20 (day 2): users, shop, cart, checkout, orders, services
+
+### Done
+- **Users page** (Admin › Users): add people with email + password, rename, change or set
+  passwords, remove (not yourself, not the last user). No public sign-up. Changing a
+  password signs out older sessions (`AdminUser.passwordChangedAt`).
+- **ADMIN_PASSWORD sync**: the seed applies `ADMIN_PASSWORD` again whenever its value
+  changes in Vercel (remembers a hash of the last applied value in `Setting`
+  `_envAdminPasswordHash`), but keeps a password changed in the portal until then.
+  The earlier password-fix.patch wasn't reachable from this session, so this was written fresh.
+- **Storefront** (`/shop`): search, brand, stock type, in-stock and sort filters, pages;
+  category pages include sub-categories; product pages with gallery, facts, related items,
+  WhatsApp/email enquiry. Location picker in the header (cookie `sd_region`); prices use the
+  location's own price when set. Only published products show. Non-official items carry the label.
+- **Currency** setting (naira or US dollar) in Admin › Settings; admin prices follow it.
+- **Cart and checkout**: cart in a cookie (ids + quantities only), checkout form, stock taken
+  in a transaction, customer order page behind a secret link (`/shop/order/<id>?t=...`).
+- **Payments**: bank transfer (shop's bank details from Settings), Paystack and Flutterwave
+  (start, verify with the provider on return, signed webhooks at
+  `/api/payments/paystack-webhook` and `/api/payments/flutterwave-webhook`). Each method shows
+  only once set up (see `.env.example`). Delivery fee is "to be confirmed" (location pricing TBD);
+  the admin can add it on the order.
+- **Admin Orders**: list, search (SD-1001, name, email, phone), filters; order page to set status,
+  payment, delivery fee, team notes. Cancelling restocks.
+- **Services** (`/services`, `/services/<slug>`): six services with placeholder copy from the old
+  site; enquiry form (event date + venue for rentals and live sound; rentals are enquiry only).
+  **Admin Enquiries** page. Dashboard shows new orders, unpaid orders and new enquiries.
+- **New home page** at `/home` (hero, featured products, categories, services). `/` still serves
+  the original site; at launch, drop the `/` and `/index.html` rewrites in `next.config.ts`.
+- Verified locally on Postgres: build; admin smoke test; scripted tests for users/passwords,
+  location prices, cart, checkout (bad input refused, order placed, cart emptied, stock down,
+  secret link needed), Paystack path with a fake key (falls back cleanly), unsigned webhooks
+  refused, admin order update (delivery fee, cancel restocks), enquiry form.
+  Not tested against real Paystack/Flutterwave (no keys, by design).
+
+### Push problem
+This scheduled session could not push: the git proxy said the repo isn't in this routine's
+sources. The day's commits were saved as patch files instead (see the 8 AM message). The next
+session with repo access should apply them (`git am`) on top of `7118307`.
+
+### Next
+- Customer accounts (order history), order emails (needs an email service: ask Nix).
+- Swap `/` to the new home page at launch; link the old pages to the shop meanwhile.
+- Mobile check of every page, accessibility pass, SEO (sitemap, product metadata).
+- Delivery fees once location pricing is decided; Flutterwave/Paystack live test with real keys.
+
+### Open questions for Nix
+- Add the repo to the daily routine's sources so it can push.
+- Bank details for bank transfer (the client enters them in Settings).
+- Email service for order emails (e.g. Resend), or skip emails for the draft?
+
+---
+
 ## 2026-12-19 (day 1, part 3): Vercel variable fixes
 
 Nix connected a public Blob store; Vercel added only `BLOB_STORE_ID` and
