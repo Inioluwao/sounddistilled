@@ -296,3 +296,24 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .home-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .home-section h2 { font-size: 1.5rem; }
 @media (max-width: 820px) { .home-hero { padding: 48px 16px; } .home-hero h1 { font-size: 1.8rem; } }
+
+/* Phones: keep the header tidy, avoid iPhone zooming into form fields, and give links room to tap. */
+@media (max-width: 600px) {
+  .store-header-inner { padding: 10px 14px; }
+  .store-brand img { height: 36px; width: 36px; }
+  .store-nav { order: 4; flex-basis: 100%; overflow-x: auto; }
+  .store-nav ul { gap: 0; }
+  .store-nav a, .store-cart-link { display: inline-block; min-height: 44px; line-height: 28px; }
+  .region-picker { order: 6; flex-basis: 100%; }
+  .region-picker select { max-width: none; flex: 1; }
+  .store input, .store select, .store textarea { font-size: 16px; }
+  .store-main { padding-left: 14px; padding-right: 14px; }
+  .home-hero { margin-left: -14px; margin-right: -14px; }
+  .field-row { grid-template-columns: 1fr; }
+  .product-info h1 { font-size: 1.5rem; }
+  .store-footer-inner { gap: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}

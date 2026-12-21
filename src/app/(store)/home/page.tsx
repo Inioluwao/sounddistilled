@@ -8,7 +8,7 @@ import { cardSelect, getShopperRegion, PUBLISHED } from "@/lib/storefront";
 
 /**
  * New home page. It lives at /home until launch; then "/" switches from the
- * original site to this page (one line in next.config.ts).
+ * original site to this page when USE_NEW_HOME_PAGE=true is set in Vercel (see next.config.ts).
  */
 export const metadata = { title: { absolute: "Soundistilled | Professional sound equipment and services" } };
 

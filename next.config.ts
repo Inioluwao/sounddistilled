@@ -5,6 +5,10 @@ import type { NextConfig } from "next";
 // until the new storefront replaces it.
 const LEGACY = "/legacy-site";
 
+// Launch switch: set USE_NEW_HOME_PAGE=true in Vercel and redeploy to make the new store
+// home page (now at /home) the front page. Until then "/" shows the original site.
+const NEW_HOME = process.env.USE_NEW_HOME_PAGE === "true";
+
 const nextConfig: NextConfig = {
   experimental: {
     serverActions: {
@@ -16,8 +20,15 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       beforeFiles: [
-        { source: "/", destination: `${LEGACY}/index.html` },
-        { source: "/index.html", destination: `${LEGACY}/index.html` },
+        ...(NEW_HOME
+          ? [
+              { source: "/", destination: "/home" },
+              { source: "/index.html", destination: "/home" },
+            ]
+          : [
+              { source: "/", destination: `${LEGACY}/index.html` },
+              { source: "/index.html", destination: `${LEGACY}/index.html` },
+            ]),
         { source: "/Contact.html", destination: `${LEGACY}/Contact.html` },
         { source: "/style.css", destination: `${LEGACY}/style.css` },
         { source: "/imgs/:path*", destination: `${LEGACY}/imgs/:path*` },
