@@ -63,9 +63,17 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     <>
       <div className="page-head">
         <h1>Products</h1>
-        <Link className="btn btn-primary" href="/admin/products/new">
-          Add a product
-        </Link>
+        <div className="actions">
+          <a className="btn" href="/api/admin/products-csv">
+            Download as spreadsheet
+          </a>
+          <Link className="btn" href="/admin/products/import">
+            Import from spreadsheet
+          </Link>
+          <Link className="btn btn-primary" href="/admin/products/new">
+            Add a product
+          </Link>
+        </div>
       </div>
       <Flash params={params} />
 
