@@ -166,7 +166,7 @@ export async function applyDiscount(formData: FormData) {
   const code = await db.discountCode.findUnique({ where: { code: typed } });
   const problem = codeProblem(code, cart.subtotal, settings.currency);
   // Keep a code that only needs a bigger cart, so it starts working once they add more.
-  if (problem && !code?.minSubtotal) redirect(`/shop/cart?code=invalid`);
+  if (problem && codeProblem(code, Number.MAX_SAFE_INTEGER, settings.currency)) redirect(`/shop/cart?code=invalid`);
   store.set(DISCOUNT_COOKIE, typed, { path: "/", sameSite: "lax", httpOnly: true, maxAge: 60 * 60 * 24 * 7 });
   redirect("/shop/cart?code=applied");
 }
