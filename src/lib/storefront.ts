@@ -10,7 +10,7 @@ export async function getShopperRegion() {
   const store = await cookies();
   const code = store.get(REGION_COOKIE)?.value;
   if (!code) return null;
-  return db.region.findFirst({ where: { code, active: true }, select: { id: true, name: true, code: true } });
+  return db.region.findFirst({ where: { code, active: true }, select: { id: true, name: true, code: true, deliveryFee: true } });
 }
 
 export function activeRegions() {

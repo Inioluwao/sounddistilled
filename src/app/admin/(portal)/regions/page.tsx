@@ -1,7 +1,9 @@
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
 import { db } from "@/lib/db";
-import { createRegion, deleteRegion, toggleRegion } from "./actions";
+import { getSettings } from "@/lib/settings";
+import { toInputAmount } from "@/lib/money";
+import { createRegion, deleteRegion, setDeliveryFee, toggleRegion } from "./actions";
 
 export const metadata = { title: "Locations" };
 
@@ -9,6 +11,7 @@ const KIND_LABEL: Record<string, string> = { STATE: "State", COUNTRY: "Country",
 
 export default async function RegionsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
+  const { currency } = await getSettings();
   const regions = await db.region.findMany({
     orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     include: { _count: { select: { regionPrices: true } } },
@@ -22,6 +25,10 @@ export default async function RegionsPage({ searchParams }: { searchParams: Prom
       <p className="muted">
         Locations let a product have a different price depending on where the buyer is. Set the prices on each product's
         page. Turned-off locations are hidden there.
+      </p>
+      <p className="muted">
+        Delivery fee: leave it empty to agree the fee with each customer after they order, or enter an amount ({currency}) to add it at
+        checkout automatically. 0 means free delivery.
       </p>
 
       <section className="card">
@@ -60,6 +67,7 @@ export default async function RegionsPage({ searchParams }: { searchParams: Prom
               <th scope="col">Location</th>
               <th scope="col">Kind</th>
               <th scope="col">Products with own price</th>
+              <th scope="col">Delivery fee ({currency})</th>
               <th scope="col">In use</th>
               <th scope="col">
                 <span className="visually-hidden">Actions</span>
@@ -74,6 +82,25 @@ export default async function RegionsPage({ searchParams }: { searchParams: Prom
                 </td>
                 <td>{KIND_LABEL[r.kind] ?? r.kind}</td>
                 <td>{r._count.regionPrices}</td>
+                <td>
+                  <form action={setDeliveryFee.bind(null, r.id)} className="actions">
+                    <label htmlFor={`fee-${r.id}`} className="visually-hidden">
+                      Delivery fee for {r.name}
+                    </label>
+                    <input
+                      id={`fee-${r.id}`}
+                      name="deliveryFee"
+                      type="text"
+                      inputMode="decimal"
+                      defaultValue={toInputAmount(r.deliveryFee)}
+                      placeholder="To be confirmed"
+                      style={{ width: 130 }}
+                    />
+                    <button type="submit" className="btn-small">
+                      Save <span className="visually-hidden">delivery fee for {r.name}</span>
+                    </button>
+                  </form>
+                </td>
                 <td>{r.active ? "On" : <span className="muted">Off</span>}</td>
                 <td>
                   <form action={toggleRegion.bind(null, r.id)} className="actions">

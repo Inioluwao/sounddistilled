@@ -21,6 +21,8 @@ export async function updateOrder(id: string, formData: FormData) {
   const fee = parseAmount(formData.get("deliveryFee"));
   if (Number.isNaN(fee)) back("error=bad-price");
   const deliveryFee = fee ?? 0;
+  // An empty box keeps the fee "to be confirmed"; any amount (0 = free) confirms it.
+  const deliveryConfirmed = fee !== null;
   const adminNotes = String(formData.get("adminNotes") ?? "").trim().slice(0, 2000) || null;
 
   await db.$transaction(async (tx) => {
@@ -43,6 +45,7 @@ export async function updateOrder(id: string, formData: FormData) {
         paymentStatus,
         paidAt: paymentStatus === "PAID" ? (order!.paidAt ?? new Date()) : order!.paidAt,
         deliveryFee,
+        deliveryConfirmed,
         total: order!.subtotal + deliveryFee,
         adminNotes,
       },
@@ -51,7 +54,7 @@ export async function updateOrder(id: string, formData: FormData) {
   // Tell the customer when the order moves on, or when the shop confirms a bank transfer.
   const emailNotice = formData.get("notifyCustomer") === "on";
   if (emailNotice) {
-    const fresh = { ...order!, status, paymentStatus, deliveryFee, total: order!.subtotal + deliveryFee };
+    const fresh = { ...order!, status, paymentStatus, deliveryFee, deliveryConfirmed, total: order!.subtotal + deliveryFee };
     if (status !== order!.status) after(() => sendStatusEmail(fresh, status));
     if (paymentStatus === "PAID" && order!.paymentStatus !== "PAID") after(() => sendPaymentReceivedEmail(fresh));
   }

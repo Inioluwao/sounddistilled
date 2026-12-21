@@ -100,8 +100,10 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
           notes: values.notes.slice(0, 1000) || null,
           currency: settings.currency,
           subtotal: cart.subtotal,
-          deliveryFee: 0,
-          total: cart.subtotal,
+          // The location's delivery fee when the shop has set one; otherwise agreed with the customer later.
+          deliveryFee: region?.deliveryFee ?? 0,
+          deliveryConfirmed: region?.deliveryFee != null,
+          total: cart.subtotal + (region?.deliveryFee ?? 0),
           items: {
             create: cart.lines.map((l) => ({ productId: l.productId, name: l.name, sku: l.sku, unitPrice: l.unitPrice, quantity: l.quantity, lineTotal: l.lineTotal })),
           },

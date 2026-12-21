@@ -58,7 +58,15 @@ export default async function CheckoutPage() {
             <dt>Subtotal</dt>
             <dd>{money(cart.subtotal)}</dd>
             <dt>Delivery</dt>
-            <dd>To be confirmed</dd>
+            <dd>{region?.deliveryFee != null ? (region.deliveryFee === 0 ? "Free" : money(region.deliveryFee)) : "To be confirmed"}</dd>
+            {region?.deliveryFee != null && (
+              <>
+                <dt>Total</dt>
+                <dd>
+                  <strong>{money(cart.subtotal + region.deliveryFee)}</strong>
+                </dd>
+              </>
+            )}
           </dl>
           <p className="muted">{region ? `Prices for ${region.name}.` : "Prices for all of Nigeria. Pick your location at the top for local prices."}</p>
         </aside>

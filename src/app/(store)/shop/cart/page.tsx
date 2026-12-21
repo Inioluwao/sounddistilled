@@ -68,7 +68,13 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
               <dt>Subtotal</dt>
               <dd>{money(cart.subtotal)}</dd>
               <dt>Delivery</dt>
-              <dd>We&apos;ll confirm the delivery cost with you</dd>
+              <dd>
+                {region?.deliveryFee != null
+                  ? region.deliveryFee === 0
+                    ? `Free to ${region.name}`
+                    : `${money(region.deliveryFee)} to ${region.name}`
+                  : "We'll confirm the delivery cost with you"}
+              </dd>
             </dl>
             {region ? <p className="muted">Prices for {region.name}.</p> : <p className="muted">Pick your location at the top for local prices.</p>}
             <Link href="/shop/checkout" className="btn btn-primary btn-block">

@@ -91,7 +91,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <dt>Subtotal</dt>
           <dd>{money(order.subtotal)}</dd>
           <dt>Delivery</dt>
-          <dd>{order.deliveryFee ? money(order.deliveryFee) : "To be confirmed"}</dd>
+          <dd>{order.deliveryConfirmed ? (order.deliveryFee === 0 ? "Free" : money(order.deliveryFee)) : "To be confirmed"}</dd>
           <dt>Total</dt>
           <dd>
             <strong>{money(order.total)}</strong>

@@ -83,6 +83,7 @@ type OrderForEmail = {
   currency: string;
   subtotal: number;
   deliveryFee: number;
+  deliveryConfirmed: boolean;
   total: number;
   items: { name: string; quantity: number; lineTotal: number }[];
 };
@@ -101,7 +102,9 @@ export async function sendOrderPlacedEmails(o: OrderForEmail) {
       `Hello ${o.customerName},`,
       "We've received your order:",
       ...itemLines(o),
-      `Subtotal: ${money(o.subtotal)}. We'll confirm the delivery fee with you.`,
+      o.deliveryConfirmed
+        ? `Subtotal: ${money(o.subtotal)}. Delivery: ${o.deliveryFee === 0 ? "free" : money(o.deliveryFee)}. Total: ${money(o.total)}.`
+        : `Subtotal: ${money(o.subtotal)}. We'll confirm the delivery fee with you.`,
       `Payment: ${methodName(o.paymentMethod)}.`,
       o.paymentMethod === "BANK_TRANSFER"
         ? `The bank details are on your order page. Please use ${label} as the payment reference.`
@@ -114,7 +117,7 @@ export async function sendOrderPlacedEmails(o: OrderForEmail) {
     `${o.customerName} · ${o.phone} · ${o.email}`,
     `Deliver to: ${o.address}, ${o.city}${o.regionName ? ` (${o.regionName})` : ""}`,
     ...itemLines(o),
-    `Subtotal: ${money(o.subtotal)} · Payment: ${methodName(o.paymentMethod)}`,
+    `Total: ${money(o.total)}${o.deliveryConfirmed ? "" : " (delivery fee to be confirmed)"} · Payment: ${methodName(o.paymentMethod)}`,
     ...(o.notes ? [`Customer note: ${o.notes}`] : []),
   ], { label: "Open in admin", url: absoluteUrl(`/admin/orders/${o.id}`) });
   await Promise.all([

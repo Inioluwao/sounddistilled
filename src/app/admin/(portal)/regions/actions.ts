@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { parseAmount } from "@/lib/money";
 
 const back = (query: string): never => redirect(`/admin/regions?${query}`);
 const KINDS = ["STATE", "COUNTRY", "ZONE"];
@@ -36,4 +37,14 @@ export async function deleteRegion(id: string) {
   await db.region.delete({ where: { id } }).catch(() => null);
   revalidatePath("/admin/regions");
   back("msg=deleted");
+}
+
+/** Delivery fee for one location. Empty = "to be confirmed" with each customer; 0 = free delivery. */
+export async function setDeliveryFee(id: string, formData: FormData) {
+  await requireAdmin();
+  const fee = parseAmount(formData.get("deliveryFee"));
+  if (Number.isNaN(fee) || (fee !== null && fee > 2_000_000_000)) back(`error=bad-price#region-${id}`);
+  await db.region.update({ where: { id }, data: { deliveryFee: fee } }).catch(() => null);
+  revalidatePath("/admin/regions");
+  back(`msg=saved#region-${id}`);
 }

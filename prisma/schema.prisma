@@ -142,6 +142,8 @@ model Region {
   kind         String   @default("STATE")
   active       Boolean  @default(true)
   sortOrder    Int      @default(0)
+  /// Delivery fee for orders to this location, minor units. Empty = "to be confirmed"; 0 = free.
+  deliveryFee  Int?
   regionPrices ProductRegionPrice[]
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -198,6 +200,8 @@ model Order {
   currency      String
   subtotal      Int
   deliveryFee   Int         @default(0)
+  /// False while the delivery fee is still "to be confirmed" with the customer.
+  deliveryConfirmed Boolean @default(false)
   total         Int
   /// Notes the shop keeps for itself (not shown to the customer).
   adminNotes    String?

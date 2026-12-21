@@ -83,7 +83,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             </table>
           </div>
           <p>
-            Subtotal {money(order.subtotal)} · Delivery {money(order.deliveryFee)} · <strong>Total {money(order.total)}</strong>
+            Subtotal {money(order.subtotal)} · Delivery {order.deliveryConfirmed ? money(order.deliveryFee) : "to be confirmed"} · <strong>Total {money(order.total)}</strong>
           </p>
         </section>
       </div>
@@ -114,9 +114,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
           </div>
           <div className="field">
             <label htmlFor="deliveryFee">
-              Delivery fee ({order.currency}) <span className="hint">Added to the total</span>
+              Delivery fee ({order.currency}) <span className="hint">Added to the total. Leave empty while it&apos;s to be confirmed; 0 means free.</span>
             </label>
-            <input id="deliveryFee" name="deliveryFee" type="text" inputMode="decimal" defaultValue={toInputAmount(order.deliveryFee)} />
+            <input id="deliveryFee" name="deliveryFee" type="text" inputMode="decimal" defaultValue={order.deliveryConfirmed ? toInputAmount(order.deliveryFee) : ""} />
           </div>
         </div>
         <div className="field">
