@@ -7,6 +7,60 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 
 ---
 
+## 2026-12-21 (day 3): emails, tracking, customer accounts, discounts, spreadsheets
+
+### Done
+- **Order emails with Resend** (Nix 2026-12-20: "Set up for Resend"). `src/lib/email.ts` calls Resend's API
+  directly (no new package). Off until `RESEND_API_KEY` is set; `EMAIL_FROM` and `SHOP_NOTIFY_EMAIL` optional
+  (see `.env.example`). Sends: order confirmation to the customer and a new-order note to the shop; payment
+  received (once, from whichever of webhook or return confirms it first); shipped / delivered / cancelled and
+  bank transfer marked paid (admin ticks "Email the customer", shown only when emails are on); new enquiry to
+  the shop plus a receipt to the customer; password reset links. Sent after the response (`after()`), and a
+  failed email never breaks an order.
+- **Track your order** (`/shop/track`): order number + email opens the order page; 10 look-ups per hour per visitor.
+- **SEO**: `sitemap.xml` (shop, services, categories, published products), `robots.txt` (keeps admin, API,
+  cart, checkout, order and track pages out), product JSON-LD and Open Graph tags. `SITE_URL` sets the
+  address once the domain is live; until then Vercel's production address is used.
+- **Customer accounts** (`/account`): register, sign in, sign out, order history, saved name/phone/address
+  (fills in checkout), password change (signs out other devices), password reset by email (only when emails are
+  on; otherwise "contact us"). Guests can still check out. Orders link to an account only when placed while
+  signed in, so nobody sees orders just by registering someone's email. Customer sessions use their own cookie
+  and a JWT audience, and admin sessions now refuse any token with an audience. Admin › Customers lists accounts.
+- **Delivery fee per location** (optional): Admin › Locations has a fee box per location. Empty = "to be
+  confirmed" (as before); an amount is added at checkout; 0 = free. Orders record whether the fee is confirmed.
+  Location pricing itself is still TBD per Nix; this just makes either answer easy.
+- **Discount codes**: Admin › Discounts (percentage or amount off, smallest cart, start/end dates, use limit,
+  on/off). Customers enter a code in the cart; it's checked again at checkout and counted inside the order
+  transaction so a one-use code can't be used twice. Shown on order page, emails, admin and the orders CSV.
+- **Spreadsheets**: Products › Download as spreadsheet / Import from spreadsheet (CSV, template provided,
+  check step before saving, match by SKU to update, creates missing brands/series, per-row errors, only
+  columns in the file are changed). Orders › Download all orders (CSV). Cells starting with = + - @ are
+  prefixed with ' so Excel can't run them.
+- **Smaller things**: printable order receipt (Print or save as PDF), dashboard "Running low" list, order page
+  says account or guest, phone layout fixes (header, 16px inputs, 44px links), reduced-motion support,
+  original site's "Get Products"/"Order Now" now go to /shop (and a broken Main.html link fixed),
+  `USE_NEW_HOME_PAGE=true` switches "/" to the new home page at launch without a code change.
+- Verified locally on Postgres 16: build, `scripts/smoke-test.mjs`, new `scripts/account-test.mjs`,
+  `scripts/import-test.mjs`, `scripts/discount-test.mjs`, plus scripted checks for tracking (rate limit),
+  delivery fee totals, JSON-LD escaping, sitemap/robots, emails attempted with a fake key (fail quietly).
+  All migrations also applied cleanly to an empty database.
+
+### Push problem (again)
+This scheduled session still can't push (the repo isn't in the routine's sources). Today's commits are saved
+as a patch artifact (see channel memory); apply with `git am` on top of `74d80e3`.
+
+### Next
+- Contact page in the new design; brand listing page; mobile check in a real browser.
+- When Nix is ready: merge day 2 + 3 to main, add `RESEND_API_KEY`, bank details, Paystack/Flutterwave keys.
+- Delivery fees and location pricing once decided; domain + `SITE_URL`.
+
+### Open questions for Nix
+- Add the repo to the daily scheduled task's sources so it can push.
+- Merge day 2 and day 3 to main (live site) now, or wait?
+- Which email address should get new-order and enquiry emails (`SHOP_NOTIFY_EMAIL`)?
+
+---
+
 ## 2026-12-20 (day 2): users, shop, cart, checkout, orders, services
 
 ### Done
