@@ -327,3 +327,7 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
   .card { border-color: #999; break-inside: avoid; }
   a { color: #000; text-decoration: none; }
 }
+
+/* Discount code box in the cart */
+.discount-form { margin: 12px 0; display: grid; gap: 6px; }
+.discount-form input { flex: 1; min-width: 0; text-transform: uppercase; }

@@ -202,6 +202,9 @@ model Order {
   deliveryFee   Int         @default(0)
   /// False while the delivery fee is still "to be confirmed" with the customer.
   deliveryConfirmed Boolean @default(false)
+  /// Discount code used, as typed by the shop (e.g. XMAS10), and the amount taken off.
+  discountCode  String?
+  discount      Int         @default(0)
   total         Int
   /// Notes the shop keeps for itself (not shown to the customer).
   adminNotes    String?
@@ -270,4 +273,24 @@ model Customer {
   orders            Order[]
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
+}
+
+/// Discount codes customers can enter in the cart.
+model DiscountCode {
+  id          String    @id @default(cuid())
+  /// Stored in capitals; customers can type it in any case.
+  code        String    @unique
+  /// "PERCENT" (value 1-100) or "FIXED" (value in minor units).
+  kind        String
+  value       Int
+  /// Smallest cart subtotal the code works on, minor units.
+  minSubtotal Int?
+  startsAt    DateTime?
+  endsAt      DateTime?
+  /// How many orders can use it in total; empty = no limit.
+  maxUses     Int?
+  uses        Int       @default(0)
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }

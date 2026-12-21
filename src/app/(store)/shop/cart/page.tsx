@@ -3,7 +3,8 @@ import { loadCart } from "@/lib/cart";
 import { formatMoney } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
 import { getShopperRegion } from "@/lib/storefront";
-import { removeFromCart, updateCart } from "../../actions";
+import { cartDiscount } from "@/lib/discounts";
+import { applyDiscount, removeDiscount, removeFromCart, updateCart } from "../../actions";
 
 export const metadata = { title: "Your cart" };
 
@@ -12,6 +13,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
   const region = await getShopperRegion();
   const [cart, settings] = await Promise.all([loadCart(region?.id ?? null), getSettings()]);
   const money = (n: number) => formatMoney(n, settings.currency);
+  const discount = await cartDiscount(cart.subtotal, settings.currency);
   return (
     <>
       <div className="store-page-head">
@@ -20,6 +22,16 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
       {params.added === "1" && cart.lines.length > 0 && (
         <div className="notice notice-success" role="status">
           Added to your cart.
+        </div>
+      )}
+      {params.code === "invalid" && (
+        <div className="notice notice-error" role="alert">
+          That discount code can&apos;t be used. Check the spelling, or it may have expired.
+        </div>
+      )}
+      {params.code === "applied" && discount && !discount.problem && (
+        <div className="notice notice-success" role="status">
+          Discount code {discount.code} applied: {discount.label}.
         </div>
       )}
       {cart.lines.length === 0 ? (
@@ -67,6 +79,12 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
               <dd>{cart.count}</dd>
               <dt>Subtotal</dt>
               <dd>{money(cart.subtotal)}</dd>
+              {discount && discount.amount > 0 && (
+                <>
+                  <dt>Discount ({discount.code})</dt>
+                  <dd>−{money(discount.amount)}</dd>
+                </>
+              )}
               <dt>Delivery</dt>
               <dd>
                 {region?.deliveryFee != null
@@ -76,6 +94,26 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                   : "We'll confirm the delivery cost with you"}
               </dd>
             </dl>
+            {discount ? (
+              <form action={removeDiscount} className="discount-form">
+                <p className={discount.problem ? "field-error" : "muted"}>
+                  Code {discount.code}: {discount.problem ?? discount.label}
+                </p>
+                <button type="submit" className="btn-small">
+                  Remove code
+                </button>
+              </form>
+            ) : (
+              <form action={applyDiscount} className="discount-form">
+                <label htmlFor="discount-code">Discount code</label>
+                <div className="actions">
+                  <input id="discount-code" name="code" autoComplete="off" autoCapitalize="characters" />
+                  <button type="submit" className="btn-small">
+                    Apply
+                  </button>
+                </div>
+              </form>
+            )}
             {region ? <p className="muted">Prices for {region.name}.</p> : <p className="muted">Pick your location at the top for local prices.</p>}
             <Link href="/shop/checkout" className="btn btn-primary btn-block">
               Go to checkout

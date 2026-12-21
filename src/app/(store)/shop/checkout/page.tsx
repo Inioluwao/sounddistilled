@@ -6,6 +6,7 @@ import { availableMethods, PAYMENT_METHODS } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { getShopperRegion } from "@/lib/storefront";
 import { getCurrentCustomer } from "@/lib/customer";
+import { cartDiscount } from "@/lib/discounts";
 import { CheckoutForm } from "./CheckoutForm";
 
 export const metadata = { title: "Checkout" };
@@ -15,6 +16,8 @@ export default async function CheckoutPage() {
   const [cart, settings, customer] = await Promise.all([loadCart(region?.id ?? null), getSettings(), getCurrentCustomer()]);
   if (cart.lines.length === 0) redirect("/shop/cart");
   const money = (n: number) => formatMoney(n, settings.currency);
+  const discount = await cartDiscount(cart.subtotal, settings.currency);
+  const off = discount?.amount ?? 0;
   const methods = availableMethods(settings).map((m) => ({ value: m, label: PAYMENT_METHODS[m] }));
   return (
     <>
@@ -57,17 +60,24 @@ export default async function CheckoutPage() {
           <dl>
             <dt>Subtotal</dt>
             <dd>{money(cart.subtotal)}</dd>
+            {off > 0 && (
+              <>
+                <dt>Discount ({discount!.code})</dt>
+                <dd>−{money(off)}</dd>
+              </>
+            )}
             <dt>Delivery</dt>
             <dd>{region?.deliveryFee != null ? (region.deliveryFee === 0 ? "Free" : money(region.deliveryFee)) : "To be confirmed"}</dd>
-            {region?.deliveryFee != null && (
+            {(region?.deliveryFee != null || off > 0) && (
               <>
-                <dt>Total</dt>
+                <dt>Total{region?.deliveryFee == null ? " before delivery" : ""}</dt>
                 <dd>
-                  <strong>{money(cart.subtotal + region.deliveryFee)}</strong>
+                  <strong>{money(cart.subtotal - off + (region?.deliveryFee ?? 0))}</strong>
                 </dd>
               </>
             )}
           </dl>
+          {discount?.problem && <p className="field-error">Discount code {discount.code}: {discount.problem}</p>}
           <p className="muted">{region ? `Prices for ${region.name}.` : "Prices for all of Nigeria. Pick your location at the top for local prices."}</p>
         </aside>
       </div>

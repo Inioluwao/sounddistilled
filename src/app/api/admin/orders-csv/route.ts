@@ -11,7 +11,7 @@ export async function GET() {
   if (!(await getCurrentAdmin())) return new NextResponse("Sign in first.", { status: 401 });
   const orders = await db.order.findMany({ orderBy: { createdAt: "desc" }, include: { items: true } });
   const rows: unknown[][] = [
-    ["order", "date", "status", "payment", "method", "customer", "email", "phone", "address", "city", "location", "items", "currency", "subtotal", "delivery_fee", "total", "paid_at"],
+    ["order", "date", "status", "payment", "method", "customer", "email", "phone", "address", "city", "location", "items", "currency", "subtotal", "discount_code", "discount", "delivery_fee", "total", "paid_at"],
   ];
   for (const o of orders) {
     rows.push([
@@ -29,6 +29,8 @@ export async function GET() {
       o.items.map((i) => `${i.quantity} x ${i.name}`).join("; "),
       o.currency,
       toInputAmount(o.subtotal),
+      o.discountCode ?? "",
+      toInputAmount(o.discount),
       o.deliveryConfirmed ? toInputAmount(o.deliveryFee) : "to be confirmed",
       toInputAmount(o.total),
       o.paidAt ? o.paidAt.toLocaleString("en-GB", { timeZone: "Africa/Lagos" }) : "",

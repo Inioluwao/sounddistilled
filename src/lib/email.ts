@@ -84,6 +84,8 @@ type OrderForEmail = {
   subtotal: number;
   deliveryFee: number;
   deliveryConfirmed: boolean;
+  discount: number;
+  discountCode: string | null;
   total: number;
   items: { name: string; quantity: number; lineTotal: number }[];
 };
@@ -102,9 +104,10 @@ export async function sendOrderPlacedEmails(o: OrderForEmail) {
       `Hello ${o.customerName},`,
       "We've received your order:",
       ...itemLines(o),
+      ...(o.discount > 0 ? [`Discount${o.discountCode ? ` (${o.discountCode})` : ""}: −${money(o.discount)}.`] : []),
       o.deliveryConfirmed
         ? `Subtotal: ${money(o.subtotal)}. Delivery: ${o.deliveryFee === 0 ? "free" : money(o.deliveryFee)}. Total: ${money(o.total)}.`
-        : `Subtotal: ${money(o.subtotal)}. We'll confirm the delivery fee with you.`,
+        : `Total before delivery: ${money(o.total)}. We'll confirm the delivery fee with you.`,
       `Payment: ${methodName(o.paymentMethod)}.`,
       o.paymentMethod === "BANK_TRANSFER"
         ? `The bank details are on your order page. Please use ${label} as the payment reference.`

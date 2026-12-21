@@ -10,6 +10,7 @@ import { availableMethods, type PaymentMethod } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { sendOrderPlacedEmails } from "@/lib/email";
 import { getCurrentCustomer } from "@/lib/customer";
+import { codeProblem, discountAmount, DISCOUNT_COOKIE, normCode } from "@/lib/discounts";
 import { getShopperRegion, REGION_COOKIE } from "@/lib/storefront";
 
 /** Remember the shopper's location so prices for that place are shown. */
@@ -77,9 +78,27 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const short = cart.lines.find((l) => l.quantity > l.stock);
   if (short) return fail(short.stock > 0 ? `Only ${short.stock} of "${short.name}" left. Please lower the quantity.` : `"${short.name}" is now out of stock. Please remove it from your cart.`);
 
+  // Discount code on the cart, checked again now. A code that stopped working is dropped with a message.
+  const typedCode = normCode((await cookies()).get(DISCOUNT_COOKIE)?.value ?? "");
+  const code = typedCode ? await db.discountCode.findUnique({ where: { code: typedCode } }) : null;
+  if (typedCode) {
+    const problem = codeProblem(code, cart.subtotal, settings.currency);
+    if (problem) return fail(`${problem} Remove it in your cart to continue.`);
+  }
+  const discount = code ? discountAmount(code, cart.subtotal) : 0;
+  const deliveryFee = region?.deliveryFee ?? 0;
+
   let order;
   try {
     order = await db.$transaction(async (tx) => {
+      // Count the use; a code with a limit can't be used by more orders than allowed.
+      if (code) {
+        const used = await tx.discountCode.updateMany({
+          where: { id: code.id, active: true, ...(code.maxUses !== null ? { uses: { lt: code.maxUses } } : {}) },
+          data: { uses: { increment: 1 } },
+        });
+        if (used.count !== 1) throw new Error("CODE");
+      }
       // Take the items out of stock as the order is placed, so two people can't buy the last one.
       for (const l of cart.lines) {
         const updated = await tx.product.updateMany({ where: { id: l.productId, stock: { gte: l.quantity } }, data: { stock: { decrement: l.quantity } } });
@@ -101,9 +120,11 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
           currency: settings.currency,
           subtotal: cart.subtotal,
           // The location's delivery fee when the shop has set one; otherwise agreed with the customer later.
-          deliveryFee: region?.deliveryFee ?? 0,
+          deliveryFee,
           deliveryConfirmed: region?.deliveryFee != null,
-          total: cart.subtotal + (region?.deliveryFee ?? 0),
+          discountCode: code?.code ?? null,
+          discount,
+          total: cart.subtotal - discount + deliveryFee,
           items: {
             create: cart.lines.map((l) => ({ productId: l.productId, name: l.name, sku: l.sku, unitPrice: l.unitPrice, quantity: l.quantity, lineTotal: l.lineTotal })),
           },
@@ -112,10 +133,12 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       });
     });
   } catch (e) {
+    if (e instanceof Error && e.message === "CODE") return fail("That discount code has just been used up. Remove it in your cart to continue.");
     if (e instanceof Error && e.message.startsWith("STOCK:")) return fail(`"${e.message.slice(6)}" just sold out or has fewer left. Please check your cart.`);
     throw e;
   }
   await writeCartCookie([]);
+  if (typedCode) (await cookies()).delete(DISCOUNT_COOKIE);
   // Remember a signed-in shopper's address for next time, if they hadn't saved one.
   if (customer && (!customer.address || !customer.phone)) {
     await db.customer.update({
@@ -128,4 +151,27 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const orderUrl = `/shop/order/${order.id}?t=${order.accessToken}`;
   if (method === "BANK_TRANSFER") redirect(orderUrl);
   redirect(`/api/payments/start?order=${order.id}&t=${order.accessToken}`);
+}
+
+/** Save a discount code on the cart, or show why it can't be used. */
+export async function applyDiscount(formData: FormData) {
+  const typed = normCode(String(formData.get("code") ?? ""));
+  const store = await cookies();
+  if (!typed) {
+    store.delete(DISCOUNT_COOKIE);
+    redirect("/shop/cart");
+  }
+  const [settings, region] = await Promise.all([getSettings(), getShopperRegion()]);
+  const cart = await loadCart(region?.id ?? null);
+  const code = await db.discountCode.findUnique({ where: { code: typed } });
+  const problem = codeProblem(code, cart.subtotal, settings.currency);
+  // Keep a code that only needs a bigger cart, so it starts working once they add more.
+  if (problem && !code?.minSubtotal) redirect(`/shop/cart?code=invalid`);
+  store.set(DISCOUNT_COOKIE, typed, { path: "/", sameSite: "lax", httpOnly: true, maxAge: 60 * 60 * 24 * 7 });
+  redirect("/shop/cart?code=applied");
+}
+
+export async function removeDiscount() {
+  (await cookies()).delete(DISCOUNT_COOKIE);
+  redirect("/shop/cart");
 }

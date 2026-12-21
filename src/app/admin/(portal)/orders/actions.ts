@@ -46,7 +46,7 @@ export async function updateOrder(id: string, formData: FormData) {
         paidAt: paymentStatus === "PAID" ? (order!.paidAt ?? new Date()) : order!.paidAt,
         deliveryFee,
         deliveryConfirmed,
-        total: order!.subtotal + deliveryFee,
+        total: order!.subtotal - order!.discount + deliveryFee,
         adminNotes,
       },
     });
@@ -54,7 +54,7 @@ export async function updateOrder(id: string, formData: FormData) {
   // Tell the customer when the order moves on, or when the shop confirms a bank transfer.
   const emailNotice = formData.get("notifyCustomer") === "on";
   if (emailNotice) {
-    const fresh = { ...order!, status, paymentStatus, deliveryFee, deliveryConfirmed, total: order!.subtotal + deliveryFee };
+    const fresh = { ...order!, status, paymentStatus, deliveryFee, deliveryConfirmed, total: order!.subtotal - order!.discount + deliveryFee };
     if (status !== order!.status) after(() => sendStatusEmail(fresh, status));
     if (paymentStatus === "PAID" && order!.paymentStatus !== "PAID") after(() => sendPaymentReceivedEmail(fresh));
   }
