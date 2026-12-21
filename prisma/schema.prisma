@@ -201,12 +201,16 @@ model Order {
   total         Int
   /// Notes the shop keeps for itself (not shown to the customer).
   adminNotes    String?
+  /// The customer account that placed it, if they were signed in.
+  customerId    String?
+  customer      Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
   items         OrderItem[]
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
   @@index([status])
   @@index([createdAt])
+  @@index([customerId])
 }
 
 model OrderItem {
@@ -243,4 +247,23 @@ model Enquiry {
 
   @@index([status])
   @@index([createdAt])
+}
+
+/// Shopper accounts (optional: guests can still check out).
+model Customer {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  name              String
+  phone             String?
+  address           String?
+  city              String?
+  passwordHash      String
+  /// Sessions signed before this time are refused (set when the password changes).
+  passwordChangedAt DateTime  @default(now())
+  /// Hash of a one-time password reset code sent by email, and when it stops working.
+  resetTokenHash    String?   @unique
+  resetExpiresAt    DateTime?
+  orders            Order[]
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 }

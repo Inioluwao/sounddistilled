@@ -163,3 +163,12 @@ export async function sendEnquiryEmails(e: { service: string; name: string; emai
   }
   await Promise.all(jobs);
 }
+
+export async function sendPasswordResetEmail(c: { name: string; email: string }, token: string) {
+  const mail = layout(
+    "Set a new password",
+    [`Hello ${c.name},`, "Someone asked to reset the password for your Soundistilled account. The link below works for one hour.", "If it wasn't you, you can ignore this email."],
+    { label: "Set a new password", url: absoluteUrl(`/account/reset?token=${encodeURIComponent(token)}`) },
+  );
+  await sendEmail({ to: c.email, subject: "Reset your Soundistilled password", ...mail, replyTo: CONTACT.email });
+}

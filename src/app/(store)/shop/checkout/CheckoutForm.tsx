@@ -3,9 +3,9 @@
 import { useActionState } from "react";
 import { placeOrder, type CheckoutState } from "../../actions";
 
-export function CheckoutForm({ methods }: { methods: { value: string; label: string }[] }) {
+export function CheckoutForm({ methods, initial }: { methods: { value: string; label: string }[]; initial?: Record<string, string> }) {
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, {});
-  const v = state.values ?? {};
+  const v = state.values ?? initial ?? {};
   return (
     <form action={action} className="checkout-form" noValidate>
       {state.error && (

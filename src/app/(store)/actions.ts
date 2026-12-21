@@ -9,6 +9,7 @@ import { loadCart, MAX_QTY, readCartCookie, writeCartCookie } from "@/lib/cart";
 import { availableMethods, type PaymentMethod } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { sendOrderPlacedEmails } from "@/lib/email";
+import { getCurrentCustomer } from "@/lib/customer";
 import { getShopperRegion, REGION_COOKIE } from "@/lib/storefront";
 
 /** Remember the shopper's location so prices for that place are shown. */
@@ -66,7 +67,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) return fail("Please enter a valid email address, so we can send your order details.");
   if (!/^[+\d][\d\s()-]{6,19}$/.test(values.phone)) return fail("Please enter a valid phone number.");
 
-  const [settings, region] = await Promise.all([getSettings(), getShopperRegion()]);
+  const [settings, region, customer] = await Promise.all([getSettings(), getShopperRegion(), getCurrentCustomer()]);
   const methods = availableMethods(settings);
   const method = values.paymentMethod as PaymentMethod;
   if (!methods.includes(method)) return fail("Please choose how you'd like to pay.");
@@ -87,6 +88,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       return tx.order.create({
         data: {
           accessToken: randomBytes(18).toString("base64url"),
+          customerId: customer?.id ?? null,
           paymentMethod: method,
           customerName: values.customerName.slice(0, 120),
           email: values.email.toLowerCase().slice(0, 200),
@@ -112,6 +114,13 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     throw e;
   }
   await writeCartCookie([]);
+  // Remember a signed-in shopper's address for next time, if they hadn't saved one.
+  if (customer && (!customer.address || !customer.phone)) {
+    await db.customer.update({
+      where: { id: customer.id },
+      data: { address: customer.address ?? order.address, city: customer.city ?? order.city, phone: customer.phone ?? order.phone },
+    });
+  }
   const placed = order;
   after(() => sendOrderPlacedEmails(placed));
   const orderUrl = `/shop/order/${order.id}?t=${order.accessToken}`;

@@ -5,13 +5,14 @@ import { formatMoney } from "@/lib/money";
 import { availableMethods, PAYMENT_METHODS } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { getShopperRegion } from "@/lib/storefront";
+import { getCurrentCustomer } from "@/lib/customer";
 import { CheckoutForm } from "./CheckoutForm";
 
 export const metadata = { title: "Checkout" };
 
 export default async function CheckoutPage() {
   const region = await getShopperRegion();
-  const [cart, settings] = await Promise.all([loadCart(region?.id ?? null), getSettings()]);
+  const [cart, settings, customer] = await Promise.all([loadCart(region?.id ?? null), getSettings(), getCurrentCustomer()]);
   if (cart.lines.length === 0) redirect("/shop/cart");
   const money = (n: number) => formatMoney(n, settings.currency);
   const methods = availableMethods(settings).map((m) => ({ value: m, label: PAYMENT_METHODS[m] }));
@@ -27,9 +28,20 @@ export default async function CheckoutPage() {
       </nav>
       <div className="store-page-head">
         <h1>Checkout</h1>
+        {customer ? (
+          <p>Signed in as {customer.email}. This order will show in your account.</p>
+        ) : (
+          <p>
+            Checking out as a guest. <Link href="/account/sign-in?next=/shop/checkout">Sign in</Link> or{" "}
+            <Link href="/account/register?next=/shop/checkout">create an account</Link> to keep your orders in one place.
+          </p>
+        )}
       </div>
       <div className="cart">
-        <CheckoutForm methods={methods} />
+        <CheckoutForm
+          methods={methods}
+          initial={customer ? { customerName: customer.name, email: customer.email, phone: customer.phone ?? "", address: customer.address ?? "", city: customer.city ?? "" } : undefined}
+        />
         <aside className="cart-summary" aria-labelledby="summary-heading">
           <h2 id="summary-heading">Your order</h2>
           <ul className="summary-lines">
