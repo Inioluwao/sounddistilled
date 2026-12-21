@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { after } from "next/server";
 import { db } from "./db";
 import type { SettingKey } from "./settings";
 
@@ -103,10 +104,17 @@ export async function verifyPayment(
 
 /** Mark an order paid once (safe to call again from both the return page and a webhook). */
 export async function markPaid(reference: string) {
-  await db.order.updateMany({
+  const { count } = await db.order.updateMany({
     where: { paymentRef: reference, paymentStatus: "UNPAID" },
     data: { paymentStatus: "PAID", paidAt: new Date(), status: "PROCESSING" },
   });
+  // Only the call that actually marked it paid sends the email, so the webhook and the
+  // customer's return don't both send one.
+  if (count === 1) {
+    const order = await db.order.findUnique({ where: { paymentRef: reference }, include: { items: true } });
+    const { sendPaymentReceivedEmail } = await import("./email");
+    if (order) after(() => sendPaymentReceivedEmail(order));
+  }
 }
 
 export function paystackSignatureOk(body: string, signature: string | null) {

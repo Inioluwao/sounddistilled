@@ -1,12 +1,14 @@
 "use server";
 
 import { cookies } from "next/headers";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { randomBytes } from "node:crypto";
 import { loadCart, MAX_QTY, readCartCookie, writeCartCookie } from "@/lib/cart";
 import { availableMethods, type PaymentMethod } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
+import { sendOrderPlacedEmails } from "@/lib/email";
 import { getShopperRegion, REGION_COOKIE } from "@/lib/storefront";
 
 /** Remember the shopper's location so prices for that place are shown. */
@@ -102,6 +104,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
             create: cart.lines.map((l) => ({ productId: l.productId, name: l.name, sku: l.sku, unitPrice: l.unitPrice, quantity: l.quantity, lineTotal: l.lineTotal })),
           },
         },
+        include: { items: true },
       });
     });
   } catch (e) {
@@ -109,6 +112,8 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
     throw e;
   }
   await writeCartCookie([]);
+  const placed = order;
+  after(() => sendOrderPlacedEmails(placed));
   const orderUrl = `/shop/order/${order.id}?t=${order.accessToken}`;
   if (method === "BANK_TRANSFER") redirect(orderUrl);
   redirect(`/api/payments/start?order=${order.id}&t=${order.accessToken}`);

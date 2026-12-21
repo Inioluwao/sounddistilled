@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
+import { sendPaymentReceivedEmail, sendStatusEmail } from "@/lib/email";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -46,6 +48,13 @@ export async function updateOrder(id: string, formData: FormData) {
       },
     });
   });
+  // Tell the customer when the order moves on, or when the shop confirms a bank transfer.
+  const emailNotice = formData.get("notifyCustomer") === "on";
+  if (emailNotice) {
+    const fresh = { ...order!, status, paymentStatus, deliveryFee, total: order!.subtotal + deliveryFee };
+    if (status !== order!.status) after(() => sendStatusEmail(fresh, status));
+    if (paymentStatus === "PAID" && order!.paymentStatus !== "PAID") after(() => sendPaymentReceivedEmail(fresh));
+  }
   revalidatePath("/admin/orders");
   back("msg=saved");
 }

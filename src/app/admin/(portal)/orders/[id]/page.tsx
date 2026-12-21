@@ -4,6 +4,7 @@ import { Flash } from "@/components/Flash";
 import { db } from "@/lib/db";
 import { formatMoney, toInputAmount } from "@/lib/money";
 import { orderLabel, PAYMENT_METHODS, type PaymentMethod } from "@/lib/payments";
+import { emailEnabled } from "@/lib/email";
 import { updateOrder } from "../actions";
 import { PAYMENT_LABELS, STATUS_LABELS } from "../labels";
 
@@ -124,6 +125,14 @@ export default async function OrderPage({ params, searchParams }: Props) {
           </label>
           <textarea id="adminNotes" name="adminNotes" defaultValue={order.adminNotes ?? ""} style={{ minHeight: 80 }} />
         </div>
+        {emailEnabled() ? (
+          <label className="choice">
+            <input type="checkbox" name="notifyCustomer" defaultChecked />
+            Email the customer when the order is shipped, delivered, cancelled or marked paid
+          </label>
+        ) : (
+          <p className="muted">Customer emails are off until the email service (Resend) is set up.</p>
+        )}
         <p className="muted">Cancelling an order puts its items back in stock.</p>
         <button type="submit" className="btn btn-primary">
           Save order

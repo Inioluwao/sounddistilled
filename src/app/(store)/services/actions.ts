@@ -1,6 +1,8 @@
 "use server";
 
+import { after } from "next/server";
 import { db } from "@/lib/db";
+import { sendEnquiryEmails } from "@/lib/email";
 import { SERVICES } from "@/lib/site-content";
 
 export type EnquiryState = { error?: string; sent?: boolean; values?: Record<string, string> };
@@ -22,7 +24,7 @@ export async function sendEnquiry(_prev: EnquiryState, formData: FormData): Prom
   const times = (recent.get(v.phone) ?? []).filter((t) => now - t < 3_600_000);
   if (times.length >= 5) return fail("We've received several messages from this number. We'll be in touch soon.");
   recent.set(v.phone, [...times, now]);
-  await db.enquiry.create({
+  const enquiry = await db.enquiry.create({
     data: {
       service,
       name: v.name.slice(0, 120),
@@ -33,5 +35,6 @@ export async function sendEnquiry(_prev: EnquiryState, formData: FormData): Prom
       message: v.message.slice(0, 3000),
     },
   });
+  after(() => sendEnquiryEmails(enquiry));
   return { sent: true };
 }
