@@ -16,7 +16,7 @@ export async function sendEnquiry(_prev: EnquiryState, formData: FormData): Prom
   const fail = (error: string): EnquiryState => ({ error, values: v });
   // "website" is a hidden field people never see; bots fill it in.
   if (v.website) return { sent: true };
-  if (!SERVICES.some((s) => s.slug === service)) return fail("Please choose a service.");
+  if (service !== "general" && !SERVICES.some((s) => s.slug === service)) return fail("Please choose a service.");
   if (!v.name || !v.phone || !v.message) return fail("Please fill in your name, phone number and message.");
   if (!/^[+\d][\d\s()-]{6,19}$/.test(v.phone)) return fail("Please enter a valid phone number.");
   if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return fail("Please enter a valid email address, or leave it empty.");

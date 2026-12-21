@@ -36,7 +36,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
         enquiries.map((e) => (
           <article key={e.id} className="card">
             <h2>
-              {e.name} · {SERVICES.find((s) => s.slug === e.service)?.name ?? e.service}
+              {e.name} · {SERVICES.find((s) => s.slug === e.service)?.name ?? (e.service === "general" ? "General message" : e.service)}
             </h2>
             <p className="muted">
               {e.createdAt.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })} · {STATUS[e.status] ?? e.status}

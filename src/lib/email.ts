@@ -155,7 +155,7 @@ export async function sendStatusEmail(o: OrderForEmail, status: string) {
 }
 
 export async function sendEnquiryEmails(e: { service: string; name: string; email: string | null; phone: string; eventDate: string | null; location: string | null; message: string }) {
-  const service = SERVICES.find((s) => s.slug === e.service)?.name ?? e.service;
+  const service = SERVICES.find((s) => s.slug === e.service)?.name ?? (e.service === "general" ? "a general question" : e.service);
   const shop = layout(`New enquiry: ${service}`, [
     `${e.name} · ${e.phone}${e.email ? ` · ${e.email}` : ""}`,
     ...(e.eventDate ? [`Event date: ${e.eventDate}`] : []),

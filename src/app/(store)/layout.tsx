@@ -34,7 +34,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
                 <Link href="/services">Services</Link>
               </li>
               <li>
-                <a href="/Contact.html">Contact</a>
+                <Link href="/contact">Contact</Link>
               </li>
             </ul>
           </nav>
@@ -79,7 +79,13 @@ export default async function StoreLayout({ children }: { children: React.ReactN
               <Link href="/shop/track">Track your order</Link>
             </p>
             <p>
-              <Link href="/services">Services</Link>
+              <Link href="/shop/brands">Shop by brand</Link>
+            </p>
+            <p>
+              <Link href="/account">Your account</Link>
+            </p>
+            <p>
+              <Link href="/contact">Contact us</Link>
             </p>
           </nav>
         </div>
