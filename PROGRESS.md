@@ -40,6 +40,9 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
   says account or guest, phone layout fixes (header, 16px inputs, 44px links), reduced-motion support,
   original site's "Get Products"/"Order Now" now go to /shop (and a broken Main.html link fixed),
   `USE_NEW_HOME_PAGE=true` switches "/" to the new home page at launch without a code change.
+- **Contact page** (`/contact`) in the new design with a message form (saved as a "General message" enquiry);
+  the store header's Contact link now goes there. **Shop by brand** page (`/shop/brands`), including the
+  non-official stock group. Footer links: track order, brands, account, contact.
 - Verified locally on Postgres 16: build, `scripts/smoke-test.mjs`, new `scripts/account-test.mjs`,
   `scripts/import-test.mjs`, `scripts/discount-test.mjs`, plus scripted checks for tracking (rate limit),
   delivery fee totals, JSON-LD escaping, sitemap/robots, emails attempted with a fake key (fail quietly).
@@ -49,8 +52,12 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 This scheduled session still can't push (the repo isn't in the routine's sources). Today's commits are saved
 as a patch artifact (see channel memory); apply with `git am` on top of `74d80e3`.
 
+### Known limits
+- Sign-in and look-up brakes are kept in memory, so on Vercel they reset when a server instance restarts.
+- Cancelling an order doesn't give back a discount code's use.
+
 ### Next
-- Contact page in the new design; brand listing page; mobile check in a real browser.
+- Mobile check in a real browser (no browser could run in today's session); accessibility pass.
 - When Nix is ready: merge day 2 + 3 to main, add `RESEND_API_KEY`, bank details, Paystack/Flutterwave keys.
 - Delivery fees and location pricing once decided; domain + `SITE_URL`.
 
