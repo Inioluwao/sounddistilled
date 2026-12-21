@@ -70,6 +70,14 @@ export default async function StoreLayout({ children }: { children: React.ReactN
               <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
             </p>
           </div>
+          <nav aria-label="Customer help">
+            <p>
+              <Link href="/shop/track">Track your order</Link>
+            </p>
+            <p>
+              <Link href="/services">Services</Link>
+            </p>
+          </nav>
         </div>
       </footer>
     </div>

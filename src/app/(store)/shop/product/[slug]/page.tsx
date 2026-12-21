@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
 import { CONTACT } from "@/lib/site-content";
+import { absoluteUrl } from "@/lib/site-url";
 import { addToCart } from "../../../actions";
 import { cardSelect, getShopperRegion, priceFor, PUBLISHED } from "@/lib/storefront";
 
@@ -27,7 +28,14 @@ function load(slug: string, regionId: string | null) {
 
 export async function generateMetadata({ params }: Props) {
   const product = await load((await params).slug, null);
-  return { title: product?.name ?? "Product", description: product?.description?.slice(0, 160) };
+  if (!product) return { title: "Product" };
+  const image = product.images[0]?.url;
+  return {
+    title: product.name,
+    description: product.description?.slice(0, 160),
+    alternates: { canonical: absoluteUrl(`/shop/product/${product.slug}`) },
+    openGraph: { title: product.name, description: product.description?.slice(0, 160), images: image ? [image.startsWith("/") ? absoluteUrl(image) : image] : undefined },
+  };
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -51,8 +59,31 @@ export default async function ProductPage({ params }: Props) {
   const enquiry = encodeURIComponent(`Hello Soundistilled, I'm interested in: ${product.name}${product.sku ? ` (${product.sku})` : ""}`);
   const whatsapp = CONTACT.phone.replace(/[^\d]/g, "");
 
+  // Product details for search engines (Google shopping results).
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description ?? undefined,
+    sku: product.sku ?? undefined,
+    image: product.images.map((i) => (i.url.startsWith("/") ? absoluteUrl(i.url) : i.url)),
+    brand: !nonOfficial && product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
+    category: mainCategory?.name,
+    offers: {
+      "@type": "Offer",
+      url: absoluteUrl(`/shop/product/${product.slug}`),
+      priceCurrency: settings.currency,
+      price: (product.price / 100).toFixed(2),
+      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+      seller: { "@type": "Organization", name: "Soundistilled Ventures" },
+    },
+  };
+
   return (
     <>
+      {/* "<" is escaped so product text can never close the script tag. */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="store-breadcrumbs">
         <ol>
           <li>
