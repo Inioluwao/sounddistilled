@@ -35,6 +35,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             <br />
             <a href={`tel:${order.phone.replace(/\s/g, "")}`}>{order.phone}</a>
           </p>
+          <p className="muted">{order.customerId ? "Placed with a customer account." : "Placed as a guest."}</p>
           <p>
             {order.address}
             <br />

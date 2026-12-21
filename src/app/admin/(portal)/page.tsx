@@ -16,6 +16,12 @@ export default async function DashboardPage() {
     db.brand.count(),
     db.series.count(),
   ]);
+  const lowStock = await db.product.findMany({
+    where: { status: "PUBLISHED", stock: { gt: 0, lte: 3 } },
+    orderBy: { stock: "asc" },
+    take: 10,
+    select: { id: true, name: true, stock: true },
+  });
   const stats = [
     { label: "New orders", value: newOrders, href: "/admin/orders?status=PENDING" },
     { label: "Orders not paid", value: unpaid, href: "/admin/orders?payment=UNPAID" },
@@ -44,6 +50,19 @@ export default async function DashboardPage() {
           </Link>
         ))}
       </div>
+      {lowStock.length > 0 && (
+        <section className="card" aria-labelledby="low-stock-heading">
+          <h2 id="low-stock-heading">Running low</h2>
+          <p className="card-note">Published products with 3 or fewer left.</p>
+          <ul>
+            {lowStock.map((p) => (
+              <li key={p.id}>
+                <Link href={`/admin/products/${p.id}`}>{p.name}</Link>: {p.stock} left
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="card">
         <h2>Getting started</h2>
         <ol>
