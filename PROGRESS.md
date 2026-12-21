@@ -63,8 +63,8 @@ as a patch artifact (see channel memory); apply with `git am` on top of `74d80e3
 
 ### Open questions for Nix
 - Add the repo to the daily scheduled task's sources so it can push.
-- Merge day 2 and day 3 to main (live site) now, or wait?
-- Which email address should get new-order and enquiry emails (`SHOP_NOTIFY_EMAIL`)?
+- Merge day 2 and day 3 to main (live site) now, or wait? Answered Dec 21: wait until Nix has reviewed.
+- Which email address should get new-order and enquiry emails (`SHOP_NOTIFY_EMAIL`)? Answered Dec 21: the site's official contact email (already the default in `src/lib/email.ts` when `SHOP_NOTIFY_EMAIL` is unset).
 
 ---
 
