@@ -5,6 +5,7 @@ import { orderForCustomer } from "@/lib/order-access";
 import { orderLabel, PAYMENT_METHODS, type PaymentMethod } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { CONTACT } from "@/lib/site-content";
+import { PrintButton } from "@/components/PrintButton";
 
 export const metadata = { title: "Your order", robots: { index: false } };
 
@@ -35,7 +36,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
           Order <strong>{label}</strong> · {STATUS[order.status] ?? order.status}
         </p>
       </div>
-      <p className="muted">Keep this page&apos;s address to check your order later.</p>
+      <p className="muted no-print">
+        Keep this page&apos;s address to check your order later, or find it again with <Link href="/shop/track">Track your order</Link>.
+      </p>
 
       {sp.payment === "not-confirmed" && !paid && (
         <div className="notice notice-error" role="alert">
@@ -111,6 +114,10 @@ export default async function OrderPage({ params, searchParams }: Props) {
         Questions? Call <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}>{CONTACT.phone}</a> or email{" "}
         <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>. <Link href="/shop">Back to the shop</Link>
       </p>
+      <p className="muted print-only">
+        Soundistilled Ventures · {CONTACT.address} · Printed {new Date().toLocaleDateString("en-NG", { dateStyle: "medium", timeZone: "Africa/Lagos" })}
+      </p>
+      <PrintButton />
     </>
   );
 }

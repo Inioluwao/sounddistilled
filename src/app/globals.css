@@ -317,3 +317,13 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Printing an order (receipt / invoice): just the order, no header, footer or buttons. */
+.print-only { display: none; }
+@media print {
+  .store-header, .store-footer, .skip-link, .no-print, .store-breadcrumbs { display: none !important; }
+  .print-only { display: block; }
+  body, .store { background: #fff; color: #000; }
+  .card { border-color: #999; break-inside: avoid; }
+  a { color: #000; text-decoration: none; }
+}

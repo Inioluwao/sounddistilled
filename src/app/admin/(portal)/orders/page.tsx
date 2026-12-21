@@ -33,6 +33,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     <>
       <div className="page-head">
         <h1>Orders</h1>
+        <a className="btn" href="/api/admin/orders-csv">
+          Download all orders
+        </a>
       </div>
       <Flash params={params} />
       <form method="get" className="card filters">

@@ -23,6 +23,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
       </div>
       <div className="page-head">
         <h1>Order {orderLabel(order.number)}</h1>
+        <a className="btn" href={`/shop/order/${order.id}?t=${order.accessToken}`} target="_blank" rel="noopener">
+          Customer&apos;s view (print receipt)<span className="visually-hidden"> (opens in a new tab)</span>
+        </a>
       </div>
       <Flash params={await searchParams} />
       <div className="field-row">
