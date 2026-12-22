@@ -1,5 +1,6 @@
 "use client";
 
+import { shrinkImage } from "./shrink-image";
 import { upload as uploadWithToken, uploadPresigned } from "@vercel/blob/client";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
@@ -100,9 +101,11 @@ export function ImageManager({
   };
 
   const upload = (files: FileList | File[]) => {
-    const list = Array.from(files);
-    if (!list.length) return;
+    const picked = Array.from(files);
+    if (!picked.length) return;
     run(async () => {
+      // Large phone photos are made smaller first (see shrink-image.ts).
+      const list = await Promise.all(picked.map(shrinkImage));
       let result: ImageActionResult;
       if (uploadMode !== "server") {
         result = await uploadDirect(productId, list, uploadMode);
@@ -113,7 +116,7 @@ export function ImageManager({
       }
       if (fileInput.current) fileInput.current.value = "";
       return result;
-    }, `${list.length} photo${list.length === 1 ? "" : "s"} uploaded.`);
+    }, `${picked.length} photo${picked.length === 1 ? "" : "s"} uploaded.`);
   };
 
   return (
@@ -242,7 +245,7 @@ export function ImageManager({
         }}
       >
         <label htmlFor="add-images">
-          Add photos <span className="hint">Drop files here or choose them. JPG, PNG or WebP, up to 10 MB each.</span>
+          Add photos <span className="hint">Drop files here or choose them. JPG, PNG or WebP, up to 10 MB each. Big photos are made smaller automatically.</span>
         </label>
         <input
           ref={fileInput}
