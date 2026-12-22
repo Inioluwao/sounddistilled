@@ -118,6 +118,11 @@ export default async function ProductPage({ params }: Props) {
           </p>
           <p className="muted">{region ? `Price for ${region.name}.` : "Choose your location at the top to see the price for your area."}</p>
           <p className={product.stock > 0 ? "stock stock-in" : "stock stock-out"}>{product.stock > 0 ? "In stock" : "Out of stock"}</p>
+          {product.stock <= 0 && (
+            <p>
+              <Link href={`/contact?product=${encodeURIComponent(product.slug)}`}>Ask us when it&apos;s back</Link>
+            </p>
+          )}
 
           <dl className="product-facts">
             {product.productType && (

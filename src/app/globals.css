@@ -343,3 +343,4 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .pager p { margin: 0; }
 .pager .actions { display: flex; align-items: center; gap: 12px; }
 .bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
+.store-announcement { margin: 0; padding: 8px 16px; text-align: center; background: var(--violet); color: #fff; font-size: 0.95rem; }

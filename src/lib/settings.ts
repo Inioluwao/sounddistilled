@@ -11,6 +11,8 @@ export const SETTING_DEFAULTS = {
   bankName: "",
   bankAccountName: "",
   bankAccountNumber: "",
+  /** One short line shown across the top of every shop page, e.g. "Free delivery in Lagos this week". Empty = no line. */
+  announcement: "",
 };
 
 export type SettingKey = keyof typeof SETTING_DEFAULTS;

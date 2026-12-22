@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { sendEnquiry, type EnquiryState } from "./actions";
 
-export function EnquiryForm({ service, eventDetails }: { service: string; eventDetails?: boolean }) {
+export function EnquiryForm({ service, eventDetails, initialMessage }: { service: string; eventDetails?: boolean; initialMessage?: string }) {
   const [state, action, pending] = useActionState<EnquiryState, FormData>(sendEnquiry, {});
   if (state.sent) {
     return (
@@ -53,7 +53,7 @@ export function EnquiryForm({ service, eventDetails }: { service: string; eventD
         )}
         <div className="field">
           <label htmlFor="enq-message">{eventDetails ? "What do you need? (equipment, audience size…)" : "How can we help?"}</label>
-          <textarea id="enq-message" name="message" required defaultValue={v.message} />
+          <textarea id="enq-message" name="message" required defaultValue={v.message ?? initialMessage} />
         </div>
         <div className="visually-hidden" aria-hidden="true">
           <label htmlFor="enq-website">Leave this empty</label>

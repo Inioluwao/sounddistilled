@@ -42,6 +42,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             ))}
           </select>
         </div>
+        <h2>Shop announcement</h2>
+        <div className="field">
+          <label htmlFor="announcement">
+            Line at the top of every shop page <span className="hint">Optional, up to 120 characters. Leave empty to show nothing.</span>
+          </label>
+          <input id="announcement" name="announcement" type="text" maxLength={120} defaultValue={settings.announcement} placeholder="e.g. Free delivery in Lagos this week" />
+        </div>
         <h2>Bank transfer details</h2>
         <p className="card-note">
           Shown to customers who choose bank transfer at checkout. Leave the account number empty to turn bank transfer off.
