@@ -2,13 +2,13 @@
 
 import { after } from "next/server";
 import { db } from "@/lib/db";
+import { tooMany } from "@/lib/rate-limit";
 import { sendEnquiryEmails } from "@/lib/email";
 import { SERVICES } from "@/lib/site-content";
 
 export type EnquiryState = { error?: string; sent?: boolean; values?: Record<string, string> };
 
-// Simple brake on spam: at most 5 enquiries per phone number per hour.
-const recent = new Map<string, number[]>();
+// Brake on spam: at most 5 enquiries per phone number per hour.
 
 export async function sendEnquiry(_prev: EnquiryState, formData: FormData): Promise<EnquiryState> {
   const service = String(formData.get("service") ?? "");
@@ -20,10 +20,9 @@ export async function sendEnquiry(_prev: EnquiryState, formData: FormData): Prom
   if (!v.name || !v.phone || !v.message) return fail("Please fill in your name, phone number and message.");
   if (!/^[+\d][\d\s()-]{6,19}$/.test(v.phone)) return fail("Please enter a valid phone number.");
   if (v.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return fail("Please enter a valid email address, or leave it empty.");
-  const now = Date.now();
-  const times = (recent.get(v.phone) ?? []).filter((t) => now - t < 3_600_000);
-  if (times.length >= 5) return fail("We've received several messages from this number. We'll be in touch soon.");
-  recent.set(v.phone, [...times, now]);
+  if (await tooMany(`enquiry:${v.phone.replace(/\D/g, "")}`, 5, 3_600_000)) {
+    return fail("We've received several messages from this number. We'll be in touch soon.");
+  }
   const enquiry = await db.enquiry.create({
     data: {
       service,

@@ -2,9 +2,9 @@
 
 import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
-import { headers } from "next/headers";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
+import { tooMany as limitHit, visitorIp } from "@/lib/rate-limit";
 import { db } from "@/lib/db";
 import { EMAIL_RE, MIN_PASSWORD, PHONE_RE, endCustomerSession, requireCustomer, startCustomerSession } from "@/lib/customer";
 import { emailEnabled, sendPasswordResetEmail } from "@/lib/email";
@@ -14,15 +14,9 @@ export type FormState = { error?: string; ok?: string; values?: Record<string, s
 const DUMMY_HASH = "$2b$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinva";
 const field = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
-// Brakes on guessing and spam, per visitor (IP address).
-const buckets = new Map<string, number[]>();
+// Brakes on guessing and spam, per visitor (IP address), kept in the database.
 async function tooMany(kind: string, limit: number, windowMs: number) {
-  const ip = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  const key = `${kind}:${ip}`;
-  const now = Date.now();
-  const recent = (buckets.get(key) ?? []).filter((t) => now - t < windowMs);
-  buckets.set(key, [...recent, now]);
-  return recent.length >= limit;
+  return limitHit(`${kind}:${await visitorIp()}`, limit, windowMs);
 }
 
 /** Only follow "next" to a page on this site. */

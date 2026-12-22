@@ -37,6 +37,13 @@ export async function updateOrder(id: string, formData: FormData) {
           data: { stock: nowCancelled ? { increment: item.quantity } : { decrement: item.quantity } },
         });
       }
+      // Cancelling also gives back the discount code's use (so a one-use code can be used again).
+      if (order!.discountCode) {
+        await tx.discountCode.updateMany({
+          where: { code: order!.discountCode, ...(nowCancelled ? { uses: { gt: 0 } } : {}) },
+          data: { uses: nowCancelled ? { decrement: 1 } : { increment: 1 } },
+        });
+      }
     }
     await tx.order.update({
       where: { id },
