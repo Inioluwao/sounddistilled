@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
 import { db } from "@/lib/db";
@@ -12,7 +13,12 @@ const STATUS: Record<string, string> = { NEW: "New", REPLIED: "Replied", CLOSED:
 export default async function EnquiriesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const status = typeof params.status === "string" && params.status in STATUS ? params.status : "";
-  const enquiries = await db.enquiry.findMany({ where: status ? { status } : {}, orderBy: { createdAt: "desc" }, take: 200 });
+  const where = status ? { status } : {};
+  const page = pageFrom(params);
+  const [total, enquiries] = await Promise.all([
+    db.enquiry.count({ where }),
+    db.enquiry.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * ADMIN_PAGE_SIZE, take: ADMIN_PAGE_SIZE }),
+  ]);
   return (
     <>
       <div className="page-head">
@@ -30,6 +36,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
           </Link>
         ))}
       </nav>
+      <AdminPager basePath="/admin/enquiries" params={params} page={page} total={total} noun="enquiries" />
       {enquiries.length === 0 ? (
         <p className="card muted">No enquiries.</p>
       ) : (

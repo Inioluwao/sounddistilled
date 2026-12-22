@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
+import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
 import { Flash } from "@/components/Flash";
 import { descendantIds, getCategoryList } from "@/lib/categories";
 import { db } from "@/lib/db";
@@ -46,17 +47,22 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     where.categories = { some: { categoryId: { in: [...descendantIds(categories, categoryId)] } } };
   }
 
-  const products = await db.product.findMany({
+  const page = pageFrom(params);
+  const [total, products] = await Promise.all([
+    db.product.count({ where }),
+    db.product.findMany({
     where,
     orderBy: { updatedAt: "desc" },
-    take: 200,
+    skip: (page - 1) * ADMIN_PAGE_SIZE,
+    take: ADMIN_PAGE_SIZE,
     include: {
       brand: true,
       series: true,
       images: { orderBy: { sortOrder: "asc" }, take: 1 },
       categories: { include: { category: true } },
     },
-  });
+  }),
+  ]);
   const filtered = Boolean(q || status || brandId || categoryId || source || stock);
 
   return (
@@ -140,9 +146,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
         </div>
       </form>
 
-      <p className="muted" role="status">
-        {products.length === 200 ? "Showing the 200 most recently changed products." : `${products.length} product${products.length === 1 ? "" : "s"}`}
-      </p>
+      <AdminPager basePath="/admin/products" params={params} page={page} total={total} noun="products" />
 
       {products.length === 0 ? (
         <div className="card empty">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
+import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
 import { Flash } from "@/components/Flash";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
@@ -28,7 +29,17 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       ...(Number.isInteger(n) && n < 2_000_000_000 ? [{ number: n }] : []),
     ];
   }
-  const orders = await db.order.findMany({ where, orderBy: { createdAt: "desc" }, take: 200, include: { _count: { select: { items: true } } } });
+  const page = pageFrom(params);
+  const [total, orders] = await Promise.all([
+    db.order.count({ where }),
+    db.order.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * ADMIN_PAGE_SIZE,
+      take: ADMIN_PAGE_SIZE,
+      include: { _count: { select: { items: true } } },
+    }),
+  ]);
   return (
     <>
       <div className="page-head">
@@ -71,9 +82,10 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           Show orders
         </button>
       </form>
+      <AdminPager basePath="/admin/orders" params={params} page={page} total={total} noun="orders" />
       <section className="card">
         {orders.length === 0 ? (
-          <p className="muted">No orders yet.</p>
+          <p className="muted">{q || status || payment ? "No orders match these filters." : "No orders yet."}</p>
         ) : (
           <div className="table-wrap">
             <table>

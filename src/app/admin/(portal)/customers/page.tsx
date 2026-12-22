@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
+import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 
@@ -10,17 +11,23 @@ type Params = Record<string, string | string[] | undefined>;
 /** Shoppers who made an account. Guests who only checked out are under Orders. */
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<Params> }) {
   await requireAdmin();
-  const raw = (await searchParams).q;
+  const params = await searchParams;
+  const raw = params.q;
   const q = (typeof raw === "string" ? raw : "").trim();
   const where: Prisma.CustomerWhereInput = q
     ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }, { phone: { contains: q } }] }
     : {};
-  const customers = await db.customer.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    take: 200,
-    select: { id: true, name: true, email: true, phone: true, city: true, createdAt: true, _count: { select: { orders: true } } },
-  });
+  const page = pageFrom(params);
+  const [total, customers] = await Promise.all([
+    db.customer.count({ where }),
+    db.customer.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * ADMIN_PAGE_SIZE,
+      take: ADMIN_PAGE_SIZE,
+      select: { id: true, name: true, email: true, phone: true, city: true, createdAt: true, _count: { select: { orders: true } } },
+    }),
+  ]);
   return (
     <>
       <div className="page-head">
@@ -36,6 +43,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           Search
         </button>
       </form>
+      <AdminPager basePath="/admin/customers" params={params} page={page} total={total} noun="customers" />
       <section className="card">
         {customers.length === 0 ? (
           <p className="muted">{q ? "No customers match that search." : "No customer accounts yet."}</p>
