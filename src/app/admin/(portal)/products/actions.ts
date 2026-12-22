@@ -285,3 +285,61 @@ export async function saveRegionPrices(productId: string, formData: FormData) {
   revalidatePath(`/admin/products/${productId}`);
   redirect(`/admin/products/${productId}?msg=prices-saved#location-prices`);
 }
+
+/* ---------- Many products at once ---------- */
+
+/** Publish, move to draft or delete the ticked products on the Products list. */
+export async function bulkProducts(action: "publish" | "draft" | "delete", formData: FormData) {
+  await requireAdmin();
+  const ids = formData.getAll("ids").map(String).filter(Boolean).slice(0, 500);
+  const backTo = String(formData.get("back") ?? "");
+  // Return to the same filtered page; only a query string on this page is accepted.
+  const query = backTo.startsWith("?") ? new URLSearchParams(backTo.slice(1)) : new URLSearchParams();
+  query.delete("msg");
+  query.delete("error");
+  const done = (key: string, kind: "msg" | "error" = "msg"): never => {
+    query.set(kind, key);
+    redirect(`/admin/products?${query.toString()}`);
+  };
+  if (!ids.length) done("none-selected", "error");
+  if (action === "delete") {
+    const images = await db.productImage.findMany({ where: { productId: { in: ids } } });
+    await db.product.deleteMany({ where: { id: { in: ids } } });
+    const storage = getStorage();
+    await Promise.all(images.map((img) => storage.delete(img.storageKey).catch(() => undefined)));
+  } else {
+    await db.product.updateMany({ where: { id: { in: ids } }, data: { status: action === "publish" ? "PUBLISHED" : "DRAFT" } });
+  }
+  revalidatePath("/admin/products");
+  revalidatePath("/shop", "layout");
+  done(action === "delete" ? "bulk-deleted" : action === "publish" ? "bulk-published" : "bulk-drafted");
+}
+
+/** Copy a product (details, categories and location prices; not photos or SKU) as a new draft. */
+export async function duplicateProduct(productId: string) {
+  await requireAdmin();
+  const p = await db.product.findUnique({ where: { id: productId }, include: { categories: true, regionPrices: true } });
+  if (!p) redirect("/admin/products?error=not-found");
+  const name = `${p!.name} (copy)`.slice(0, 200);
+  const slug = await uniqueSlug(name, async (s) => Boolean(await db.product.findUnique({ where: { slug: s }, select: { id: true } })));
+  const copy = await db.product.create({
+    data: {
+      name,
+      slug,
+      description: p!.description,
+      productType: p!.productType,
+      brandId: p!.brandId,
+      seriesId: p!.seriesId,
+      price: p!.price,
+      compareAtPrice: p!.compareAtPrice,
+      stock: p!.stock,
+      status: "DRAFT",
+      featured: false,
+      source: p!.source,
+      categories: { create: p!.categories.map((c) => ({ categoryId: c.categoryId })) },
+      regionPrices: { create: p!.regionPrices.map((r) => ({ regionId: r.regionId, price: r.price })) },
+    },
+  });
+  revalidatePath("/admin/products");
+  redirect(`/admin/products/${copy.id}?msg=product-duplicated`);
+}

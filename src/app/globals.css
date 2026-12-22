@@ -342,3 +342,4 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin: 8px 0 12px; }
 .pager p { margin: 0; }
 .pager .actions { display: flex; align-items: center; gap: 12px; }
+.bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }

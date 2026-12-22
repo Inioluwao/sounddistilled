@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { formatMoney, toInputAmount } from "@/lib/money";
 import { adminSourceLabels, getSettings } from "@/lib/settings";
 import { uploadMode } from "@/lib/storage";
-import { deleteProduct, saveRegionPrices, updateProduct } from "../actions";
+import { deleteProduct, duplicateProduct, saveRegionPrices, updateProduct } from "../actions";
 import { getProductFormOptions } from "../form-data";
 import { ProductForm } from "../ProductForm";
 import { ImageManager } from "./ImageManager";
@@ -151,6 +151,16 @@ export default async function EditProductPage({
             </details>
           </form>
         )}
+      </section>
+
+      <section className="card" aria-labelledby="copy-heading">
+        <h2 id="copy-heading">Make a copy</h2>
+        <p className="card-note">Starts a new draft with the same details, categories and location prices, for a similar product. Photos and SKU aren&apos;t copied.</p>
+        <form action={duplicateProduct.bind(null, product.id)}>
+          <button type="submit" className="btn">
+            Copy this product
+          </button>
+        </form>
       </section>
 
       <section className="card" aria-labelledby="danger-heading">

@@ -1,7 +1,10 @@
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
+import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
+import { bulkProducts } from "./actions";
+import { SelectAll } from "./SelectAll";
 import { descendantIds, getCategoryList } from "@/lib/categories";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
@@ -63,6 +66,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     },
   }),
   ]);
+  const backQuery = `?${new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => typeof e[1] === "string" && e[0] !== "msg" && e[0] !== "error")).toString()}`;
   const filtered = Boolean(q || status || brandId || categoryId || source || stock);
 
   return (
@@ -154,11 +158,28 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           <Link href="/admin/products/new">Add a product</Link>
         </div>
       ) : (
+        <form>
+          <input type="hidden" name="back" value={backQuery} />
+          <div className="bulk-bar">
+            <span className="muted">With ticked products:</span>
+            <button type="submit" className="btn btn-small" formAction={bulkProducts.bind(null, "publish")}>
+              Publish
+            </button>
+            <button type="submit" className="btn btn-small" formAction={bulkProducts.bind(null, "draft")}>
+              Move to draft
+            </button>
+            <ConfirmButton className="btn btn-danger btn-small" formAction={bulkProducts.bind(null, "delete")} message="Delete the ticked products and their photos? This can't be undone.">
+              Delete
+            </ConfirmButton>
+          </div>
         <div className="table-wrap">
           <table>
             <caption className="visually-hidden">Products</caption>
             <thead>
               <tr>
+                <th scope="col">
+                  <SelectAll />
+                </th>
                 <th scope="col">
                   <span className="visually-hidden">Photo</span>
                 </th>
@@ -173,6 +194,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             <tbody>
               {products.map((p) => (
                 <tr key={p.id}>
+                  <td>
+                    <input type="checkbox" name="ids" value={p.id} aria-label={`Select ${p.name}`} />
+                  </td>
                   <td>
                     {p.images[0] ? (
                       <img className="thumb" src={p.images[0].url} alt="" />
@@ -207,6 +231,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
             </tbody>
           </table>
         </div>
+        </form>
       )}
     </>
   );
