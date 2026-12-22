@@ -3,7 +3,7 @@
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { endSession, startSession } from "@/lib/auth";
+import { endSession, ownerId, startSession } from "@/lib/auth";
 
 // Simple in-memory brake on password guessing: 5 failed tries per email per 15 minutes.
 const failures = new Map<string, { count: number; first: number }>();
@@ -28,6 +28,10 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     const fresh = !record || Date.now() - record.first >= WINDOW_MS;
     failures.set(email, fresh ? { count: 1, first: Date.now() } : { count: record.count + 1, first: record.first });
     return { error: "That email and password don't match.", email };
+  }
+
+  if (admin.disabled && (await ownerId()) !== admin.id) {
+    return { error: "This account has been disabled. Ask the store owner to turn it back on.", email };
   }
 
   failures.delete(email);

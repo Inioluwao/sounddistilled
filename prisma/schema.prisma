@@ -24,6 +24,12 @@ model AdminUser {
   passwordHash String
   /// Sessions signed before this time are refused (set when the password changes).
   passwordChangedAt DateTime @default(now())
+  /// Optional rights the owner (ADMIN_EMAIL) can give. The owner always has all of them.
+  canAddUsers        Boolean @default(false)
+  canChangePasswords Boolean @default(false)
+  canRemoveUsers     Boolean @default(false)
+  /// A disabled user can't sign in and is signed out at once. Only the owner can change this.
+  disabled     Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }

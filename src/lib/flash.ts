@@ -9,6 +9,9 @@ const MESSAGES: Record<string, string> = {
   "prices-saved": "Location prices saved.",
   "user-created": "User added. They can now sign in with that email and password.",
   "user-deleted": "User removed.",
+  "rights-saved": "Permissions saved.",
+  "user-disabled": "Account disabled. That person has been signed out and can't sign in.",
+  "user-enabled": "Account turned back on. They can sign in again.",
   "password-changed": "Password changed. Anyone signed in with the old password has been signed out.",
 };
 
@@ -29,6 +32,9 @@ const ERRORS: Record<string, string> = {
   "wrong-password": "Your current password isn't right.",
   "delete-self": "You can't remove your own account while signed in.",
   "last-user": "You can't remove the only user.",
+  "not-allowed": "Your account doesn't have permission to do that. Ask the store owner.",
+  "owner-only": "Only the store owner can do that.",
+  "outranks-you": "That user has a permission you don't have, so you can't change or remove them.",
   "bad-status": "That status isn't one of the choices.",
   "code-format": "Use 3 to 40 letters, numbers, - or _ for the code, with no spaces.",
   "bad-percent": "A percentage must be a whole number from 1 to 100.",

@@ -16,6 +16,7 @@ const LINKS = [
   { href: "/admin/regions", label: "Locations" },
   { href: "/admin/users", label: "Users" },
   { href: "/admin/settings", label: "Settings" },
+  { href: "/admin/account", label: "My account" },
 ];
 
 export function AdminNav() {

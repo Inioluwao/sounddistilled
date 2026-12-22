@@ -19,7 +19,9 @@ export default async function PortalLayout({ children }: { children: React.React
         </Link>
         <AdminNav />
         <div className="admin-account">
-          <span>Signed in as {admin.name ?? admin.email}</span>
+          <span>
+            Signed in as <Link href="/admin/account">{admin.name ?? admin.email}</Link>
+          </span>
           <form action={logout}>
             <button type="submit" className="btn-small">
               Sign out
