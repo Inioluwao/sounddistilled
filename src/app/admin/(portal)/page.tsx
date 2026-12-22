@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { formatMoney } from "@/lib/money";
+import { getSettings } from "@/lib/settings";
 
 export const metadata = { title: "Dashboard" };
 
@@ -22,6 +24,29 @@ export default async function DashboardPage() {
     take: 10,
     select: { id: true, name: true, stock: true },
   });
+  // Paid sales by the day payment came in (Lagos time). Cancelled orders don't count.
+  const now = new Date();
+  const lagosMidnight = new Date(`${now.toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" })}T00:00:00+01:00`);
+  const daysAgo = (n: number) => new Date(lagosMidnight.getTime() - n * 86_400_000);
+  const paid = (since: Date) => ({ paymentStatus: "PAID", status: { not: "CANCELLED" }, paidAt: { gte: since } });
+  const [today, week, month, top, settings] = await Promise.all([
+    db.order.aggregate({ where: paid(lagosMidnight), _sum: { total: true }, _count: true }),
+    db.order.aggregate({ where: paid(daysAgo(6)), _sum: { total: true }, _count: true }),
+    db.order.aggregate({ where: paid(daysAgo(29)), _sum: { total: true }, _count: true }),
+    db.orderItem.groupBy({
+      by: ["name"],
+      where: { order: paid(daysAgo(29)) },
+      _sum: { quantity: true, lineTotal: true },
+      orderBy: { _sum: { quantity: "desc" } },
+      take: 5,
+    }),
+    getSettings(),
+  ]);
+  const sales = [
+    { label: "Today", sum: today._sum.total ?? 0, count: today._count },
+    { label: "Last 7 days", sum: week._sum.total ?? 0, count: week._count },
+    { label: "Last 30 days", sum: month._sum.total ?? 0, count: month._count },
+  ];
   const stats = [
     { label: "New orders", value: newOrders, href: "/admin/orders?status=PENDING" },
     { label: "Orders not paid", value: unpaid, href: "/admin/orders?payment=UNPAID" },
@@ -50,6 +75,32 @@ export default async function DashboardPage() {
           </Link>
         ))}
       </div>
+      <section className="card" aria-labelledby="sales-heading">
+        <h2 id="sales-heading">Paid sales</h2>
+        <p className="card-note">Orders marked paid, by the day the payment came in. Cancelled orders aren&apos;t counted.</p>
+        <div className="stats">
+          {sales.map((s) => (
+            <div key={s.label} className="stat">
+              <strong>{formatMoney(s.sum, settings.currency)}</strong>
+              <span>
+                {s.label} · {s.count} order{s.count === 1 ? "" : "s"}
+              </span>
+            </div>
+          ))}
+        </div>
+        {top.length > 0 && (
+          <>
+            <h3>Best sellers, last 30 days</h3>
+            <ol>
+              {top.map((t) => (
+                <li key={t.name}>
+                  {t.name}: {t._sum.quantity ?? 0} sold ({formatMoney(t._sum.lineTotal ?? 0, settings.currency)})
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </section>
       {lowStock.length > 0 && (
         <section className="card" aria-labelledby="low-stock-heading">
           <h2 id="low-stock-heading">Running low</h2>
