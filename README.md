@@ -18,8 +18,16 @@ Neon Postgres for the database and Vercel Blob for product photos.
   - Locations: Nigerian states seeded, add delivery zones, turn on/off.
   - Orders: list with search and filters, order page to change status, mark paid,
     add a delivery fee and keep team notes. Cancelling puts items back in stock.
-  - Users: add people who can sign in (email + password), change passwords, remove.
-    No public sign-up. A new `ADMIN_PASSWORD` in Vercel replaces the old one on the next deploy.
+  - Users: the `ADMIN_EMAIL` account is the **owner**. It is hidden from everyone else's
+    Users list and nobody else can change, disable or remove it. The owner adds users and can tick
+    three optional permissions for each (add users; set other users' passwords and names; remove
+    users). Nobody can grant a permission they don't hold, or manage someone who holds one they
+    lack. Only the owner can disable or turn back on an account (a disabled account is signed out
+    at once). Everyone changes their own name and password under My account. No public sign-up.
+    A new `ADMIN_PASSWORD` in Vercel replaces the owner's password on the next deploy.
+  - Activity (owner only): who added, changed or removed products, orders, discounts, settings and users.
+  - Products can be published, moved to draft or deleted in bulk, and copied as a new draft.
+  - Dashboard: paid sales for today, 7 and 30 days, best sellers, low stock.
   - Settings: shop-facing labels for official and non-official stock, currency
     (naira or US dollar), bank details for bank transfer.
 - **Storefront** at `/shop` (`/` still shows the original site until launch):
@@ -53,7 +61,8 @@ In the Vercel dashboard, in the project linked to this repo:
 3. **Settings → Environment Variables**, for Production and Preview:
    - `SESSION_SECRET`: a random string of at least 32 characters
      (e.g. `openssl rand -hex 32`, or any password generator set to 64 characters).
-   - `ADMIN_EMAIL`: the email the client signs in with.
+   - `ADMIN_EMAIL`: the store owner's email. This account has every permission and can't be
+     changed by other users, so use the owner's own address (Nix's).
    - `ADMIN_PASSWORD`: their first password (at least 10 characters).
    - `STORE_CURRENCY` (optional, default `NGN`).
 4. **Redeploy** so the new variables apply: Deployments → the latest deployment of the
@@ -117,7 +126,10 @@ reorders the photos and sets a location price:
 BASE_URL=http://localhost:3000 ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/smoke-test.mjs
 ```
 
-It adds test records, so run it against a local database, not the live one.
+It adds test records, so run it against a local database, not the live one. The other
+scripts work the same way: `users-test.mjs` (owner, permissions, disabling, My account,
+Activity), `account-test.mjs`, `discount-test.mjs` and `import-test.mjs`. Some need a published product
+with slug `test-speaker` and bank details in Settings: see the top of each script.
 
 ## How things are organised
 

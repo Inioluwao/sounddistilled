@@ -7,6 +7,49 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 
 ---
 
+## 2026-12-22 (day 4): user permissions, admin polish, shop extras
+
+### Done
+- **Owner and permissions** (Nix 2026-12-21: "I can create new users and give them admin access (optionally
+  allow them to add more users, modify passwords, remove users)", "My own account is not listed among the
+  users and cannot be updated", "Only I can disable"). The `ADMIN_EMAIL` account is the owner: never listed
+  for other users, and no other user can change, disable or remove it (checked on the server, not just
+  hidden). Owner ticks three optional permissions per user: add users, set other users' passwords and
+  names, remove users. Nobody can grant a permission they don't hold, or touch someone holding one they
+  lack. Only the owner can disable / turn on accounts; a disabled account is signed out at once and its
+  sign-in is refused. New **My account** page (`/admin/account`) for everyone's own name and password.
+  Existing non-owner users start with no extra permissions; the owner ticks what they need.
+- **Activity** page (owner only): who added/edited/deleted products, changed orders, discounts, settings,
+  imports and users, with links. Filter by user, 50 per page.
+- **Limits kept in the database** (`RateHit` table): admin sign-in, customer register/sign-in/reset, order
+  look-up and enquiry form brakes now hold across Vercel instances (was in memory).
+- Cancelling an order now gives back its discount code's use (un-cancelling takes it again).
+- **Admin lists** (products, orders, customers, enquiries) have pages of 50 with Previous/Next; they used
+  to stop silently at 200.
+- **Products in bulk**: tick products to publish, move to draft or delete. **Copy a product** as a new draft
+  (details, categories, location prices; not photos or SKU).
+- **Photos made smaller in the browser** before upload (max 2000px, WebP) so pages load faster on mobile data.
+- **Dashboard**: paid sales today / last 7 / last 30 days (Lagos days) and the 30-day best sellers.
+- **Shop announcement** line (Admin › Settings), shown at the top of every shop page when filled in.
+- **"Ask us when it's back"** on sold-out products opens the contact form with the product named.
+- Friendly not-found and error pages in the shop and admin.
+- Accessibility pass with axe-core on 30 shop and admin pages (no issues left; colour contrast not
+  checked because no real browser could run here).
+- Verified locally on Postgres 16: build; `smoke-test`, new `users-test` (36 checks), `account-test`,
+  `discount-test` (now also checks the cancel give-back), `import-test`; rate limits, bulk actions,
+  copy, paging, activity and dashboard checked with scripts. All migrations apply to an empty database.
+
+### Known limits
+- A missing product/category/service address shows the not-found page, but the first HTML Next.js sends
+  for it lacks `lang` until it loads (a Next.js quirk with dynamic pages).
+- Photo shrinking and the select-all box are untested in a real browser.
+
+### Next
+- Mobile and colour-contrast check in a real browser (Nix's phone on the preview is the quickest way).
+- Launch checklist: domain, `SITE_URL`, payment keys, Resend key, `USE_NEW_HOME_PAGE=true`, merge to main.
+
+---
+
 ## 2026-12-21 (day 3): emails, tracking, customer accounts, discounts, spreadsheets
 
 ### Done
