@@ -311,3 +311,17 @@ model RateHit {
   @@index([key, at])
   @@index([at])
 }
+
+/// What admin users did, newest first on Admin › Activity. Kept short and plain.
+model AdminLog {
+  id        String   @id @default(cuid())
+  /// Email of the admin user at the time (kept even if the user is later removed).
+  actor     String
+  /// Short description, e.g. "Changed order SD-1004 to Shipped".
+  action    String
+  /// Optional admin page to open, e.g. /admin/orders/abc.
+  link      String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

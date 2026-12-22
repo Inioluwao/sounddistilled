@@ -19,12 +19,13 @@ const LINKS = [
   { href: "/admin/account", label: "My account" },
 ];
 
-export function AdminNav() {
+export function AdminNav({ isOwner = false }: { isOwner?: boolean }) {
   const pathname = usePathname();
+  const links = isOwner ? [...LINKS.slice(0, -2), { href: "/admin/activity", label: "Activity" }, ...LINKS.slice(-2)] : LINKS;
   return (
     <nav className="admin-nav" aria-label="Admin">
       <ul>
-        {LINKS.map((link) => {
+        {links.map((link) => {
           const active = link.href === "/admin" ? pathname === "/admin" : pathname.startsWith(link.href);
           return (
             <li key={link.href}>

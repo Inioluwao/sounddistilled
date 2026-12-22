@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { logActivity } from "@/lib/activity";
 import { requireAdmin } from "@/lib/auth";
 import { importProductsCsv, type ImportReport } from "@/lib/product-csv";
 
@@ -11,7 +12,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
 
 /** Step 1 checks the file and shows what would happen; step 2 ("Import") saves it. */
 export async function importProducts(_prev: ImportState, formData: FormData): Promise<ImportState> {
-  await requireAdmin();
+  const me = await requireAdmin();
   const apply = formData.get("mode") === "apply";
   let text = String(formData.get("fileText") ?? "");
   let fileName = String(formData.get("fileName") ?? "");
@@ -25,6 +26,7 @@ export async function importProducts(_prev: ImportState, formData: FormData): Pr
   if (text.length > MAX_BYTES) return { error: "That file is larger than 4 MB. Split it into smaller files." };
   const report = await importProductsCsv(text, apply);
   if (apply) {
+    await logActivity(me, `Imported products from ${fileName || "a spreadsheet"}`, "/admin/products");
     revalidatePath("/admin/products");
     revalidatePath("/shop");
     return { report, applied: true, fileName };

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { logActivity } from "@/lib/activity";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { normCode } from "@/lib/discounts";
@@ -19,7 +20,7 @@ function lagosDay(value: FormDataEntryValue | null, end: boolean): Date | null |
 }
 
 export async function createDiscount(formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const code = normCode(String(formData.get("code") ?? ""));
   const kind = formData.get("kind") === "FIXED" ? "FIXED" : "PERCENT";
   if (!/^[A-Z0-9_-]{3,40}$/.test(code)) back("error=code-format");
@@ -44,22 +45,25 @@ export async function createDiscount(formData: FormData) {
   await db.discountCode.create({
     data: { code, kind, value: value!, minSubtotal: minSubtotal || null, maxUses, startsAt: startsAt as Date | null, endsAt: endsAt as Date | null },
   });
+  await logActivity(me, `Added discount code ${code}`, "/admin/discounts");
   revalidatePath("/admin/discounts");
   back("msg=created");
 }
 
 export async function toggleDiscount(id: string) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const d = await db.discountCode.findUnique({ where: { id } });
   if (!d) back("error=not-found");
   await db.discountCode.update({ where: { id }, data: { active: !d!.active } });
+  await logActivity(me, `Turned discount code ${d!.code} ${d!.active ? "off" : "on"}`, "/admin/discounts");
   revalidatePath("/admin/discounts");
   back("msg=saved");
 }
 
 export async function deleteDiscount(id: string) {
-  await requireAdmin();
-  await db.discountCode.delete({ where: { id } }).catch(() => null);
+  const me = await requireAdmin();
+  const gone = await db.discountCode.delete({ where: { id } }).catch(() => null);
+  if (gone) await logActivity(me, `Deleted discount code ${gone.code}`, "/admin/discounts");
   revalidatePath("/admin/discounts");
   back("msg=deleted");
 }

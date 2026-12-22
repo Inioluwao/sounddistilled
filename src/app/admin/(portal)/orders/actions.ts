@@ -5,13 +5,14 @@ import { after } from "next/server";
 import { sendPaymentReceivedEmail, sendStatusEmail } from "@/lib/email";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 import { parseAmount } from "@/lib/money";
 
 import { PAYMENT_LABELS, STATUS_LABELS } from "./labels";
 
 export async function updateOrder(id: string, formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const back = (q: string): never => redirect(`/admin/orders/${id}?${q}`);
   const order = await db.order.findUnique({ where: { id }, include: { items: true } });
   if (!order) redirect("/admin/orders?error=not-found");
@@ -58,6 +59,13 @@ export async function updateOrder(id: string, formData: FormData) {
       },
     });
   });
+  const changes = [
+    status !== order!.status && `status to ${STATUS_LABELS[status]}`,
+    paymentStatus !== order!.paymentStatus && `payment to ${PAYMENT_LABELS[paymentStatus]}`,
+    (deliveryFee !== order!.deliveryFee || deliveryConfirmed !== order!.deliveryConfirmed) && "delivery fee",
+    adminNotes !== order!.adminNotes && "notes",
+  ].filter(Boolean);
+  if (changes.length) await logActivity(me, `Order SD-${order!.number}: changed ${changes.join(", ")}`, `/admin/orders/${id}`);
   // Tell the customer when the order moves on, or when the shop confirms a bank transfer.
   const emailNotice = formData.get("notifyCustomer") === "on";
   if (emailNotice) {

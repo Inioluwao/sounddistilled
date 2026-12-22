@@ -17,7 +17,7 @@ export default async function PortalLayout({ children }: { children: React.React
           <img src="/logo.jpeg" alt="" />
           Soundistilled
         </Link>
-        <AdminNav />
+        <AdminNav isOwner={admin.isOwner} />
         <div className="admin-account">
           <span>
             Signed in as <Link href="/admin/account">{admin.name ?? admin.email}</Link>

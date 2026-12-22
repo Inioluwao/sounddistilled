@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { type CurrentAdmin, ownerId, requireAdmin, RIGHTS, startSession, type UserRights } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 
 const back = (query: string, to = "/admin/users"): never => redirect(`${to}?${query}`);
@@ -40,9 +41,10 @@ export async function createUser(formData: FormData) {
   if (password.length < MIN_PASSWORD) back("error=short-password");
   if (password !== confirm) back("error=password-mismatch");
   if (await db.adminUser.findUnique({ where: { email } })) back("error=email-taken");
-  await db.adminUser.create({
-    data: { email, name, passwordHash: await bcrypt.hash(password, 12), ...rightsFrom(formData, me) },
-  });
+  const rights = rightsFrom(formData, me);
+  await db.adminUser.create({ data: { email, name, passwordHash: await bcrypt.hash(password, 12), ...rights } });
+  const given = RIGHTS.filter(({ key }) => rights[key]).map((r) => r.label.toLowerCase());
+  await logActivity(me, `Added user ${email}${given.length ? ` (${given.join(", ")})` : ""}`, "/admin/users");
   revalidatePath("/admin/users");
   back("msg=user-created");
 }
@@ -50,7 +52,7 @@ export async function createUser(formData: FormData) {
 export async function changePassword(id: string, formData: FormData) {
   const me = await requireAdmin();
   if (!me.canChangePasswords) back("error=not-allowed");
-  await managedUser(id, me);
+  const target = await managedUser(id, me);
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
   if (password.length < MIN_PASSWORD) back("error=short-password");
@@ -59,6 +61,7 @@ export async function changePassword(id: string, formData: FormData) {
     where: { id },
     data: { passwordHash: await bcrypt.hash(password, 12), passwordChangedAt: new Date() },
   });
+  await logActivity(me, `Set a new password for ${target.email}`, "/admin/users");
   revalidatePath("/admin/users");
   back("msg=password-changed");
 }
@@ -66,9 +69,10 @@ export async function changePassword(id: string, formData: FormData) {
 export async function renameUser(id: string, formData: FormData) {
   const me = await requireAdmin();
   if (!me.canChangePasswords) back("error=not-allowed");
-  await managedUser(id, me);
+  const target = await managedUser(id, me);
   const name = String(formData.get("name") ?? "").trim().slice(0, 120) || null;
   await db.adminUser.update({ where: { id }, data: { name } });
+  await logActivity(me, `Renamed ${target.email}`, "/admin/users");
   revalidatePath("/admin/users");
   back("msg=saved");
 }
@@ -77,8 +81,11 @@ export async function renameUser(id: string, formData: FormData) {
 export async function setRights(id: string, formData: FormData) {
   const me = await requireAdmin();
   if (!me.isOwner) back("error=owner-only");
-  await managedUser(id, me);
-  await db.adminUser.update({ where: { id }, data: rightsFrom(formData, me) });
+  const target = await managedUser(id, me);
+  const rights = rightsFrom(formData, me);
+  await db.adminUser.update({ where: { id }, data: rights });
+  const given = RIGHTS.filter(({ key }) => rights[key]).map((r) => r.label.toLowerCase());
+  await logActivity(me, `Set permissions for ${target.email}: ${given.length ? given.join(", ") : "none"}`, "/admin/users");
   revalidatePath("/admin/users");
   back("msg=rights-saved");
 }
@@ -87,8 +94,9 @@ export async function setRights(id: string, formData: FormData) {
 export async function setDisabled(id: string, disabled: boolean) {
   const me = await requireAdmin();
   if (!me.isOwner) back("error=owner-only");
-  await managedUser(id, me);
+  const target = await managedUser(id, me);
   await db.adminUser.update({ where: { id }, data: { disabled } });
+  await logActivity(me, `${disabled ? "Disabled" : "Turned back on"} ${target.email}`, "/admin/users");
   revalidatePath("/admin/users");
   back(disabled ? "msg=user-disabled" : "msg=user-enabled");
 }
@@ -96,8 +104,9 @@ export async function setDisabled(id: string, disabled: boolean) {
 export async function deleteUser(id: string) {
   const me = await requireAdmin();
   if (!me.canRemoveUsers) back("error=not-allowed");
-  await managedUser(id, me);
+  const target = await managedUser(id, me);
   await db.adminUser.delete({ where: { id } }).catch(() => null);
+  await logActivity(me, `Removed user ${target.email}`, "/admin/users");
   revalidatePath("/admin/users");
   back("msg=user-deleted");
 }
@@ -125,6 +134,7 @@ export async function changeMyPassword(formData: FormData) {
     where: { id: me.id },
     data: { passwordHash: await bcrypt.hash(password, 12), passwordChangedAt: new Date() },
   });
+  await logActivity(me, "Changed their own password");
   // Other sessions for this account are signed out; this one stays signed in.
   await startSession(me.id);
   back("msg=password-changed", "/admin/account");

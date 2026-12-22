@@ -151,6 +151,10 @@ r = await helper.submit("/admin/account", 'name="current"', { current: PW, passw
 ok(r.loc.includes("msg=password-changed") && (await helper.get("/admin")).status === 200, "helper changes own password and stays signed in");
 ok((await client().login(mk("helper"), "helpernew123")).signedIn, "new password works");
 
+// Activity page: owner sees what others did; nobody else can open it.
+ok((await owner.get("/admin/activity")).html.includes(`Removed user ${mk("sub")}`), "owner's Activity page lists the removal");
+ok((await helper.get("/admin/activity")).status !== 200, "helper can't open Activity");
+
 // Owner still signed in and unchanged.
 ok((await owner.get("/admin")).status === 200, "owner still signed in");
 

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
+import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 import { checkImage, DIRECT_UPLOAD_PATH, filesFrom, imageKey } from "@/lib/images";
 import { parseAmount } from "@/lib/money";
@@ -134,7 +135,7 @@ async function saveImages(productId: string, files: File[]): Promise<string[]> {
 }
 
 export async function createProduct(_prev: ProductFormState, formData: FormData): Promise<ProductFormState> {
-  await requireAdmin();
+  const me = await requireAdmin();
   const result = await readProduct(formData);
   if ("errors" in result) return { errors: result.errors, message: "Please fix the highlighted fields." };
 
@@ -145,12 +146,13 @@ export async function createProduct(_prev: ProductFormState, formData: FormData)
     },
   });
   const problems = await saveImages(product.id, filesFrom(formData, "images"));
+  await logActivity(me, `Added product "${product.name}"`, `/admin/products/${product.id}`);
   revalidatePath("/admin/products");
   redirect(`/admin/products/${product.id}?msg=product-created${problems.length ? "&skipped=" + problems.length : ""}`);
 }
 
 export async function updateProduct(productId: string, _prev: ProductFormState, formData: FormData): Promise<ProductFormState> {
-  await requireAdmin();
+  const me = await requireAdmin();
   const existing = await db.product.findUnique({ where: { id: productId } });
   if (!existing) return { message: "This product no longer exists." };
   const result = await readProduct(formData, productId);
@@ -163,14 +165,19 @@ export async function updateProduct(productId: string, _prev: ProductFormState, 
       data: { ...result.data, categories: { create: result.categoryIds.map((categoryId) => ({ categoryId })) } },
     }),
   ]);
+  const priceNote = result.data.price !== existing.price ? " (price changed)" : "";
+  const statusNote = result.data.status !== existing.status ? ` (${result.data.status === "PUBLISHED" ? "published" : "moved to draft"})` : "";
+  await logActivity(me, `Edited product "${result.data.name}"${priceNote}${statusNote}`, `/admin/products/${productId}`);
   revalidatePath("/admin/products");
   revalidatePath(`/admin/products/${productId}`);
   return { saved: true, message: "Changes saved." };
 }
 
 export async function deleteProduct(productId: string) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const images = await db.productImage.findMany({ where: { productId } });
+  const gone = await db.product.findUnique({ where: { id: productId }, select: { name: true } });
+  if (gone) await logActivity(me, `Deleted product "${gone.name}"`);
   await db.product.delete({ where: { id: productId } }).catch(() => null);
   const storage = getStorage();
   await Promise.all(images.map((img) => storage.delete(img.storageKey).catch(() => undefined)));
@@ -290,7 +297,7 @@ export async function saveRegionPrices(productId: string, formData: FormData) {
 
 /** Publish, move to draft or delete the ticked products on the Products list. */
 export async function bulkProducts(action: "publish" | "draft" | "delete", formData: FormData) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const ids = formData.getAll("ids").map(String).filter(Boolean).slice(0, 500);
   const backTo = String(formData.get("back") ?? "");
   // Return to the same filtered page; only a query string on this page is accepted.
@@ -310,6 +317,7 @@ export async function bulkProducts(action: "publish" | "draft" | "delete", formD
   } else {
     await db.product.updateMany({ where: { id: { in: ids } }, data: { status: action === "publish" ? "PUBLISHED" : "DRAFT" } });
   }
+  await logActivity(me, `${action === "delete" ? "Deleted" : action === "publish" ? "Published" : "Moved to draft"} ${ids.length} product${ids.length === 1 ? "" : "s"}`, "/admin/products");
   revalidatePath("/admin/products");
   revalidatePath("/shop", "layout");
   done(action === "delete" ? "bulk-deleted" : action === "publish" ? "bulk-published" : "bulk-drafted");
@@ -317,7 +325,7 @@ export async function bulkProducts(action: "publish" | "draft" | "delete", formD
 
 /** Copy a product (details, categories and location prices; not photos or SKU) as a new draft. */
 export async function duplicateProduct(productId: string) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const p = await db.product.findUnique({ where: { id: productId }, include: { categories: true, regionPrices: true } });
   if (!p) redirect("/admin/products?error=not-found");
   const name = `${p!.name} (copy)`.slice(0, 200);
@@ -340,6 +348,7 @@ export async function duplicateProduct(productId: string) {
       regionPrices: { create: p!.regionPrices.map((r) => ({ regionId: r.regionId, price: r.price })) },
     },
   });
+  await logActivity(me, `Copied product "${p!.name}"`, `/admin/products/${copy.id}`);
   revalidatePath("/admin/products");
   redirect(`/admin/products/${copy.id}?msg=product-duplicated`);
 }
