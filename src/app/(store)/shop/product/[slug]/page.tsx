@@ -28,7 +28,7 @@ function load(slug: string, regionId: string | null) {
 
 export async function generateMetadata({ params }: Props) {
   const product = await load((await params).slug, null);
-  if (!product) return { title: "Product" };
+  if (!product) notFound();
   const image = product.images[0]?.url;
   return {
     title: product.name,

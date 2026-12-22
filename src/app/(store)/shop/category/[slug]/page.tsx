@@ -13,7 +13,8 @@ async function load(slug: string) {
 
 export async function generateMetadata({ params }: Props) {
   const found = await load((await params).slug);
-  return { title: found?.category.name ?? "Category" };
+  if (!found) notFound();
+  return { title: found.category.name };
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {

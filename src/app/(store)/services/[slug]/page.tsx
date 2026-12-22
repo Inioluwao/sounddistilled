@@ -9,7 +9,8 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const s = SERVICES.find((x) => x.slug === slug);
-  return { title: s?.name ?? "Service", description: s?.summary };
+  if (!s) notFound();
+  return { title: s.name, description: s.summary };
 }
 
 export default async function ServicePage({ params }: Props) {
