@@ -351,3 +351,9 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .admin-sidebar :focus-visible, .store-header :focus-visible, .store-footer :focus-visible,
 .login-page > :focus-visible, .home-hero :focus-visible, .store-announcement :focus-visible { outline-color: var(--focus-on-dark); }
 .store-search input:focus-visible { outline-color: var(--focus-on-dark); }
+
+/* Launch checklist */
+.launch-list { list-style: none; margin: 0; padding: 0; }
+.launch-item h2 { font-size: 1.05rem; margin: 0 0 6px; }
+.launch-item p { margin: 4px 0; }
+.launch-item.is-todo { border-left: 4px solid var(--violet); }

@@ -21,7 +21,7 @@ const LINKS = [
 
 export function AdminNav({ isOwner = false }: { isOwner?: boolean }) {
   const pathname = usePathname();
-  const links = isOwner ? [...LINKS.slice(0, -2), { href: "/admin/activity", label: "Activity" }, ...LINKS.slice(-2)] : LINKS;
+  const links = isOwner ? [...LINKS.slice(0, -2), { href: "/admin/activity", label: "Activity" }, { href: "/admin/launch", label: "Launch checklist" }, ...LINKS.slice(-2)] : LINKS;
   return (
     <nav className="admin-nav" aria-label="Admin">
       <ul>
