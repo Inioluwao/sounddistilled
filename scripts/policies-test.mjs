@@ -57,6 +57,8 @@ ok((await owner.login(OWNER.email, OWNER.password)).signedIn, "admin signs in");
 let p = await owner.get("/admin/policies");
 ok(p.status === 200 && p.html.includes("Not written yet") || p.html.includes("Shown"), "policy list shows");
 
+// Start with the returns page empty.
+await owner.submit("/admin/policies?edit=returns", 'name="slug"', { text: "" });
 // Placeholders left in are refused.
 let r = await owner.submit("/admin/policies?edit=returns", 'name="slug"', { text: "Returns within [[number]] days." });
 ok(/error=policy-placeholders/.test(r.loc), "draft with [[placeholders]] is refused");
