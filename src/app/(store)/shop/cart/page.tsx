@@ -47,7 +47,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
             <ul>
               {cart.lines.map((l) => (
                 <li key={l.productId} className="cart-line">
-                  <div className="cart-line-image">{l.image ? <img src={l.image} alt="" /> : null}</div>
+                  <div className="cart-line-image">{l.image ? <img src={l.image} alt="" loading="lazy" /> : null}</div>
                   <div className="cart-line-info">
                     <Link href={`/shop/product/${l.slug}`}>{l.name}</Link>
                     <span className="muted">{money(l.unitPrice)} each</span>

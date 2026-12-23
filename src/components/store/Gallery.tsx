@@ -23,7 +23,7 @@ export function Gallery({ images, name }: { images: { url: string; alt: string |
           {images.map((img, i) => (
             <li key={img.url}>
               <button type="button" onClick={() => setIndex(i)} aria-pressed={i === index} aria-label={`Show photo ${i + 1} of ${images.length}`}>
-                <img src={img.url} alt="" />
+                <img src={img.url} alt="" loading="lazy" />
               </button>
             </li>
           ))}

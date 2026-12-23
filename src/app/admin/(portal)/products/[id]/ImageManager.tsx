@@ -174,7 +174,7 @@ export function ImageManager({
                   setOverId(null);
                 }}
               >
-                <img src={img.url} alt={img.alt || `${productName}, photo ${index + 1}`} />
+                <img src={img.url} alt={img.alt || `${productName}, photo ${index + 1}`} loading="lazy" />
                 <span className="position">
                   {index === 0 ? <span className="main-tag">Main photo</span> : `Photo ${index + 1}`}
                 </span>

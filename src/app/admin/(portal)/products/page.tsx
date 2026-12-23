@@ -199,7 +199,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                   </td>
                   <td>
                     {p.images[0] ? (
-                      <img className="thumb" src={p.images[0].url} alt="" />
+                      <img className="thumb" src={p.images[0].url} alt="" loading="lazy" />
                     ) : (
                       <span className="thumb-empty">No photo</span>
                     )}
