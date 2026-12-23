@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { CONTACT } from "@/lib/site-content";
 import { PUBLISHED, getShopperRegion } from "@/lib/storefront";
 import { EnquiryForm } from "../services/EnquiryForm";
+import { businessJsonLd, JsonLd } from "@/components/store/JsonLd";
 
 export const metadata = { title: "Contact us", description: "Call, WhatsApp or message Soundistilled Ventures about equipment, installations and event sound." };
 
@@ -25,6 +26,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const whatsapp = CONTACT.phone.replace(/[^\d]/g, "");
   return (
     <>
+      <JsonLd data={businessJsonLd()} />
       <div className="store-page-head">
         <h1>{quote ? "Ask for a quote" : "Contact us"}</h1>
         <p>

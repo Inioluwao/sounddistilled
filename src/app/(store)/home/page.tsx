@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { SERVICES } from "@/lib/site-content";
 import { cardSelect, getShopperRegion, PUBLISHED } from "@/lib/storefront";
+import { businessJsonLd, JsonLd } from "@/components/store/JsonLd";
 
 /**
  * New home page. It lives at /home until launch; then "/" switches from the
@@ -27,6 +28,7 @@ export default async function HomePage() {
   const top = categories.filter((c) => c.depth === 0);
   return (
     <>
+      <JsonLd data={businessJsonLd()} />
       <section className="home-hero">
         <div>
           <h1>Sound that carries your message</h1>

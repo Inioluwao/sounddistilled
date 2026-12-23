@@ -9,6 +9,7 @@ import { getSettings } from "@/lib/settings";
 import { CONTACT } from "@/lib/site-content";
 import { absoluteUrl } from "@/lib/site-url";
 import { parseSpecs } from "@/lib/specs";
+import { breadcrumbJsonLd, JsonLd } from "@/components/store/JsonLd";
 import { addToCart } from "../../../actions";
 import { cardSelect, getShopperRegion, priceFor, PUBLISHED } from "@/lib/storefront";
 
@@ -89,6 +90,13 @@ export default async function ProductPage({ params }: Props) {
     <>
       {/* "<" is escaped so product text can never close the script tag. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Shop", path: "/shop" },
+          ...trail.map((c) => ({ name: c.name, path: `/shop/category/${c.slug}` })),
+          { name: product.name, path: `/shop/product/${product.slug}` },
+        ])}
+      />
       <nav aria-label="Breadcrumb" className="store-breadcrumbs">
         <ol>
           <li>
