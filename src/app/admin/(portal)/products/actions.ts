@@ -24,6 +24,7 @@ const productSchema = z.object({
   slug: z.string().trim().max(100).optional(),
   sku: z.string().trim().max(80).optional(),
   description: z.string().trim().max(20000).optional(),
+  specs: z.string().trim().max(5000).optional(),
   productType: z.string().trim().max(120).optional(),
   brandId: z.string().optional(),
   seriesId: z.string().optional(),
@@ -32,6 +33,8 @@ const productSchema = z.object({
   source: z.enum(["OFFICIAL", "NON_OFFICIAL"]),
   stock: z.number({ error: "Stock must be a whole number." }).int("Stock must be a whole number.").min(0, "Stock can't be below 0."),
 });
+
+import { cleanSpecs } from "@/lib/specs";
 
 const empty = (v: string | undefined) => (v && v.length > 0 ? v : null);
 
@@ -44,6 +47,7 @@ async function readProduct(formData: FormData, productId?: string) {
     slug: String(formData.get("slug") ?? ""),
     sku: String(formData.get("sku") ?? ""),
     description: String(formData.get("description") ?? ""),
+    specs: String(formData.get("specs") ?? ""),
     productType: String(formData.get("productType") ?? ""),
     brandId: String(formData.get("brandId") ?? ""),
     seriesId: String(formData.get("seriesId") ?? ""),
@@ -99,6 +103,7 @@ async function readProduct(formData: FormData, productId?: string) {
       slug,
       sku,
       description: empty(data.description),
+      specs: empty(cleanSpecs(data.specs ?? "")),
       productType: empty(data.productType),
       brandId,
       seriesId,
@@ -335,6 +340,7 @@ export async function duplicateProduct(productId: string) {
       name,
       slug,
       description: p!.description,
+      specs: p!.specs,
       productType: p!.productType,
       brandId: p!.brandId,
       seriesId: p!.seriesId,

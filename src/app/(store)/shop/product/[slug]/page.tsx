@@ -8,6 +8,7 @@ import { formatMoney } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
 import { CONTACT } from "@/lib/site-content";
 import { absoluteUrl } from "@/lib/site-url";
+import { parseSpecs } from "@/lib/specs";
 import { addToCart } from "../../../actions";
 import { cardSelect, getShopperRegion, priceFor, PUBLISHED } from "@/lib/storefront";
 
@@ -59,6 +60,7 @@ export default async function ProductPage({ params }: Props) {
   const enquiry = encodeURIComponent(`Hello Soundistilled, I'm interested in: ${product.name}${product.sku ? ` (${product.sku})` : ""}`);
   const whatsapp = CONTACT.phone.replace(/[^\d]/g, "");
 
+  const specs = parseSpecs(product.specs);
   // Product details for search engines (Google shopping results).
   const jsonLd = {
     "@context": "https://schema.org",
@@ -69,6 +71,9 @@ export default async function ProductPage({ params }: Props) {
     image: product.images.map((i) => (i.url.startsWith("/") ? absoluteUrl(i.url) : i.url)),
     brand: !nonOfficial && product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
     category: mainCategory?.name,
+    additionalProperty: specs.filter((r) => r.label).length
+      ? specs.filter((r) => r.label).map((r) => ({ "@type": "PropertyValue", name: r.label, value: r.value }))
+      : undefined,
     offers: {
       "@type": "Offer",
       url: absoluteUrl(`/shop/product/${product.slug}`),
@@ -173,6 +178,21 @@ export default async function ProductPage({ params }: Props) {
               {product.description.split(/\n{2,}/).map((para, i) => (
                 <p key={i}>{para}</p>
               ))}
+            </section>
+          )}
+          {specs.length > 0 && (
+            <section className="product-specs" aria-labelledby="specs-heading">
+              <h2 id="specs-heading">Specifications</h2>
+              <table>
+                <tbody>
+                  {specs.map((r, i) => (
+                    <tr key={i}>
+                      {r.label ? <th scope="row">{r.label}</th> : <td />}
+                      <td>{r.value}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </section>
           )}
         </div>

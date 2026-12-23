@@ -1,4 +1,5 @@
 import "server-only";
+import { cleanSpecs } from "./specs";
 import { getCategoryList } from "./categories";
 import { parseCsv, toCsv } from "./csv";
 import { db } from "./db";
@@ -11,7 +12,7 @@ import { uniqueSlug } from "./unique-slug";
  * (e.g. 150000 or 150000.50). Categories are full paths like "Speakers > Active > Touring",
  * several separated by "|". Source is "official" or "non-official".
  */
-export const COLUMNS = ["sku", "name", "status", "source", "brand", "series", "type", "price", "compare_at_price", "stock", "featured", "categories", "description"] as const;
+export const COLUMNS = ["sku", "name", "status", "source", "brand", "series", "type", "price", "compare_at_price", "stock", "featured", "categories", "description", "specs"] as const;
 type Col = (typeof COLUMNS)[number];
 
 export async function exportProductsCsv(): Promise<string> {
@@ -39,6 +40,7 @@ export async function exportProductsCsv(): Promise<string> {
       p.featured ? "yes" : "no",
       p.categories.map((c) => pathOf.get(c.categoryId)).filter(Boolean).join(" | "),
       p.description ?? "",
+      p.specs ?? "",
     ]);
   }
   return toCsv(rows);
@@ -202,6 +204,7 @@ export async function importProductsCsv(text: string, apply: boolean): Promise<I
       price,
       ...(has("sku") ? { sku } : {}),
       ...(has("description") ? { description: get("description").slice(0, 20000) || null } : {}),
+      ...(has("specs") ? { specs: cleanSpecs(get("specs")).slice(0, 5000) || null } : {}),
       ...(has("type") ? { productType: get("type").slice(0, 120) || null } : {}),
       ...(has("brand") ? { brandId } : {}),
       ...(has("series") ? { seriesId } : {}),
@@ -228,7 +231,7 @@ export async function importProductsCsv(text: string, apply: boolean): Promise<I
 export function templateCsv(): string {
   return toCsv([
     [...COLUMNS],
-    ["JBL-EON715", "JBL EON715 powered speaker", "draft", "official", "JBL", "EON", "Powered PA speaker", "650000", "", "4", "no", "Speakers > Active > Portable", "15-inch powered speaker with Bluetooth."],
-    ["", "Line array top (non-official)", "draft", "non-official", "", "", "Line array speaker", "420000", "", "2", "no", "Speakers", ""],
+    ["JBL-EON715", "JBL EON715 powered speaker", "draft", "official", "JBL", "EON", "Powered PA speaker", "650000", "", "4", "no", "Speakers > Active > Portable", "15-inch powered speaker with Bluetooth.", "Power: 1300 W ; Woofer: 15 in ; Weight: 17.5 kg"],
+    ["", "Line array top (non-official)", "draft", "non-official", "", "", "Line array speaker", "420000", "", "2", "no", "Speakers", "", ""],
   ]);
 }

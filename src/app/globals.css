@@ -363,3 +363,7 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .policy-page h2 { font-size: 1.15rem; margin: 24px 0 6px; }
 .cart-quote { margin-top: 12px; }
 .checkout-policies { margin-top: 10px; font-size: 0.9rem; }
+
+/* Product specifications */
+.product-specs table { border: 1px solid var(--border); border-radius: var(--radius); }
+.product-specs th { text-transform: none; letter-spacing: 0; font-size: 0.95rem; color: var(--text); background: #fafbfc; width: 40%; text-align: left; font-weight: 600; }

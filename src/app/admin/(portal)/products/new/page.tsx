@@ -20,7 +20,7 @@ export default async function NewProductPage() {
       <ProductForm
         action={createProduct}
         initial={{
-          name: "", slug: "", sku: "", description: "", productType: "", brandId: "", seriesId: "",
+          name: "", slug: "", sku: "", description: "", specs: "", productType: "", brandId: "", seriesId: "",
           price: "", compareAtPrice: "", stock: "0", status: "DRAFT", featured: false, source: "OFFICIAL", categoryIds: [],
         }}
         {...options}

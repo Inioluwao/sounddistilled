@@ -29,6 +29,7 @@ export default async function ImportPage() {
           <li>Prices are plain amounts, like 150000 or 150000.50. Status is draft or published.</li>
           <li>Source is official or non-official (the black market line).</li>
           <li>Categories use the full path, like Speakers &gt; Active &gt; Touring. Separate several with |.</li>
+          <li>Specifications go in one cell as Label: value pairs separated by ; like Power: 1000 W ; Weight: 18 kg.</li>
           <li>Brands and series that don&apos;t exist yet are created. Photos are added afterwards on each product.</li>
         </ul>
       </section>

@@ -76,6 +76,7 @@ export default async function EditProductPage({
           slug: product.slug,
           sku: product.sku ?? "",
           description: product.description ?? "",
+          specs: product.specs ?? "",
           productType: product.productType ?? "",
           brandId: product.brandId ?? "",
           seriesId: product.seriesId ?? "",

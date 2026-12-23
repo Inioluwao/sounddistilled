@@ -8,6 +8,7 @@ export type ProductFormValues = {
   slug: string;
   sku: string;
   description: string;
+  specs: string;
   productType: string;
   brandId: string;
   seriesId: string;
@@ -93,6 +94,14 @@ export function ProductForm({
           </label>
           <textarea {...fieldProps("description")} defaultValue={initial.description} />
           {errorFor("description")}
+        </div>
+        <div className="field">
+          <label htmlFor="specs">
+            Specifications{" "}
+            <span className="hint">Optional. One per line as Label: value, for example Power: 1000 W. Shown as a table on the product page.</span>
+          </label>
+          <textarea {...fieldProps("specs")} defaultValue={initial.specs} rows={6} placeholder={"Power: 1000 W\nFrequency response: 45 Hz to 20 kHz\nWeight: 18 kg"} />
+          {errorFor("specs")}
         </div>
         <div className="field-row">
           <div className="field">

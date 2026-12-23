@@ -84,6 +84,8 @@ model Product {
   slug           String    @unique
   sku            String?   @unique
   description    String?
+  /// Specifications, one "Label: value" per line, e.g. "Power: 1000 W". Shown as a table on the product page.
+  specs          String?
   /// Free-text product type, e.g. "Line array speaker". Meaning to confirm with the client.
   productType    String?
   brandId        String?

@@ -113,7 +113,7 @@ res = await submit(
   {
     name: productName, description: "Test product", productType: "Line array speaker", sku: `SMOKE-${stamp}`,
     price: "1,250,000.50", compareAtPrice: "", stock: "4", brandId, seriesId, categoryIds: [touringId],
-    status: "PUBLISHED", source: "OFFICIAL", slug: "",
+    status: "PUBLISHED", source: "OFFICIAL", slug: "", specs: "Power: 1000 W\n  Weight:   18 kg\n\nIP54 rated",
   },
   [
     { field: "images", data: RED, type: "image/png", name: "red.png" },
@@ -123,6 +123,15 @@ res = await submit(
 const location = res.headers.get("location") || "";
 ok(res.status === 303 && /\/admin\/products\/[^/?]+\?msg=product-created$/.test(location), "creates a product with photos");
 const productPath = new URL(location, BASE).pathname;
+
+// --- Specifications show as a table in the shop and go into the spreadsheet
+{
+  const shop = await (await request(`/shop/product/smoke-speaker-${stamp}`)).text();
+  ok(/<th scope="row">Power<\/th><td>1000 W<\/td>/.test(shop) && /<th scope="row">Weight<\/th><td>18 kg<\/td>/.test(shop) && shop.includes("<td>IP54 rated</td>"), "specifications table on the shop page");
+  ok(shop.includes('"additionalProperty"'), "specifications in search-engine data");
+  const csv = await (await request("/api/admin/products-csv")).text();
+  ok(csv.split("\n")[0].trim().endsWith(",specs") && csv.includes("Power: 1000 W\nWeight: 18 kg\nIP54 rated"), "specifications column in the products spreadsheet");
+}
 
 html = await (await request(productPath)).text();
 const imageUrls = [...html.matchAll(/<img src="(\/uploads\/products\/[^"]+)"/g)].map((m) => m[1]);
