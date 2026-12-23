@@ -6,12 +6,13 @@ import { loadCart } from "@/lib/cart";
 import { activeRegions, getShopperRegion } from "@/lib/storefront";
 import { getCurrentCustomer } from "@/lib/customer";
 import { getSettings } from "@/lib/settings";
+import { filledPolicies } from "@/lib/policies";
 
 export const dynamic = "force-dynamic";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const [regions, region] = await Promise.all([activeRegions(), getShopperRegion()]);
-  const [cart, customer, settings] = await Promise.all([loadCart(region?.id ?? null), getCurrentCustomer(), getSettings()]);
+  const [cart, customer, settings, policies] = await Promise.all([loadCart(region?.id ?? null), getCurrentCustomer(), getSettings(), filledPolicies()]);
   return (
     <div className="store">
       <a href="#main" className="skip-link">
@@ -89,6 +90,11 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             <p>
               <Link href="/contact">Contact us</Link>
             </p>
+            {policies.map((p) => (
+              <p key={p.slug}>
+                <Link href={`/policies/${p.slug}`}>{p.title}</Link>
+              </p>
+            ))}
           </nav>
         </div>
       </footer>

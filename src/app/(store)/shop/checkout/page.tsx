@@ -7,13 +7,14 @@ import { getSettings } from "@/lib/settings";
 import { getShopperRegion } from "@/lib/storefront";
 import { getCurrentCustomer } from "@/lib/customer";
 import { cartDiscount } from "@/lib/discounts";
+import { filledPolicies } from "@/lib/policies";
 import { CheckoutForm } from "./CheckoutForm";
 
 export const metadata = { title: "Checkout" };
 
 export default async function CheckoutPage() {
   const region = await getShopperRegion();
-  const [cart, settings, customer] = await Promise.all([loadCart(region?.id ?? null), getSettings(), getCurrentCustomer()]);
+  const [cart, settings, customer, policies] = await Promise.all([loadCart(region?.id ?? null), getSettings(), getCurrentCustomer(), filledPolicies()]);
   if (cart.lines.length === 0) redirect("/shop/cart");
   const money = (n: number) => formatMoney(n, settings.currency);
   const discount = await cartDiscount(cart.subtotal, settings.currency);
@@ -43,6 +44,7 @@ export default async function CheckoutPage() {
       <div className="cart">
         <CheckoutForm
           methods={methods}
+          policyLinks={policies.map((p) => ({ slug: p.slug, title: p.title }))}
           initial={customer ? { customerName: customer.name, email: customer.email, phone: customer.phone ?? "", address: customer.address ?? "", city: customer.city ?? "" } : undefined}
         />
         <aside className="cart-summary" aria-labelledby="summary-heading">

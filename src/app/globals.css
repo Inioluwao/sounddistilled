@@ -357,3 +357,9 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .launch-item h2 { font-size: 1.05rem; margin: 0 0 6px; }
 .launch-item p { margin: 4px 0; }
 .launch-item.is-todo { border-left: 4px solid var(--violet); }
+
+/* Policy pages */
+.policy-page { max-width: 760px; }
+.policy-page h2 { font-size: 1.15rem; margin: 24px 0 6px; }
+.cart-quote { margin-top: 12px; }
+.checkout-policies { margin-top: 10px; font-size: 0.9rem; }

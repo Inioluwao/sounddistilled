@@ -15,6 +15,7 @@ const LINKS = [
   { href: "/admin/series", label: "Series" },
   { href: "/admin/regions", label: "Locations" },
   { href: "/admin/users", label: "Users" },
+  { href: "/admin/policies", label: "Policy pages" },
   { href: "/admin/settings", label: "Settings" },
   { href: "/admin/account", label: "My account" },
 ];

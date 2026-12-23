@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { placeOrder, type CheckoutState } from "../../actions";
 
-export function CheckoutForm({ methods, initial }: { methods: { value: string; label: string }[]; initial?: Record<string, string> }) {
+export function CheckoutForm({ methods, initial, policyLinks = [] }: { methods: { value: string; label: string }[]; initial?: Record<string, string>; policyLinks?: { slug: string; title: string }[] }) {
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, {});
   const v = state.values ?? initial ?? {};
   return (
@@ -63,6 +64,18 @@ export function CheckoutForm({ methods, initial }: { methods: { value: string; l
       <button type="submit" className="btn btn-primary btn-block" disabled={pending || methods.length === 0}>
         {pending ? "Placing your order…" : "Place order"}
       </button>
+      {policyLinks.length > 0 && (
+        <p className="muted checkout-policies">
+          Before you order, see our{" "}
+          {policyLinks.map((p, i) => (
+            <span key={p.slug}>
+              {i > 0 && (i === policyLinks.length - 1 ? " and " : ", ")}
+              <Link href={`/policies/${p.slug}`}>{p.title.toLowerCase()}</Link>
+            </span>
+          ))}
+          .
+        </p>
+      )}
     </form>
   );
 }

@@ -118,6 +118,9 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
             <Link href="/shop/checkout" className="btn btn-primary btn-block">
               Go to checkout
             </Link>
+            <p className="muted cart-quote">
+              Buying for a venue or in bulk? <Link href="/contact?quote=cart">Ask for a quote</Link> instead.
+            </p>
           </aside>
         </div>
       )}

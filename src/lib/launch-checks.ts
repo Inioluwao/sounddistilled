@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import { getSettings } from "./settings";
+import { filledPolicies, POLICIES } from "./policies";
 import { usesVercelBlob } from "./storage";
 
 export type Check = {
@@ -21,7 +22,8 @@ const set = (name: string) => Boolean(process.env[name]?.trim());
 
 /** Everything that has to be in place before the store goes live. Reads only; never shows secret values. */
 export async function launchChecks(): Promise<Check[]> {
-  const [settings, published, noPhoto, noPrice, noCategory, regions, regionsWithFee] = await Promise.all([
+  const [policies, settings, published, noPhoto, noPrice, noCategory, regions, regionsWithFee] = await Promise.all([
+    filledPolicies(),
     getSettings(),
     db.product.count({ where: { status: "PUBLISHED" } }),
     db.product.count({ where: { status: "PUBLISHED", images: { none: {} } } }),
@@ -82,6 +84,15 @@ export async function launchChecks(): Promise<Check[]> {
           ? "Flutterwave is on but FLUTTERWAVE_WEBHOOK_HASH is missing, so payments only confirm when the customer returns to the shop."
           : "Nothing missing. Remember to give Paystack and Flutterwave the webhook addresses listed in README.",
       fix: "Set a secret hash in Flutterwave's webhook settings and add the same value as FLUTTERWAVE_WEBHOOK_HASH in Vercel.",
+    },
+    {
+      id: "policies",
+      title: "Delivery, returns, terms and privacy pages are written",
+      optional: true,
+      ok: policies.length === POLICIES.length,
+      status: `${policies.length} of ${POLICIES.length} pages are written.`,
+      fix: "Write them in Policy pages. Paystack and Flutterwave usually ask to see them before turning on live payments.",
+      href: "/admin/policies",
     },
     {
       id: "photos",

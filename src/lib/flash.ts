@@ -16,6 +16,8 @@ const MESSAGES: Record<string, string> = {
   "rights-saved": "Permissions saved.",
   "user-disabled": "Account disabled. That person has been signed out and can't sign in.",
   "user-enabled": "Account turned back on. They can sign in again.",
+  "policy-saved": "Page saved. It now shows in the shop footer.",
+  "policy-removed": "Page removed from the shop.",
   "password-changed": "Password changed. Anyone signed in with the old password has been signed out.",
 };
 
@@ -37,6 +39,7 @@ const ERRORS: Record<string, string> = {
   "delete-self": "You can't remove your own account while signed in.",
   "last-user": "You can't remove the only user.",
   "none-selected": "Tick at least one product first.",
+  "policy-placeholders": "Fill in every part in [[double brackets]] first, then save again.",
   "not-allowed": "Your account doesn't have permission to do that. Ask the store owner.",
   "owner-only": "Only the store owner can do that.",
   "outranks-you": "That user has a permission you don't have, so you can't change or remove them.",
