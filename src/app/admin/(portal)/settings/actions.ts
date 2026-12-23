@@ -7,12 +7,26 @@ import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { CURRENCIES, SETTING_DEFAULTS, type SettingKey } from "@/lib/settings";
 
+const httpsOnly = (value: string) => {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
 export async function saveSettings(formData: FormData) {
   const me = await requireAdmin();
+  const values = {} as Record<SettingKey, string>;
   for (const key of Object.keys(SETTING_DEFAULTS) as SettingKey[]) {
     let value = String(formData.get(key) ?? "").trim().slice(0, 120) || SETTING_DEFAULTS[key];
     if (key === "currency" && !CURRENCIES.some((c) => c.code === value)) value = "NGN";
     if (key === "reviewsEnabled") value = value === "yes" ? "yes" : "no";
+    // Social pages: only full https:// web addresses, so the footer never links anywhere odd.
+    if (key.endsWith("Url") && value && !httpsOnly(value)) redirect("/admin/settings?error=bad-url#social");
+    values[key] = value;
+  }
+  for (const [key, value] of Object.entries(values)) {
     await db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
   }
   revalidatePath("/", "layout");

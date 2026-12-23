@@ -34,6 +34,10 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 - **Dashboard**: orders not paid after 3 days (they hold stock until cancelled), reviews to approve.
   Enquiries spreadsheet download. Shop's new-order email lists items now sold out or running low.
 - **Search-engine data**: the business (Store) on home and contact, breadcrumbs on product pages.
+- **Customer order page**: progress steps (Received, Being prepared, On its way, Delivered) and "Buy these
+  again" (puts items that can still be bought back in the cart; needs the order's secret link).
+- **Product page**: "Share on WhatsApp", photo opens full size, Add to cart stays in reach on phones.
+- **Social pages** (Settings): Instagram, Facebook, TikTok addresses (https only) shown in the shop footer.
 - **Colour contrast** (computed from the stylesheet, no browser here): form field borders were 2.5:1, now
   3.7:1; focus ring on the navy header, sidebar, footer and hero is now light (violet was 2.8:1 on navy).
   Text colours all pass 4.5:1. Lazy-loading for gallery thumbnails, cart and admin photos.

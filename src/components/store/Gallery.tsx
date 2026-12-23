@@ -16,7 +16,10 @@ export function Gallery({ images, name }: { images: { url: string; alt: string |
   return (
     <div className="gallery">
       <div className="gallery-main">
-        <img src={current.url} alt={current.alt || name} />
+        <a href={current.url} className="gallery-zoom">
+          <img src={current.url} alt={current.alt || name} />
+          <span className="visually-hidden"> (open the full-size photo)</span>
+        </a>
       </div>
       {images.length > 1 && (
         <ul className="gallery-thumbs" aria-label="More photos">

@@ -15,7 +15,17 @@ export const SETTING_DEFAULTS = {
   announcement: "",
   /** "yes" lets shoppers write reviews on product pages (shown after approval in Admin › Reviews). Off until the shop turns it on. */
   reviewsEnabled: "no",
+  /** Social pages shown in the shop footer. Empty = not shown. Must be https:// addresses. */
+  instagramUrl: "",
+  facebookUrl: "",
+  tiktokUrl: "",
 };
+
+export const SOCIAL_LINKS = [
+  { key: "instagramUrl", label: "Instagram" },
+  { key: "facebookUrl", label: "Facebook" },
+  { key: "tiktokUrl", label: "TikTok" },
+] as const;
 
 export type SettingKey = keyof typeof SETTING_DEFAULTS;
 

@@ -42,7 +42,8 @@ Neon Postgres for the database and Vercel Blob for product photos.
 - **Storefront** at `/shop` (`/` still shows the original site until launch):
   search and filters, category pages, product pages with photos, specifications, option picker
   and (when on) reviews, location picker (prices follow each location's own price; an option's own
-  price wins), cart ("Ask for a quote" turns the cart into a quote request), checkout, order page.
+  price wins), cart ("Ask for a quote" turns the cart into a quote request), checkout, order page
+  (progress steps, Buy these again), Share on WhatsApp, social links in the footer (Settings).
 - **Payments**: bank transfer (shows the shop's bank details), Paystack and
   Flutterwave (each appears at checkout once its key is set; payments are checked
   with the provider before an order counts as paid, plus webhooks).

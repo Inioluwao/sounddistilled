@@ -388,3 +388,10 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .order-step { flex: 1 1 120px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.95rem; }
 .order-step.is-done { background: var(--success-soft); border-color: #a8d5b5; color: var(--success); }
 .order-step.is-current { background: var(--violet-soft); border-color: var(--violet); color: var(--text); font-weight: 600; }
+
+/* Phones: keep Add to cart in reach while reading the product details */
+@media (max-width: 600px) {
+  .add-to-cart { position: sticky; bottom: 0; z-index: 2; background: var(--bg); padding: 10px 0; margin: 12px 0 0; border-top: 1px solid var(--border); }
+  .add-to-cart .btn-primary { flex: 1; }
+}
+.gallery-zoom { display: contents; cursor: zoom-in; }

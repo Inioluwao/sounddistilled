@@ -48,6 +48,7 @@ const ERRORS: Record<string, string> = {
   "option-stock": "Option stock must be a whole number, 0 or more.",
   "option-sku": "Each option SKU must be different, and not used by another product.",
   "too-many-options": "A product can have up to 50 options.",
+  "bad-url": "Social page addresses must start with https://, for example https://instagram.com/yourshop.",
   "policy-placeholders": "Fill in every part in [[double brackets]] first, then save again.",
   "not-allowed": "Your account doesn't have permission to do that. Ask the store owner.",
   "owner-only": "Only the store owner can do that.",

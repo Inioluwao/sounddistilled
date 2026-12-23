@@ -5,7 +5,7 @@ import { CONTACT } from "@/lib/site-content";
 import { loadCart } from "@/lib/cart";
 import { activeRegions, getShopperRegion } from "@/lib/storefront";
 import { getCurrentCustomer } from "@/lib/customer";
-import { getSettings } from "@/lib/settings";
+import { getSettings, SOCIAL_LINKS } from "@/lib/settings";
 import { filledPolicies } from "@/lib/policies";
 
 export const dynamic = "force-dynamic";
@@ -90,6 +90,13 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             <p>
               <Link href="/contact">Contact us</Link>
             </p>
+            {SOCIAL_LINKS.filter((s) => settings[s.key]).map((s) => (
+              <p key={s.key}>
+                <a href={settings[s.key]} rel="noopener">
+                  {s.label}
+                </a>
+              </p>
+            ))}
             {policies.map((p) => (
               <p key={p.slug}>
                 <Link href={`/policies/${p.slug}`}>{p.title}</Link>

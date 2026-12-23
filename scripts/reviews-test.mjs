@@ -57,13 +57,14 @@ const stamp = Date.now();
 const admin = client();
 ok((await admin.login(OWNER.email, OWNER.password)).signedIn, "admin signs in");
 // Settings form: send every current value with reviews switched off, then on.
-async function setReviews(on) {
+async function setReviews(on, extra = {}) {
   const { html } = await admin.get("/admin/settings");
   const form = html.match(/<form[\s\S]*?<\/form>/g).find((f) => f.includes('name="reviewsEnabled"'));
   const fields = {};
   for (const m of form.matchAll(/<input[^>]*name="([^"]+)"[^>]*value="([^"]*)"/g)) if (!m[1].startsWith("$")) fields[m[1]] = unesc(m[2]);
   fields.currency = "NGN";
   if (on) fields.reviewsEnabled = "yes"; else delete fields.reviewsEnabled;
+  Object.assign(fields, extra);
   return admin.submit("/admin/settings", 'name="reviewsEnabled"', fields);
 }
 await setReviews(false);
@@ -97,6 +98,12 @@ list = await admin.get("/admin/reviews?show=approved");
 r = await admin.submit("/admin/reviews?show=approved", `Delete<span class="visually-hidden"> review by <!-- -->Ada${stamp}`, {});
 ok(/msg=review-delete/.test(r.loc) && !(await shopper.get(PAGE)).html.includes(`clear sound ${stamp}`), "deleted review is gone");
 
-await setReviews(false);
+// Social links in the footer: only https addresses.
+r = await setReviews(false, { instagramUrl: "javascript:alert(1)" });
+ok(/error=bad-url/.test(r.loc), "non-https social address is refused");
+ok(!(await shopper.get("/shop")).html.includes("javascript:alert"), "refused address isn't saved");
+r = await setReviews(false, { instagramUrl: "https://instagram.com/example" });
+ok(/msg=saved/.test(r.loc) && (await shopper.get("/shop")).html.includes('href="https://instagram.com/example"'), "Instagram link shows in the footer");
+await setReviews(false, { instagramUrl: "" });
 console.log(fails ? `${fails} FAILED` : "all passed");
 process.exit(fails ? 1 : 0);

@@ -1,5 +1,5 @@
 import { Flash } from "@/components/Flash";
-import { CURRENCIES, getSettings } from "@/lib/settings";
+import { CURRENCIES, getSettings, SOCIAL_LINKS } from "@/lib/settings";
 import { saveSettings } from "./actions";
 
 export const metadata = { title: "Settings" };
@@ -48,6 +48,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             Line at the top of every shop page <span className="hint">Optional, up to 120 characters. Leave empty to show nothing.</span>
           </label>
           <input id="announcement" name="announcement" type="text" maxLength={120} defaultValue={settings.announcement} placeholder="e.g. Free delivery in Lagos this week" />
+        </div>
+        <h2 id="social">Social pages</h2>
+        <p className="card-note">Shown as links in the shop footer. Leave empty to hide.</p>
+        <div className="field-row">
+          {SOCIAL_LINKS.map((s) => (
+            <div className="field" key={s.key}>
+              <label htmlFor={s.key}>{s.label} address</label>
+              <input id={s.key} name={s.key} type="url" inputMode="url" maxLength={120} defaultValue={settings[s.key]} placeholder="https://" />
+            </div>
+          ))}
         </div>
         <h2>Customer reviews</h2>
         <div className="field field-check">
