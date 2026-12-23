@@ -20,6 +20,8 @@
   --success: #1e6b34;
   --success-soft: #e6f4ea;
   --focus: #9400d3;
+  --field-border: #7d8694;
+  --focus-on-dark: #ee82ee;
   --radius: 8px;
 }
 
@@ -95,7 +97,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 label { font-weight: 600; display: block; margin-bottom: 4px; }
 .hint { font-weight: 400; color: var(--muted); font-size: 0.9rem; display: block; margin-top: 2px; }
 input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="number"], input:not([type]), select, textarea {
-  font: inherit; width: 100%; padding: 9px 12px; border: 1px solid #9aa3b0; border-radius: 6px; background: #fff; color: var(--text);
+  font: inherit; width: 100%; padding: 9px 12px; border: 1px solid var(--field-border); border-radius: 6px; background: #fff; color: var(--text);
 }
 textarea { min-height: 140px; resize: vertical; }
 .field { margin-bottom: 16px; }
@@ -149,7 +151,7 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .image-item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: #eef0f3; cursor: grab; }
 .image-item .position { font-size: 0.85rem; font-weight: 600; }
 .image-item .main-tag { color: var(--violet-dark); }
-.dropzone { border: 2px dashed #9aa3b0; border-radius: var(--radius); padding: 20px; text-align: center; background: #fafbfc; }
+.dropzone { border: 2px dashed var(--field-border); border-radius: var(--radius); padding: 20px; text-align: center; background: #fafbfc; }
 .dropzone.is-over { border-color: var(--violet); background: var(--violet-soft); }
 
 /* Login */
@@ -344,3 +346,8 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .pager .actions { display: flex; align-items: center; gap: 12px; }
 .bulk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
 .store-announcement { margin: 0; padding: 8px 16px; text-align: center; background: var(--violet); color: #fff; font-size: 0.95rem; }
+
+/* Focus ring on dark areas (navy header, sidebar, login, footer, hero, announcement): violet is only 2.8:1 on navy */
+.admin-sidebar :focus-visible, .store-header :focus-visible, .store-footer :focus-visible,
+.login-page > :focus-visible, .home-hero :focus-visible, .store-announcement :focus-visible { outline-color: var(--focus-on-dark); }
+.store-search input:focus-visible { outline-color: var(--focus-on-dark); }
