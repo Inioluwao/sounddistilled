@@ -1,5 +1,7 @@
 import "server-only";
+import { db } from "./db";
 import { formatMoney } from "./money";
+import { LOW_STOCK_AT } from "./settings";
 import { orderLabel, PAYMENT_METHODS, type PaymentMethod } from "./payments";
 import { CONTACT, SERVICES } from "./site-content";
 import { absoluteUrl } from "./site-url";
@@ -87,12 +89,23 @@ type OrderForEmail = {
   discount: number;
   discountCode: string | null;
   total: number;
-  items: { name: string; quantity: number; lineTotal: number }[];
+  items: { name: string; quantity: number; lineTotal: number; productId?: string | null }[];
 };
 
 const orderLink = (o: OrderForEmail) => absoluteUrl(`/shop/order/${o.id}?t=${o.accessToken}`);
 const itemLines = (o: OrderForEmail) => o.items.map((i) => `- ${i.quantity} × ${i.name}: ${formatMoney(i.lineTotal, o.currency)}`);
 const methodName = (m: string) => PAYMENT_METHODS[m as PaymentMethod] ?? m;
+
+/** For the shop's new-order note: items from this order that are now sold out or running low. */
+async function stockWarnings(o: OrderForEmail): Promise<string[]> {
+  const ids = (o.items ?? []).map((i) => i.productId).filter((id): id is string => Boolean(id));
+  if (!ids.length) return [];
+  const low = await db.product
+    .findMany({ where: { id: { in: ids }, stock: { lte: LOW_STOCK_AT } }, select: { name: true, stock: true }, orderBy: { stock: "asc" } })
+    .catch(() => []);
+  if (!low.length) return [];
+  return [`Stock to reorder: ${low.map((p) => `${p.name} (${p.stock === 0 ? "sold out" : `${p.stock} left`})`).join(", ")}.`];
+}
 
 /** Customer's confirmation + a note to the shop, right after an order is placed. */
 export async function sendOrderPlacedEmails(o: OrderForEmail) {
@@ -122,6 +135,7 @@ export async function sendOrderPlacedEmails(o: OrderForEmail) {
     ...itemLines(o),
     `Total: ${money(o.total)}${o.deliveryConfirmed ? "" : " (delivery fee to be confirmed)"} · Payment: ${methodName(o.paymentMethod)}`,
     ...(o.notes ? [`Customer note: ${o.notes}`] : []),
+    ...(await stockWarnings(o)),
   ], { label: "Open in admin", url: absoluteUrl(`/admin/orders/${o.id}`) });
   await Promise.all([
     sendEmail({ to: o.email, subject: `Your Soundistilled order ${label}`, ...customer, replyTo: CONTACT.email }),

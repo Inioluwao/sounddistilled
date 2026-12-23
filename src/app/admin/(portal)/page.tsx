@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
-import { getSettings } from "@/lib/settings";
+import { getSettings, LOW_STOCK_AT } from "@/lib/settings";
 
 export const metadata = { title: "Dashboard" };
 
@@ -19,7 +19,7 @@ export default async function DashboardPage() {
     db.series.count(),
   ]);
   const lowStock = await db.product.findMany({
-    where: { status: "PUBLISHED", stock: { gt: 0, lte: 3 } },
+    where: { status: "PUBLISHED", stock: { gt: 0, lte: LOW_STOCK_AT } },
     orderBy: { stock: "asc" },
     take: 10,
     select: { id: true, name: true, stock: true },

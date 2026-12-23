@@ -31,6 +31,9 @@ export async function getSettings(): Promise<Record<SettingKey, string>> {
   return out;
 }
 
+/** A published product with this many or fewer left counts as running low (dashboard and new-order emails). */
+export const LOW_STOCK_AT = 3;
+
 export const PRODUCT_SOURCES = ["OFFICIAL", "NON_OFFICIAL"] as const;
 export type ProductSource = (typeof PRODUCT_SOURCES)[number];
 
