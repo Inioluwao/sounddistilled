@@ -12,7 +12,9 @@ Neon Postgres for the database and Vercel Blob for product photos.
 - **Admin portal** at `/admin` (sign-in required)
   - Products: list with search and filters (category, brand, status, source, out of stock),
     add/edit form, several photos per product with drag-and-drop or button reordering,
-    photo descriptions (alt text), prices by location, delete.
+    photo descriptions (alt text), prices by location, specifications (one `Label: value` per line,
+    shown as a table), **options** (colours, lengths and so on: each with its own stock and
+    optional price and SKU; the product's stock is their total), delete.
   - Categories: nested tree (seeded from the client's brief), add, rename, move, delete.
   - Brands and series (product ranges, optionally under a brand).
   - Locations: Nigerian states seeded, add delivery zones, turn on/off.
@@ -27,12 +29,20 @@ Neon Postgres for the database and Vercel Blob for product photos.
     A new `ADMIN_PASSWORD` in Vercel replaces the owner's password on the next deploy.
   - Activity (owner only): who added, changed or removed products, orders, discounts, settings and users.
   - Products can be published, moved to draft or deleted in bulk, and copied as a new draft.
-  - Dashboard: paid sales for today, 7 and 30 days, best sellers, low stock.
+  - Orders can also be **entered by the shop** (Orders › Enter an order) for phone, WhatsApp and
+    walk-in sales: items come out of stock, any payment way including "paid in person".
+  - Reviews: shoppers' reviews wait here for approval (reviews are off until switched on in Settings).
+  - Policy pages: delivery, returns, terms and privacy, written here and shown in the shop footer
+    and checkout once filled in (starting drafts with `[[blanks]]` that must be filled before saving).
+  - Launch checklist (owner only): what's still needed before going live, never showing secret values.
+  - Dashboard: paid sales for today, 7 and 30 days, best sellers, low stock, orders not paid
+    after 3 days (they hold stock), reviews to approve.
   - Settings: shop-facing labels for official and non-official stock, currency
     (naira or US dollar), bank details for bank transfer.
 - **Storefront** at `/shop` (`/` still shows the original site until launch):
-  search and filters, category pages, product pages with photos, location picker
-  (prices follow each location's own price), cart, checkout, order page.
+  search and filters, category pages, product pages with photos, specifications, option picker
+  and (when on) reviews, location picker (prices follow each location's own price; an option's own
+  price wins), cart ("Ask for a quote" turns the cart into a quote request), checkout, order page.
 - **Payments**: bank transfer (shows the shop's bank details), Paystack and
   Flutterwave (each appears at checkout once its key is set; payments are checked
   with the provider before an order counts as paid, plus webhooks).
@@ -128,7 +138,9 @@ BASE_URL=http://localhost:3000 ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/s
 
 It adds test records, so run it against a local database, not the live one. The other
 scripts work the same way: `users-test.mjs` (owner, permissions, disabling, My account,
-Activity), `account-test.mjs`, `discount-test.mjs` and `import-test.mjs`. Some need a published product
+Activity), `account-test.mjs`, `discount-test.mjs`, `import-test.mjs`, `launch-test.mjs`,
+`policies-test.mjs`, `reviews-test.mjs`, and `variants-test.mjs` / `manual-order-test.mjs` (these two
+also need `DATABASE_URL` and `psql`). Some need a published product
 with slug `test-speaker` and bank details in Settings: see the top of each script.
 
 ## How things are organised
@@ -151,12 +163,16 @@ vercel.json                 Vercel framework and build command
 
 - **Product**: name, slug (web address), SKU, description, product type (free text), brand,
   series, price, old price, stock, status (`DRAFT`/`PUBLISHED`), featured, source
-  (`OFFICIAL`/`NON_OFFICIAL`), many categories, ordered photos.
+  (`OFFICIAL`/`NON_OFFICIAL`), specifications (text), many categories, ordered photos.
+- **ProductVariant**: a product's options (name, SKU, own price or empty, stock). Order lines keep
+  the option's id (`OrderItem.variantId`) so cancelling puts its stock back.
+- **Review**: shopper reviews (`PENDING` until approved).
 - **Category**: nested through `parentId` (e.g. Speakers › Active › Touring).
 - **Brand**, **Series** (a series can belong to a brand, or have none for non-official stock).
 - **Region** + **ProductRegionPrice**: a product can have its own price per location;
   with no row the normal price applies.
-- **Setting**: key/value settings (source labels).
+- **Setting**: key/value settings (source labels, currency, bank details, announcement, reviews
+  on/off; policy page texts under `policy:<slug>`).
 - **AdminUser**: admin accounts with hashed passwords.
 
 Money is stored as whole kobo (`Int`) to avoid rounding errors. The store currency is

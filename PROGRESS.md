@@ -7,6 +7,57 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 
 ---
 
+## 2026-12-23 (day 5): options, phone orders, policies, reviews, launch checklist
+
+### Done
+- **Product options (variants)**: Options table on each product (name, SKU, own price or empty, stock, order).
+  Shoppers pick an option on the product page (sold-out ones greyed out); cards and pages show "From" the
+  lowest price; each option is its own cart line; checkout takes stock from the option and the product's
+  stock stays the options' total; cancelling puts it back; order lines keep the option. Copy product copies
+  options. Spreadsheet import ignores stock for products with options. Products without options work as before.
+- **Enter an order** (Orders › Enter an order) for phone, WhatsApp and walk-in sales: up to 8 items (any
+  product or option, drafts included, optional price for this order), location, delivery fee, paid or not,
+  new payment way "Paid in person (cash, POS or transfer to the shop)" that checkout never offers. Takes
+  stock; refuses more than is in stock. Email is optional for these orders (emails skip a blank address).
+- **Policy pages** (Admin › Policy pages): delivery, returns, terms, privacy. Shown in the footer, under the
+  Place order button ("Before you order, see our ...", no tick box) and in the sitemap only once written.
+  "Load a starting draft" fills generic text with `[[blanks]]`; saving is refused until every blank is filled.
+- **Launch checklist** (owner only, `/admin/launch`): products published and complete, a way to pay, card
+  webhooks, Blob photos, SESSION_SECRET, real ADMIN_EMAIL, emails, domain, delivery fees, policy pages,
+  new home page switch. Shows only set / not set, never values.
+- **Customer reviews**, off until ticked in Settings: star rating + text on product pages, shown only after
+  approval in Admin › Reviews (approve, hide, delete); 5 per visitor per day; bot trap; rating in search data.
+- **Product specifications**: `Label: value` lines in the product form and a `specs` spreadsheet column
+  (separate with ` ; `), shown as a table and in search-engine data. Shop search also matches specs and
+  option names/SKUs; admin product search matches option names/SKUs.
+- **Cart "Ask for a quote"**: opens the contact form with the cart's items listed.
+- **Dashboard**: orders not paid after 3 days (they hold stock until cancelled), reviews to approve.
+  Enquiries spreadsheet download. Shop's new-order email lists items now sold out or running low.
+- **Search-engine data**: the business (Store) on home and contact, breadcrumbs on product pages.
+- **Colour contrast** (computed from the stylesheet, no browser here): form field borders were 2.5:1, now
+  3.7:1; focus ring on the navy header, sidebar, footer and hero is now light (violet was 2.8:1 on navy).
+  Text colours all pass 4.5:1. Lazy-loading for gallery thumbnails, cart and admin photos.
+- Migrations: `product_specs`, `product_variants`, `reviews` (checked on an empty database too).
+- Verified locally on Postgres 16: build; all test scripts pass (smoke, users, account, discount, import, and
+  new launch, policies, variants, manual-order, reviews); axe-core on the new and changed pages: no issues.
+
+### Notes
+- A form using `useActionState` with a **bound** server action hung when posted without JavaScript on the
+  product page; the review form passes the product id as a field instead. Avoid bound actions with
+  `useActionState`.
+- The preview link asks for a Vercel sign-in (deployment protection), so this session couldn't look at it.
+  The routine session still can't push (repo not in its sources): work saved as a patch.
+
+### Next
+- Phone check on the newest preview (Nix), then fix anything found.
+- Launch checklist items that need Nix/the client (domain, payment keys, Resend, policy texts, home switch).
+
+### Open questions for Nix
+- Should reviews be switched on for the client?
+- Do staff need limits on what they can do (e.g. orders only, no products), beyond the user permissions?
+
+---
+
 ## 2026-12-22 (day 4): user permissions, admin polish, shop extras
 
 ### Done
