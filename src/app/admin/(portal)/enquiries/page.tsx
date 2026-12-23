@@ -23,6 +23,9 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
     <>
       <div className="page-head">
         <h1>Enquiries</h1>
+        <a className="btn" href="/api/admin/enquiries-csv">
+          Download all enquiries
+        </a>
       </div>
       <p className="muted">Messages from the services pages, including rental and quote requests.</p>
       <Flash params={params} />

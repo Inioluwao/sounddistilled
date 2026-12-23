@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
+import { orderLabel } from "@/lib/payments";
 import { getSettings, LOW_STOCK_AT } from "@/lib/settings";
 
 export const metadata = { title: "Dashboard" };
@@ -23,6 +24,13 @@ export default async function DashboardPage() {
     orderBy: { stock: "asc" },
     take: 10,
     select: { id: true, name: true, stock: true },
+  });
+  // Unpaid orders older than 3 days still hold their items out of stock until someone cancels them.
+  const staleUnpaid = await db.order.findMany({
+    where: { paymentStatus: "UNPAID", status: { not: "CANCELLED" }, createdAt: { lt: new Date(Date.now() - 3 * 86_400_000) } },
+    orderBy: { createdAt: "asc" },
+    take: 10,
+    select: { id: true, number: true, customerName: true, createdAt: true, paymentMethod: true },
   });
   // Paid sales by the day payment came in (Lagos time). Cancelled orders don't count.
   const now = new Date();
@@ -101,10 +109,26 @@ export default async function DashboardPage() {
           </>
         )}
       </section>
+      {staleUnpaid.length > 0 && (
+        <section className="card" aria-labelledby="stale-heading">
+          <h2 id="stale-heading">Not paid after 3 days</h2>
+          <p className="card-note">
+            These orders still hold their items out of stock. Follow up with the customer, or cancel the order to put the items back.
+          </p>
+          <ul>
+            {staleUnpaid.map((o) => (
+              <li key={o.id}>
+                <Link href={`/admin/orders/${o.id}`}>{orderLabel(o.number)}</Link>: {o.customerName}, ordered{" "}
+                {o.createdAt.toLocaleDateString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short" })}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {lowStock.length > 0 && (
         <section className="card" aria-labelledby="low-stock-heading">
           <h2 id="low-stock-heading">Running low</h2>
-          <p className="card-note">Published products with 3 or fewer left.</p>
+          <p className="card-note">Published products with {LOW_STOCK_AT} or fewer left.</p>
           <ul>
             {lowStock.map((p) => (
               <li key={p.id}>
