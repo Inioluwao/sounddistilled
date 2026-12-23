@@ -371,3 +371,14 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .add-to-cart-option select { max-width: 420px; }
 .options-table input[type="number"] { width: 90px; }
 .options-table input[type="checkbox"] { width: auto; }
+
+/* Reviews */
+.reviews { margin: 32px 0; max-width: 760px; }
+.review-list { list-style: none; padding: 0; margin: 0 0 20px; }
+.review { border-top: 1px solid var(--border); padding: 12px 0; }
+.review p { margin: 4px 0; }
+.review-stars-line span[aria-hidden] { color: var(--maroon); letter-spacing: 1px; }
+.review-form { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.review-form h3 { margin-top: 0; }
+.review-stars { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.review-stars legend { font-weight: 600; margin-bottom: 4px; }

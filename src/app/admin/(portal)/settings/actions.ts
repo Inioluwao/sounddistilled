@@ -12,6 +12,7 @@ export async function saveSettings(formData: FormData) {
   for (const key of Object.keys(SETTING_DEFAULTS) as SettingKey[]) {
     let value = String(formData.get(key) ?? "").trim().slice(0, 120) || SETTING_DEFAULTS[key];
     if (key === "currency" && !CURRENCIES.some((c) => c.code === value)) value = "NGN";
+    if (key === "reviewsEnabled") value = value === "yes" ? "yes" : "no";
     await db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
   }
   revalidatePath("/", "layout");

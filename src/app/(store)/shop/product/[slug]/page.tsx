@@ -10,6 +10,7 @@ import { CONTACT } from "@/lib/site-content";
 import { absoluteUrl } from "@/lib/site-url";
 import { parseSpecs } from "@/lib/specs";
 import { breadcrumbJsonLd, JsonLd } from "@/components/store/JsonLd";
+import { ReviewForm } from "./ReviewForm";
 import { addToCart } from "../../../actions";
 import { cardSelect, getShopperRegion, priceFor, PUBLISHED } from "@/lib/storefront";
 
@@ -57,6 +58,17 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const trail: typeof categories = [];
   for (let c = mainCategory; c; c = categories.find((x) => x.id === c!.parentId)!) trail.unshift(c);
 
+  // Approved reviews, when the shop has turned reviews on.
+  const reviewsOn = settings.reviewsEnabled === "yes";
+  const [reviews, reviewStats] = reviewsOn
+    ? await Promise.all([
+        db.review.findMany({ where: { productId: product.id, status: "APPROVED" }, orderBy: { createdAt: "desc" }, take: 20 }),
+        db.review.aggregate({ where: { productId: product.id, status: "APPROVED" }, _avg: { rating: true }, _count: true }),
+      ])
+    : [[], null];
+  const reviewCount = reviewStats?._count ?? 0;
+  const average = reviewStats?._avg.rating ?? 0;
+
   const related = await db.product.findMany({
     where: { ...PUBLISHED, NOT: { id: product.id }, categories: { some: { categoryId: { in: product.categories.map((c) => c.categoryId) } } } },
     orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
@@ -78,6 +90,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
     image: product.images.map((i) => (i.url.startsWith("/") ? absoluteUrl(i.url) : i.url)),
     brand: !nonOfficial && product.brand ? { "@type": "Brand", name: product.brand.name } : undefined,
     category: mainCategory?.name,
+    aggregateRating: reviewCount ? { "@type": "AggregateRating", ratingValue: average.toFixed(1), reviewCount } : undefined,
     additionalProperty: specs.filter((r) => r.label).length
       ? specs.filter((r) => r.label).map((r) => ({ "@type": "PropertyValue", name: r.label, value: r.value }))
       : undefined,
@@ -233,6 +246,34 @@ export default async function ProductPage({ params, searchParams }: Props) {
           )}
         </div>
       </div>
+
+      {reviewsOn && (
+        <section aria-labelledby="reviews-heading" className="reviews">
+          <h2 id="reviews-heading">Reviews</h2>
+          {reviewCount > 0 ? (
+            <p className="muted">
+              {average.toFixed(1)} out of 5 stars, from {reviewCount} review{reviewCount === 1 ? "" : "s"}.
+            </p>
+          ) : (
+            <p className="muted">No reviews yet.</p>
+          )}
+          {reviews.length > 0 && (
+            <ul className="review-list">
+              {reviews.map((r) => (
+                <li key={r.id} className="review">
+                  <p className="review-stars-line">
+                    <span aria-hidden="true">{"★".repeat(r.rating)}{"☆".repeat(5 - r.rating)}</span>
+                    <span className="visually-hidden">{r.rating} out of 5 stars</span> <strong>{r.name}</strong>{" "}
+                    <span className="muted">{r.createdAt.toLocaleDateString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric" })}</span>
+                  </p>
+                  <p>{r.body}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+          <ReviewForm productId={product.id} />
+        </section>
+      )}
 
       {related.length > 0 && (
         <section aria-labelledby="related-heading" className="related">

@@ -109,6 +109,7 @@ model Product {
   /// Options the shopper picks from, e.g. colour or cable length. With options, stock is kept per option
   /// and the product's own stock is their total.
   variants       ProductVariant[]
+  reviews        Review[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -133,6 +134,23 @@ model ProductVariant {
   updatedAt DateTime @updatedAt
 
   @@index([productId, sortOrder])
+}
+
+/// A shopper's review of a product. Shown in the shop only after the shop approves it.
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String
+  /// 1 to 5 stars.
+  rating    Int
+  body      String
+  /// "PENDING" until approved, then "APPROVED".
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+
+  @@index([productId, status])
+  @@index([status, createdAt])
 }
 
 model ProductCategory {

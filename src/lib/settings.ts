@@ -13,6 +13,8 @@ export const SETTING_DEFAULTS = {
   bankAccountNumber: "",
   /** One short line shown across the top of every shop page, e.g. "Free delivery in Lagos this week". Empty = no line. */
   announcement: "",
+  /** "yes" lets shoppers write reviews on product pages (shown after approval in Admin › Reviews). Off until the shop turns it on. */
+  reviewsEnabled: "no",
 };
 
 export type SettingKey = keyof typeof SETTING_DEFAULTS;

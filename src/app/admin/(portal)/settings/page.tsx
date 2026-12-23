@@ -49,6 +49,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           </label>
           <input id="announcement" name="announcement" type="text" maxLength={120} defaultValue={settings.announcement} placeholder="e.g. Free delivery in Lagos this week" />
         </div>
+        <h2>Customer reviews</h2>
+        <div className="field field-check">
+          <input id="reviewsEnabled" name="reviewsEnabled" type="checkbox" value="yes" defaultChecked={settings.reviewsEnabled === "yes"} />
+          <label htmlFor="reviewsEnabled">
+            Let shoppers review products <span className="hint">Reviews show on the product page only after you approve them in Reviews.</span>
+          </label>
+        </div>
         <h2>Bank transfer details</h2>
         <p className="card-note">
           Shown to customers who choose bank transfer at checkout. Leave the account number empty to turn bank transfer off.
