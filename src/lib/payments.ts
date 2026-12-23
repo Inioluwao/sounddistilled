@@ -15,6 +15,8 @@ export const PAYMENT_METHODS = {
   BANK_TRANSFER: "Bank transfer",
   PAYSTACK: "Card, bank or USSD (Paystack)",
   FLUTTERWAVE: "Card, bank or USSD (Flutterwave)",
+  /** Only for orders the shop enters itself in the admin (phone, WhatsApp, walk-in). Never offered at checkout. */
+  IN_PERSON: "Paid in person (cash, POS or transfer to the shop)",
 } as const;
 export type PaymentMethod = keyof typeof PAYMENT_METHODS;
 

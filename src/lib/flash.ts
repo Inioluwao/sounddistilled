@@ -16,6 +16,7 @@ const MESSAGES: Record<string, string> = {
   "rights-saved": "Permissions saved.",
   "user-disabled": "Account disabled. That person has been signed out and can't sign in.",
   "user-enabled": "Account turned back on. They can sign in again.",
+  "order-entered": "Order saved, and its items taken out of stock.",
   "options-saved": "Options saved. The product's stock is now the total of its options.",
   "policy-saved": "Page saved. It now shows in the shop footer.",
   "policy-removed": "Page removed from the shop.",

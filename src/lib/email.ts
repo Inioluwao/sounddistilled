@@ -24,11 +24,13 @@ type Mail = { to: string; subject: string; text: string; html: string; replyTo?:
 
 export async function sendEmail(mail: Mail): Promise<boolean> {
   if (!emailEnabled()) return false;
+  // Orders taken by phone in the admin may have no email address.
+  if (!mail.to.trim()) return false;
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: from(), to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html, reply_to: mail.replyTo }),
+      body: JSON.stringify({ from: from(), to: [mail.to], subject: mail.subject, text: mail.text, html: mail.html, reply_to: mail.replyTo || undefined }),
     });
     if (!res.ok) console.error("Email not sent:", res.status, (await res.text()).slice(0, 300));
     return res.ok;
