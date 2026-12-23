@@ -37,6 +37,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       { name: { contains: q, mode: "insensitive" } },
       { sku: { contains: q, mode: "insensitive" } },
       { productType: { contains: q, mode: "insensitive" } },
+      { variants: { some: { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } } },
       { series: { name: { contains: q, mode: "insensitive" } } },
       { brand: { name: { contains: q, mode: "insensitive" } } },
     ];

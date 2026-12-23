@@ -7,7 +7,7 @@ import { getSettings, LOW_STOCK_AT } from "@/lib/settings";
 export const metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
-  const [newOrders, unpaid, newEnquiries, products, published, drafts, outOfStock, categories, brands, series] = await Promise.all([
+  const [newOrders, unpaid, newEnquiries, products, published, drafts, outOfStock, categories, brands, series, pendingReviews] = await Promise.all([
     db.order.count({ where: { status: "PENDING" } }),
     db.order.count({ where: { paymentStatus: "UNPAID", status: { not: "CANCELLED" } } }),
     db.enquiry.count({ where: { status: "NEW" } }),
@@ -18,6 +18,7 @@ export default async function DashboardPage() {
     db.category.count(),
     db.brand.count(),
     db.series.count(),
+    db.review.count({ where: { status: "PENDING" } }),
   ]);
   const lowStock = await db.product.findMany({
     where: { status: "PUBLISHED", stock: { gt: 0, lte: LOW_STOCK_AT } },
@@ -59,6 +60,7 @@ export default async function DashboardPage() {
     { label: "New orders", value: newOrders, href: "/admin/orders?status=PENDING" },
     { label: "Orders not paid", value: unpaid, href: "/admin/orders?payment=UNPAID" },
     { label: "New enquiries", value: newEnquiries, href: "/admin/enquiries?status=NEW" },
+    ...(pendingReviews ? [{ label: "Reviews to approve", value: pendingReviews, href: "/admin/reviews" }] : []),
     { label: "Products", value: products, href: "/admin/products" },
     { label: "Published", value: published, href: "/admin/products?status=PUBLISHED" },
     { label: "Drafts", value: drafts, href: "/admin/products?status=DRAFT" },
