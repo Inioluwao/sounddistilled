@@ -36,6 +36,7 @@ export function ProductForm({
   sourceLabels,
   withImages,
   submitLabel,
+  stockFromOptions = false,
 }: {
   action: (state: ProductFormState, formData: FormData) => Promise<ProductFormState>;
   initial: ProductFormValues;
@@ -47,6 +48,8 @@ export function ProductForm({
   sourceLabels: { official: string; nonOfficial: string };
   withImages: boolean;
   submitLabel: string;
+  /** True when the product has options: stock is then set per option. */
+  stockFromOptions?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const [brandId, setBrandId] = useState(initial.brandId);
@@ -145,9 +148,9 @@ export function ProductForm({
           </div>
           <div className="field">
             <label htmlFor="stock">
-              In stock <span className="hint">How many you have.</span>
+              In stock <span className="hint">{stockFromOptions ? "Total of the options below. Change stock in Options." : "How many you have."}</span>
             </label>
-            <input type="number" min={0} step={1} {...fieldProps("stock")} defaultValue={initial.stock} />
+            <input type="number" min={0} step={1} {...fieldProps("stock")} defaultValue={initial.stock} readOnly={stockFromOptions} />
             {errorFor("stock")}
           </div>
         </div>

@@ -46,7 +46,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
           <form action={updateCart} className="cart-lines">
             <ul>
               {cart.lines.map((l) => (
-                <li key={l.productId} className="cart-line">
+                <li key={l.key} className="cart-line">
                   <div className="cart-line-image">{l.image ? <img src={l.image} alt="" loading="lazy" /> : null}</div>
                   <div className="cart-line-info">
                     <Link href={`/shop/product/${l.slug}`}>{l.name}</Link>
@@ -56,13 +56,13 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                     )}
                   </div>
                   <div className="cart-line-qty">
-                    <label htmlFor={`qty-${l.productId}`} className="visually-hidden">
+                    <label htmlFor={`qty-${l.key}`} className="visually-hidden">
                       Quantity of {l.name}
                     </label>
-                    <input id={`qty-${l.productId}`} name={`qty-${l.productId}`} type="number" min={0} max={99} defaultValue={l.quantity} />
+                    <input id={`qty-${l.key}`} name={`qty-${l.key}`} type="number" min={0} max={99} defaultValue={l.quantity} />
                   </div>
                   <strong className="cart-line-total">{money(l.lineTotal)}</strong>
-                  <button type="submit" formAction={removeFromCart.bind(null, l.productId)} className="btn-small">
+                  <button type="submit" formAction={removeFromCart.bind(null, l.key)} className="btn-small">
                     Remove<span className="visually-hidden"> {l.name}</span>
                   </button>
                 </li>

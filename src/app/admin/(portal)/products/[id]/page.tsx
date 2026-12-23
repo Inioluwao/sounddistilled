@@ -6,7 +6,7 @@ import { db } from "@/lib/db";
 import { formatMoney, toInputAmount } from "@/lib/money";
 import { adminSourceLabels, getSettings } from "@/lib/settings";
 import { uploadMode } from "@/lib/storage";
-import { deleteProduct, duplicateProduct, saveRegionPrices, updateProduct } from "../actions";
+import { deleteProduct, duplicateProduct, saveRegionPrices, saveVariants, updateProduct } from "../actions";
 import { getProductFormOptions } from "../form-data";
 import { ProductForm } from "../ProductForm";
 import { ImageManager } from "./ImageManager";
@@ -28,6 +28,7 @@ export default async function EditProductPage({
       images: { orderBy: { sortOrder: "asc" } },
       categories: true,
       regionPrices: true,
+      variants: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] },
     },
   });
   if (!product) notFound();
@@ -70,6 +71,7 @@ export default async function EditProductPage({
       </section>
 
       <ProductForm
+        stockFromOptions={product.variants.length > 0}
         action={updateProduct.bind(null, product.id)}
         initial={{
           name: product.name,
@@ -154,9 +156,82 @@ export default async function EditProductPage({
         )}
       </section>
 
+      <section className="card" id="options" aria-labelledby="options-heading">
+        <h2 id="options-heading">Options</h2>
+        <p className="card-note">
+          For a product sold in more than one version, like colours or cable lengths. Shoppers must pick one. Each option has its own stock;
+          leave its price empty to use the product&apos;s price ({formatMoney(product.price, settings.currency)}, or the location price).
+          Leave this empty for a product without options.
+        </p>
+        <form action={saveVariants.bind(null, product.id)}>
+          <div className="table-wrap">
+            <table className="options-table">
+              <caption className="visually-hidden">Options of {product.name}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Option name</th>
+                  <th scope="col">SKU</th>
+                  <th scope="col">Price ({settings.currency})</th>
+                  <th scope="col">In stock</th>
+                  <th scope="col">Order</th>
+                  <th scope="col">Remove</th>
+                </tr>
+              </thead>
+              <tbody>
+                {product.variants.map((v, i) => (
+                  <tr key={v.id}>
+                    <td>
+                      <input aria-label={`Option ${i + 1} name`} name={`v_${v.id}_name`} defaultValue={v.name} required maxLength={120} />
+                    </td>
+                    <td>
+                      <input aria-label={`Option ${i + 1} SKU`} name={`v_${v.id}_sku`} defaultValue={v.sku ?? ""} maxLength={80} />
+                    </td>
+                    <td>
+                      <input aria-label={`Option ${i + 1} price`} name={`v_${v.id}_price`} inputMode="decimal" defaultValue={toInputAmount(v.price)} placeholder={toInputAmount(product.price)} />
+                    </td>
+                    <td>
+                      <input aria-label={`Option ${i + 1} stock`} name={`v_${v.id}_stock`} type="number" min={0} step={1} defaultValue={v.stock} />
+                    </td>
+                    <td>
+                      <input aria-label={`Option ${i + 1} position`} name={`v_${v.id}_order`} type="number" min={0} step={1} defaultValue={i + 1} />
+                    </td>
+                    <td>
+                      <input aria-label={`Remove option ${v.name}`} type="checkbox" name={`v_${v.id}_remove`} />
+                    </td>
+                  </tr>
+                ))}
+                {[0, 1, 2, 3, 4].slice(0, product.variants.length ? 2 : 3).map((n) => (
+                  <tr key={`new-${n}`}>
+                    <td>
+                      <input aria-label={`New option ${n + 1} name`} name={`new_${n}_name`} maxLength={120} placeholder={n === 0 && !product.variants.length ? "e.g. Black" : ""} />
+                    </td>
+                    <td>
+                      <input aria-label={`New option ${n + 1} SKU`} name={`new_${n}_sku`} maxLength={80} />
+                    </td>
+                    <td>
+                      <input aria-label={`New option ${n + 1} price`} name={`new_${n}_price`} inputMode="decimal" placeholder={toInputAmount(product.price)} />
+                    </td>
+                    <td>
+                      <input aria-label={`New option ${n + 1} stock`} name={`new_${n}_stock`} type="number" min={0} step={1} />
+                    </td>
+                    <td />
+                    <td />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="actions" style={{ marginTop: 12 }}>
+            <button type="submit" className="btn btn-primary">
+              Save options
+            </button>
+          </div>
+        </form>
+      </section>
+
       <section className="card" aria-labelledby="copy-heading">
         <h2 id="copy-heading">Make a copy</h2>
-        <p className="card-note">Starts a new draft with the same details, categories and location prices, for a similar product. Photos and SKU aren&apos;t copied.</p>
+        <p className="card-note">Starts a new draft with the same details, categories, location prices and options, for a similar product. Photos and SKUs aren&apos;t copied.</p>
         <form action={duplicateProduct.bind(null, product.id)}>
           <button type="submit" className="btn">
             Copy this product

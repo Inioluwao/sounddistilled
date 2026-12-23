@@ -1,5 +1,6 @@
 import "server-only";
 import { cleanSpecs } from "./specs";
+import { syncProductStock } from "./variants";
 import { getCategoryList } from "./categories";
 import { parseCsv, toCsv } from "./csv";
 import { db } from "./db";
@@ -220,6 +221,8 @@ export async function importProductsCsv(text: string, apply: boolean): Promise<I
         ...(has("categories") ? [db.productCategory.deleteMany({ where: { productId: existing.id } })] : []),
         db.product.update({ where: { id: existing.id }, data: { ...data, ...(has("categories") ? { categories: catLinks } : {}) } }),
       ]);
+      // A product with options keeps its stock as their total, whatever the stock column says.
+      await syncProductStock(db, existing.id);
     } else {
       const slug = await uniqueSlug(slugify(name), async (s) => !!(await db.product.findUnique({ where: { slug: s } })));
       await db.product.create({ data: { ...data, slug, categories: catLinks } });

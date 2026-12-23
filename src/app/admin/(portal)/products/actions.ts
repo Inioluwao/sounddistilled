@@ -12,6 +12,7 @@ import { slugify } from "@/lib/slug";
 import { getStorage } from "@/lib/storage";
 import { isBlobUrlFor } from "@/lib/storage/blob";
 import { uniqueSlug } from "@/lib/unique-slug";
+import { syncProductStock } from "@/lib/variants";
 
 export type ProductFormState = {
   errors?: Partial<Record<string, string>>;
@@ -170,6 +171,8 @@ export async function updateProduct(productId: string, _prev: ProductFormState, 
       data: { ...result.data, categories: { create: result.categoryIds.map((categoryId) => ({ categoryId })) } },
     }),
   ]);
+  // With options, stock is set per option; the product keeps their total.
+  await syncProductStock(db, productId);
   const priceNote = result.data.price !== existing.price ? " (price changed)" : "";
   const statusNote = result.data.status !== existing.status ? ` (${result.data.status === "PUBLISHED" ? "published" : "moved to draft"})` : "";
   await logActivity(me, `Edited product "${result.data.name}"${priceNote}${statusNote}`, `/admin/products/${productId}`);
@@ -331,7 +334,7 @@ export async function bulkProducts(action: "publish" | "draft" | "delete", formD
 /** Copy a product (details, categories and location prices; not photos or SKU) as a new draft. */
 export async function duplicateProduct(productId: string) {
   const me = await requireAdmin();
-  const p = await db.product.findUnique({ where: { id: productId }, include: { categories: true, regionPrices: true } });
+  const p = await db.product.findUnique({ where: { id: productId }, include: { categories: true, regionPrices: true, variants: { orderBy: { sortOrder: "asc" } } } });
   if (!p) redirect("/admin/products?error=not-found");
   const name = `${p!.name} (copy)`.slice(0, 200);
   const slug = await uniqueSlug(name, async (s) => Boolean(await db.product.findUnique({ where: { slug: s }, select: { id: true } })));
@@ -352,9 +355,65 @@ export async function duplicateProduct(productId: string) {
       source: p!.source,
       categories: { create: p!.categories.map((c) => ({ categoryId: c.categoryId })) },
       regionPrices: { create: p!.regionPrices.map((r) => ({ regionId: r.regionId, price: r.price })) },
+      variants: { create: p!.variants.map((v) => ({ name: v.name, price: v.price, stock: v.stock, sortOrder: v.sortOrder })) },
     },
   });
   await logActivity(me, `Copied product "${p!.name}"`, `/admin/products/${copy.id}`);
   revalidatePath("/admin/products");
   redirect(`/admin/products/${copy.id}?msg=product-duplicated`);
+}
+
+/* ---------- Options (variants) ---------- */
+
+const MAX_VARIANTS = 50;
+
+/** Save the Options table on a product: edit or remove existing options, add new ones from the empty rows. */
+export async function saveVariants(productId: string, formData: FormData) {
+  const me = await requireAdmin();
+  const product = await db.product.findUnique({ where: { id: productId }, select: { id: true, name: true, variants: { select: { id: true } } } });
+  if (!product) redirect("/admin/products?error=not-found");
+  const fail = (error: string): never => redirect(`/admin/products/${productId}?error=${error}#options`);
+  type Row = { id?: string; name: string; sku: string | null; price: number | null; stock: number; sortOrder: number };
+  const rows: Row[] = [];
+  const removals: string[] = [];
+  const read = (prefix: string, sortOrder: number, id?: string) => {
+    const name = String(formData.get(`${prefix}_name`) ?? "").trim().slice(0, 120);
+    const sku = String(formData.get(`${prefix}_sku`) ?? "").trim().slice(0, 80) || null;
+    const priceText = String(formData.get(`${prefix}_price`) ?? "").trim();
+    const stockText = String(formData.get(`${prefix}_stock`) ?? "").trim();
+    if (!id && !name && !sku && !priceText && !stockText) return; // empty new row
+    if (!name) fail("option-name");
+    const price = parseAmount(priceText);
+    if (Number.isNaN(price)) fail("bad-price");
+    const stock = stockText === "" ? 0 : Number(stockText);
+    if (!Number.isInteger(stock) || stock < 0) fail("option-stock");
+    rows.push({ id, name, sku, price, stock, sortOrder });
+  };
+  product!.variants.forEach((v, i) => {
+    if (formData.get(`v_${v.id}_remove`) === "on") removals.push(v.id);
+    else read(`v_${v.id}`, Number(formData.get(`v_${v.id}_order`) ?? i) || i, v.id);
+  });
+  for (let n = 0; n < 5; n++) read(`new_${n}`, 1000 + n);
+  if (rows.length > MAX_VARIANTS) fail("too-many-options");
+  // SKUs must be unique among options and must not clash with another product's SKU.
+  const skus = rows.map((r) => r.sku).filter((s): s is string => Boolean(s));
+  if (new Set(skus).size !== skus.length) fail("option-sku");
+  if (skus.length) {
+    const clashV = await db.productVariant.findFirst({ where: { sku: { in: skus }, NOT: { id: { in: rows.map((r) => r.id).filter((x): x is string => Boolean(x)) } } } });
+    const clashP = await db.product.findFirst({ where: { sku: { in: skus } } });
+    if (clashV || clashP) fail("option-sku");
+  }
+  rows.sort((a, b) => a.sortOrder - b.sortOrder).forEach((r, i) => (r.sortOrder = i));
+  await db.$transaction(async (tx) => {
+    if (removals.length) await tx.productVariant.deleteMany({ where: { productId, id: { in: removals } } });
+    for (const r of rows) {
+      const data = { name: r.name, sku: r.sku, price: r.price, stock: r.stock, sortOrder: r.sortOrder };
+      if (r.id) await tx.productVariant.update({ where: { id: r.id }, data });
+      else await tx.productVariant.create({ data: { ...data, productId } });
+    }
+    await syncProductStock(tx, productId);
+  });
+  await logActivity(me, `Changed the options of "${product!.name}"`, `/admin/products/${productId}`);
+  revalidatePath(`/admin/products/${productId}`);
+  redirect(`/admin/products/${productId}?msg=options-saved#options`);
 }

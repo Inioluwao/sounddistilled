@@ -5,7 +5,7 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { randomBytes } from "node:crypto";
-import { loadCart, MAX_QTY, readCartCookie, writeCartCookie } from "@/lib/cart";
+import { lineKey, loadCart, MAX_QTY, readCartCookie, writeCartCookie } from "@/lib/cart";
 import { availableMethods, type PaymentMethod } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { sendOrderPlacedEmails } from "@/lib/email";
@@ -33,12 +33,23 @@ const safeBack = (back: FormDataEntryValue | null, fallback: string) => {
 export async function addToCart(formData: FormData) {
   const productId = String(formData.get("productId") ?? "");
   const qty = Math.max(1, Math.min(MAX_QTY, Number.parseInt(String(formData.get("quantity") ?? "1"), 10) || 1));
-  const product = await db.product.findFirst({ where: { id: productId, status: "PUBLISHED" }, select: { id: true, stock: true } });
-  if (!product || product.stock <= 0) redirect(safeBack(formData.get("back"), "/shop"));
+  const variantId = String(formData.get("variantId") ?? "");
+  const back = safeBack(formData.get("back"), "/shop");
+  const product = await db.product.findFirst({
+    where: { id: productId, status: "PUBLISHED" },
+    select: { id: true, stock: true, variants: { select: { id: true, stock: true } } },
+  });
+  if (!product) redirect(back);
+  // A product with options needs one chosen; its stock is that option's stock.
+  const variant = product!.variants.length ? product!.variants.find((v) => v.id === variantId) : undefined;
+  if (product!.variants.length && !variant) redirect(`${back}${back.includes("?") ? "&" : "?"}option=required`);
+  const stock = variant ? variant.stock : product!.stock;
+  if (stock <= 0) redirect(back);
+  const entry = variant ? { p: productId, v: variant.id } : { p: productId };
   const cart = await readCartCookie();
-  const line = cart.find((e) => e.p === productId);
-  if (line) line.q = Math.min(line.q + qty, MAX_QTY, product!.stock);
-  else cart.push({ p: productId, q: Math.min(qty, product!.stock) });
+  const line = cart.find((e) => lineKey(e) === lineKey(entry));
+  if (line) line.q = Math.min(line.q + qty, MAX_QTY, stock);
+  else cart.push({ ...entry, q: Math.min(qty, stock) });
   await writeCartCookie(cart);
   redirect("/shop/cart?added=1");
 }
@@ -46,14 +57,14 @@ export async function addToCart(formData: FormData) {
 export async function updateCart(formData: FormData) {
   const cart = await readCartCookie();
   const next = cart
-    .map((e) => ({ p: e.p, q: Math.min(MAX_QTY, Number.parseInt(String(formData.get(`qty-${e.p}`) ?? e.q), 10)) }))
+    .map((e) => ({ ...e, q: Math.min(MAX_QTY, Number.parseInt(String(formData.get(`qty-${lineKey(e)}`) ?? e.q), 10)) }))
     .filter((e) => Number.isInteger(e.q) && e.q > 0);
   await writeCartCookie(next);
   redirect("/shop/cart");
 }
 
-export async function removeFromCart(productId: string) {
-  await writeCartCookie((await readCartCookie()).filter((e) => e.p !== productId));
+export async function removeFromCart(key: string) {
+  await writeCartCookie((await readCartCookie()).filter((e) => lineKey(e) !== key));
   redirect("/shop/cart");
 }
 
@@ -101,8 +112,15 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
       }
       // Take the items out of stock as the order is placed, so two people can't buy the last one.
       for (const l of cart.lines) {
-        const updated = await tx.product.updateMany({ where: { id: l.productId, stock: { gte: l.quantity } }, data: { stock: { decrement: l.quantity } } });
-        if (updated.count !== 1) throw new Error(`STOCK:${l.name}`);
+        if (l.variantId) {
+          // Option stock is checked; the product's total goes down with it.
+          const updated = await tx.productVariant.updateMany({ where: { id: l.variantId, productId: l.productId, stock: { gte: l.quantity } }, data: { stock: { decrement: l.quantity } } });
+          if (updated.count !== 1) throw new Error(`STOCK:${l.name}`);
+          await tx.product.updateMany({ where: { id: l.productId }, data: { stock: { decrement: l.quantity } } });
+        } else {
+          const updated = await tx.product.updateMany({ where: { id: l.productId, stock: { gte: l.quantity } }, data: { stock: { decrement: l.quantity } } });
+          if (updated.count !== 1) throw new Error(`STOCK:${l.name}`);
+        }
       }
       return tx.order.create({
         data: {
@@ -126,7 +144,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
           discount,
           total: cart.subtotal - discount + deliveryFee,
           items: {
-            create: cart.lines.map((l) => ({ productId: l.productId, name: l.name, sku: l.sku, unitPrice: l.unitPrice, quantity: l.quantity, lineTotal: l.lineTotal })),
+            create: cart.lines.map((l) => ({ productId: l.productId, variantId: l.variantId, name: l.name, sku: l.sku, unitPrice: l.unitPrice, quantity: l.quantity, lineTotal: l.lineTotal })),
           },
         },
         include: { items: true },

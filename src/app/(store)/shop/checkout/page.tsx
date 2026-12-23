@@ -51,7 +51,7 @@ export default async function CheckoutPage() {
           <h2 id="summary-heading">Your order</h2>
           <ul className="summary-lines">
             {cart.lines.map((l) => (
-              <li key={l.productId}>
+              <li key={l.key}>
                 <span>
                   {l.name} × {l.quantity}
                 </span>

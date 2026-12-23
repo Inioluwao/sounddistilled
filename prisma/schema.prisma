@@ -106,6 +106,9 @@ model Product {
   categories     ProductCategory[]
   images         ProductImage[]
   regionPrices   ProductRegionPrice[]
+  /// Options the shopper picks from, e.g. colour or cable length. With options, stock is kept per option
+  /// and the product's own stock is their total.
+  variants       ProductVariant[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -113,6 +116,23 @@ model Product {
   @@index([source])
   @@index([brandId])
   @@index([seriesId])
+}
+
+/// One option of a product, e.g. "Black" or "10 m". Optional own price and SKU.
+model ProductVariant {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name      String
+  sku       String?  @unique
+  /// Own price in minor units. Empty = the product's price (including location prices).
+  price     Int?
+  stock     Int      @default(0)
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId, sortOrder])
 }
 
 model ProductCategory {
@@ -234,6 +254,8 @@ model OrderItem {
   order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
   /// Kept as a plain id so deleting a product never deletes order history.
   productId String?
+  /// The option bought, if the product has options (kept as a plain id, like productId).
+  variantId String?
   name      String
   sku       String?
   unitPrice Int

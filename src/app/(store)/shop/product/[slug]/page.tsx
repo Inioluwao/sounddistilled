@@ -13,7 +13,7 @@ import { breadcrumbJsonLd, JsonLd } from "@/components/store/JsonLd";
 import { addToCart } from "../../../actions";
 import { cardSelect, getShopperRegion, priceFor, PUBLISHED } from "@/lib/storefront";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
 function load(slug: string, regionId: string | null) {
   return db.product.findFirst({
@@ -24,6 +24,7 @@ function load(slug: string, regionId: string | null) {
       images: { orderBy: { sortOrder: "asc" }, select: { url: true, alt: true } },
       categories: { select: { categoryId: true } },
       regionPrices: { where: { regionId: regionId ?? "__none__" }, select: { price: true } },
+      variants: { orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], select: { id: true, name: true, price: true, stock: true } },
     },
   });
 }
@@ -40,12 +41,17 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 
-export default async function ProductPage({ params }: Props) {
+export default async function ProductPage({ params, searchParams }: Props) {
+  const optionMissing = (await searchParams)?.option === "required";
   const region = await getShopperRegion();
   const [product, settings, categories] = await Promise.all([load((await params).slug, region?.id ?? null), getSettings(), getCategoryList()]);
   if (!product) notFound();
 
-  const price = priceFor(product);
+  const basePrice = priceFor(product);
+  // With options, each option can have its own price; the page shows the lowest as "From".
+  const optionPrices = product.variants.map((v) => v.price ?? basePrice);
+  const price = optionPrices.length ? Math.min(...optionPrices) : basePrice;
+  const pricesDiffer = new Set(optionPrices).size > 1;
   const nonOfficial = product.source === "NON_OFFICIAL";
   const mainCategory = categories.filter((c) => product.categories.some((pc) => pc.categoryId === c.id)).sort((a, b) => b.depth - a.depth)[0];
   const trail: typeof categories = [];
@@ -79,7 +85,7 @@ export default async function ProductPage({ params }: Props) {
       "@type": "Offer",
       url: absoluteUrl(`/shop/product/${product.slug}`),
       priceCurrency: settings.currency,
-      price: (product.price / 100).toFixed(2),
+      price: ((product.variants.length ? Math.min(...product.variants.map((v) => v.price ?? product.price)) : product.price) / 100).toFixed(2),
       availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@type": "Organization", name: "Soundistilled Ventures" },
@@ -121,6 +127,7 @@ export default async function ProductPage({ params }: Props) {
           )}
           <h1>{product.name}</h1>
           <p className="product-price">
+            {pricesDiffer && "From "}
             {formatMoney(price, settings.currency)}
             {product.compareAtPrice && product.compareAtPrice > price && (
               <s className="was">
@@ -164,6 +171,27 @@ export default async function ProductPage({ params }: Props) {
             <form action={addToCart} className="add-to-cart">
               <input type="hidden" name="productId" value={product.id} />
               <input type="hidden" name="back" value={`/shop/product/${product.slug}`} />
+              {product.variants.length > 0 && (
+                <div className="field add-to-cart-option">
+                  <label htmlFor="variantId">Option</label>
+                  <select id="variantId" name="variantId" required defaultValue="" aria-invalid={optionMissing || undefined} aria-describedby={optionMissing ? "option-error" : undefined}>
+                    <option value="" disabled>
+                      Choose an option
+                    </option>
+                    {product.variants.map((v) => (
+                      <option key={v.id} value={v.id} disabled={v.stock <= 0}>
+                        {v.name}: {formatMoney(v.price ?? basePrice, settings.currency)}
+                        {v.stock <= 0 ? " (out of stock)" : ""}
+                      </option>
+                    ))}
+                  </select>
+                  {optionMissing && (
+                    <p id="option-error" className="field-error" role="alert">
+                      Please choose an option.
+                    </p>
+                  )}
+                </div>
+              )}
               <label htmlFor="quantity">Quantity</label>
               <input id="quantity" name="quantity" type="number" min={1} max={Math.min(99, product.stock)} defaultValue={1} />
               <button type="submit" className="btn btn-primary">

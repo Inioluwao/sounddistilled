@@ -35,6 +35,7 @@ export function cardSelect(regionId: string | null) {
     series: { select: { name: true } },
     images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true, alt: true } },
     regionPrices: { where: { regionId: regionId ?? "__none__" }, select: { price: true } },
+    variants: { select: { price: true } },
   } satisfies Prisma.ProductSelect;
 }
 

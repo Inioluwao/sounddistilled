@@ -367,3 +367,7 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 /* Product specifications */
 .product-specs table { border: 1px solid var(--border); border-radius: var(--radius); }
 .product-specs th { text-transform: none; letter-spacing: 0; font-size: 0.95rem; color: var(--text); background: #fafbfc; width: 40%; text-align: left; font-weight: 600; }
+.add-to-cart-option { flex-basis: 100%; margin: 0; }
+.add-to-cart-option select { max-width: 420px; }
+.options-table input[type="number"] { width: 90px; }
+.options-table input[type="checkbox"] { width: auto; }

@@ -4,7 +4,11 @@ import { priceFor, type CardProduct } from "@/lib/storefront";
 
 export function ProductCard({ product, currency, nonOfficialLabel }: { product: CardProduct; currency: string; nonOfficialLabel: string }) {
   const image = product.images[0];
-  const price = priceFor(product);
+  // With options that have their own prices, show the lowest as "From".
+  const base = priceFor(product);
+  const optionPrices = product.variants.map((v) => v.price ?? base);
+  const price = optionPrices.length ? Math.min(...optionPrices) : base;
+  const from = new Set(optionPrices).size > 1;
   const maker = product.source === "NON_OFFICIAL" ? product.series?.name : product.brand?.name ?? product.series?.name;
   return (
     <li className="product-card">
@@ -16,6 +20,7 @@ export function ProductCard({ product, currency, nonOfficialLabel }: { product: 
           {maker && <span className="product-card-maker">{maker}</span>}
           <span className="product-card-name">{product.name}</span>
           <span className="product-card-price">
+            {from && "From "}
             {formatMoney(price, currency)}
             {product.compareAtPrice && product.compareAtPrice > price && (
               <s className="was">
