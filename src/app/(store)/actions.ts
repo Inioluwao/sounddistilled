@@ -12,6 +12,7 @@ import { sendOrderPlacedEmails } from "@/lib/email";
 import { getCurrentCustomer } from "@/lib/customer";
 import { codeProblem, discountAmount, DISCOUNT_COOKIE, normCode } from "@/lib/discounts";
 import { getShopperRegion, REGION_COOKIE } from "@/lib/storefront";
+import { orderForCustomer } from "@/lib/order-access";
 
 /** Remember the shopper's location so prices for that place are shown. */
 export async function setRegion(formData: FormData) {
@@ -192,4 +193,29 @@ export async function applyDiscount(formData: FormData) {
 export async function removeDiscount() {
   (await cookies()).delete(DISCOUNT_COOKIE);
   redirect("/shop/cart");
+}
+
+/** "Buy again" on an order page: puts the order's items that can still be bought back in the cart. */
+export async function buyAgain(formData: FormData) {
+  const order = await orderForCustomer(String(formData.get("orderId") ?? ""), String(formData.get("t") ?? ""));
+  if (!order) redirect("/shop/cart");
+  const cart = await readCartCookie();
+  for (const item of order!.items) {
+    if (!item.productId) continue;
+    const product = await db.product.findFirst({
+      where: { id: item.productId, status: "PUBLISHED" },
+      select: { stock: true, variants: { select: { id: true, stock: true } } },
+    });
+    if (!product) continue;
+    const variant = product.variants.length ? product.variants.find((v) => v.id === item.variantId) : undefined;
+    if (product.variants.length ? !variant : item.variantId) continue;
+    const stock = variant ? variant.stock : product.stock;
+    if (stock <= 0) continue;
+    const entry = variant ? { p: item.productId, v: variant.id } : { p: item.productId };
+    const line = cart.find((e) => lineKey(e) === lineKey(entry));
+    if (line) line.q = Math.min(line.q + item.quantity, MAX_QTY, stock);
+    else cart.push({ ...entry, q: Math.min(item.quantity, MAX_QTY, stock) });
+  }
+  await writeCartCookie(cart);
+  redirect("/shop/cart?added=again");
 }

@@ -382,3 +382,9 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .review-form h3 { margin-top: 0; }
 .review-stars { border: 0; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .review-stars legend { font-weight: 600; margin-bottom: 4px; }
+
+/* Order progress on the customer's order page */
+.order-steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 16px; counter-reset: step; }
+.order-step { flex: 1 1 120px; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.95rem; }
+.order-step.is-done { background: var(--success-soft); border-color: #a8d5b5; color: var(--success); }
+.order-step.is-current { background: var(--violet-soft); border-color: var(--violet); color: var(--text); font-weight: 600; }

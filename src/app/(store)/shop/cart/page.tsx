@@ -24,6 +24,11 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
           Added to your cart.
         </div>
       )}
+      {params.added === "again" && (
+        <div className="notice notice-success" role="status">
+          {cart.lines.length > 0 ? "The items you can still buy are in your cart. Check the quantities and prices." : "None of those items can be bought right now."}
+        </div>
+      )}
       {params.code === "invalid" && (
         <div className="notice notice-error" role="alert">
           That discount code can&apos;t be used. Check the spelling, or it may have expired.

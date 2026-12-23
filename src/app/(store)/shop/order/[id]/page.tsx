@@ -6,6 +6,9 @@ import { orderLabel, PAYMENT_METHODS, type PaymentMethod } from "@/lib/payments"
 import { getSettings } from "@/lib/settings";
 import { CONTACT } from "@/lib/site-content";
 import { PrintButton } from "@/components/PrintButton";
+import { buyAgain } from "../../../actions";
+
+const STEPS = ["PENDING", "PROCESSING", "SHIPPED", "DELIVERED"] as const;
 
 export const metadata = { title: "Your order", robots: { index: false } };
 
@@ -36,6 +39,20 @@ export default async function OrderPage({ params, searchParams }: Props) {
           Order <strong>{label}</strong> · {STATUS[order.status] ?? order.status}
         </p>
       </div>
+      {order.status !== "CANCELLED" && (
+        <ol className="order-steps no-print" aria-label="Order progress">
+          {STEPS.map((s, i) => {
+            const at = STEPS.indexOf(order.status as (typeof STEPS)[number]);
+            const state = i < at ? "done" : i === at ? "current" : "todo";
+            return (
+              <li key={s} className={`order-step is-${state}`} aria-current={state === "current" ? "step" : undefined}>
+                {STATUS[s]}
+                {state === "done" && <span className="visually-hidden"> (done)</span>}
+              </li>
+            );
+          })}
+        </ol>
+      )}
       <p className="muted no-print">
         Keep this page&apos;s address to check your order later, or find it again with <Link href="/shop/track">Track your order</Link>.
       </p>
@@ -123,7 +140,16 @@ export default async function OrderPage({ params, searchParams }: Props) {
       <p className="muted print-only">
         Soundistilled Ventures · {CONTACT.address} · Printed {new Date().toLocaleDateString("en-NG", { dateStyle: "medium", timeZone: "Africa/Lagos" })}
       </p>
-      <PrintButton />
+      <div className="actions no-print">
+        <PrintButton />
+        <form action={buyAgain}>
+          <input type="hidden" name="orderId" value={order.id} />
+          <input type="hidden" name="t" value={order.accessToken} />
+          <button type="submit" className="btn">
+            Buy these again
+          </button>
+        </form>
+      </div>
     </>
   );
 }

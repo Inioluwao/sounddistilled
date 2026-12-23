@@ -219,6 +219,9 @@ export default async function ProductPage({ params, searchParams }: Props) {
             <a className="btn" href={`mailto:${CONTACT.email}?subject=${enquiry}`}>
               Email us
             </a>
+            <a className="btn" href={`https://wa.me/?text=${encodeURIComponent(`${product.name}: ${absoluteUrl(`/shop/product/${product.slug}`)}`)}`} rel="noopener">
+              Share on WhatsApp
+            </a>
           </div>
 
           {product.description && (

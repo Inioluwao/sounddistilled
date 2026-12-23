@@ -87,6 +87,19 @@ ok(row === "PAID|DELIVERED|540000|IN_PERSON|true", `order totals and status righ
 const detail = await admin.get(`/admin/orders/${id}`);
 ok(detail.html.includes("Paid in person") && detail.html.includes(`Walkin Mic ${stamp} (Wireless)`), "order page shows payment way and option");
 
+// The customer's order page: progress steps and "Buy these again" (drafts and sold-out items are left out).
+const token = sql(`select "accessToken" from "Order" where id='${id}'`);
+const cust = client();
+const op = await cust.get(`/shop/order/${id}?t=${token}`);
+ok(/aria-current="step"[^>]*>Delivered/.test(op.html) && op.html.includes("Buy these again"), "order page shows progress and Buy again");
+r = await cust.submit(`/shop/order/${id}?t=${token}`, "Buy these again", {});
+ok(/added=again/.test(r.loc), "Buy again goes to the cart");
+const cartPage = await cust.get("/shop/cart?added=again");
+ok(cartPage.html.includes(`Walkin Amp ${stamp}`) && !cartPage.html.includes(`Walkin Mic ${stamp}`), "published item is back in the cart, draft item left out");
+const bad = client();
+r = await bad.submit(`/shop/order/${id}?t=${token}`, "Buy these again", { t: "wrong-token" });
+ok(!(await bad.get("/shop/cart")).html.includes(`Walkin Amp ${stamp}`), "Buy again needs the order's secret link");
+
 // Cancelling puts stock back as for shop orders.
 r = await admin.submit(`/admin/orders/${id}`, 'name="paymentStatus"', { status: "CANCELLED", paymentStatus: "REFUNDED", deliveryFee: "0", adminNotes: "" });
 ok(stock(p1) === 5 && stock(p2) === 4, "cancelling puts the stock back");
