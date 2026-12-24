@@ -31,7 +31,7 @@ store owner or another admin to set a new one for you.
 
 ![Dashboard](admin-guide/02-dashboard.png)
 
-1. The **menu** on the left takes you to every part of the portal. On a phone it sits at the top.
+1. The **menu** on the left takes you to every part of the portal. On a phone, press **Menu** at the top to open it.
 2. **Add a product** opens a new, empty product.
 3. The boxes count what needs you: new orders, orders not paid yet, new enquiries and more.
    Press a box to see the list.

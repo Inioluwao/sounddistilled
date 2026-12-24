@@ -3,6 +3,7 @@ import { db } from "./db";
 import { getSettings } from "./settings";
 import { filledPolicies, POLICIES } from "./policies";
 import { usesVercelBlob } from "./storage";
+import { siteIsOff } from "./site-switch";
 
 export type Check = {
   id: string;
@@ -33,6 +34,7 @@ export async function launchChecks(): Promise<Check[]> {
     db.region.count({ where: { active: true, deliveryFee: { not: null } } }),
   ]);
   const onVercel = Boolean(process.env.VERCEL);
+  const siteOff = await siteIsOff();
   const methods = [
     settings.bankAccountNumber.trim() ? "bank transfer" : null,
     set("PAYSTACK_SECRET_KEY") ? "Paystack" : null,
@@ -91,8 +93,16 @@ export async function launchChecks(): Promise<Check[]> {
       optional: true,
       ok: policies.length === POLICIES.length,
       status: `${policies.length} of ${POLICIES.length} pages are written.`,
-      fix: "Write them in Policy pages. Paystack and Flutterwave usually ask to see them before turning on live payments.",
+      fix: "Open each one in Policy pages, press Load the full draft, have the client check it (especially the days and the warranty), then save. Paystack and Flutterwave usually ask to see them before turning on live payments.",
       href: "/admin/policies",
+    },
+    {
+      id: "site-on",
+      title: "The public site is switched on",
+      ok: !siteOff,
+      status: siteOff ? "The site is off: shop pages show 404 and only you can sign in." : "The site is on.",
+      fix: "Turn it back on under My account.",
+      href: "/admin/account",
     },
     {
       id: "photos",
