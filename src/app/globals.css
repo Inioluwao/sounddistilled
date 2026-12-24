@@ -56,6 +56,7 @@ img { max-width: 100%; }
 .admin-nav a[aria-current="page"] { background: var(--whitesmoke); color: var(--maroon); font-weight: 600; }
 .admin-account { margin-top: auto; font-size: 0.9rem; display: grid; gap: 8px; }
 .admin-account button { background: transparent; color: var(--whitesmoke); border: 1px solid #ffffff66; }
+.admin-account a { color: var(--whitesmoke); text-decoration: underline; }
 .admin-main { padding: 28px 32px 60px; max-width: 1200px; width: 100%; }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
 .page-head h1 { margin: 0; font-size: 1.75rem; }
@@ -96,7 +97,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 label { font-weight: 600; display: block; margin-bottom: 4px; }
 .hint { font-weight: 400; color: var(--muted); font-size: 0.9rem; display: block; margin-top: 2px; }
-input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="number"], input:not([type]), select, textarea {
+input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="number"], input[type="tel"], input[type="url"], input[type="date"], input:not([type]), select, textarea {
   font: inherit; width: 100%; padding: 9px 12px; border: 1px solid var(--field-border); border-radius: 6px; background: #fff; color: var(--text);
 }
 textarea { min-height: 140px; resize: vertical; }

@@ -74,7 +74,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
               <legend>Role</legend>
               {ROLES.map((r, i) => (
                 <label key={r.value} className="choice">
-                  <input type="radio" name="role" value={r.value} defaultChecked={i === 0} /> <strong>{r.label}</strong>: {r.hint}
+                  <input type="radio" name="role" value={r.value} defaultChecked={i === 0} />{" "}
+                  <span>
+                    <strong>{r.label}:</strong> {r.hint}
+                  </span>
                 </label>
               ))}
             </fieldset>

@@ -1,5 +1,8 @@
 # Soundistilled store
 
+Guides: [developer guide](docs/DEVELOPER.md) (how the code works) and [admin guide](docs/ADMIN-GUIDE.md)
+(for the client, with annotated screenshots).
+
 The online store and admin portal for **Soundistilled** (professional sound equipment, Lagos).
 The original static site is kept unchanged in [`public/legacy-site/`](public/legacy-site/) and is
 still served at its old addresses (`/`, `/Contact.html`, `/imgs/...`) until the new storefront replaces it.
