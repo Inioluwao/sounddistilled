@@ -1,0 +1,183 @@
+# Developer guide
+
+How the Soundistilled store's code is put together, for Nix. Updated at the end of each build day
+(last update: 2026-12-24, day 6). The day-by-day story is in [PROGRESS.md](../PROGRESS.md); setup
+steps for Vercel are in the [README](../README.md#vercel-setup).
+
+## The big picture
+
+One Next.js 16 app (App Router, TypeScript, React server components) does three jobs:
+
+| Part | Address | Who uses it |
+| --- | --- | --- |
+| Shop | `/shop`, `/services`, `/contact`, `/account`, `/policies/...`, `/home` | Customers |
+| Admin portal | `/admin` | The owner, admins and staff |
+| Old static site | `/`, `/index.html`, `/Contact.html` (files in `public/legacy-site/`) | Visitors, until launch |
+
+Data lives in **Postgres** (Neon on Vercel) and is read and written with **Prisma**. Product photos
+go to **Vercel Blob** (or to `storage/uploads/` on your own computer). Emails go out through
+**Resend**, card payments through **Paystack** and **Flutterwave**. Each outside service is
+switched on only by its environment variable, so the app runs without any of them.
+
+There is no separate API server: pages read the database directly on the server, and forms call
+**server actions** (functions marked `"use server"`) that write to it. Almost every page works
+without JavaScript in the browser; the few interactive bits are small client components.
+
+## Folders
+
+```
+prisma/
+  schema.prisma          the database tables (models), with comments
+  migrations/            one folder per change to the tables, applied in date order
+  seed.ts                starting categories, Nigerian states, the owner account (safe to re-run)
+public/
+  legacy-site/           the original static site, served at its old addresses
+  logo.jpeg
+scripts/                 test scripts (run against a running app) and helpers
+src/
+  proxy.ts               runs before every request: site switch, admin sign-in, staff limits
+  app/
+    (store)/             the shop: layout (header, menu, footer) and its pages
+      actions.ts         cart, checkout (placeOrder), location, discount codes, buy again
+      shop/              catalogue, category, product, cart, checkout, order, track pages
+      services/          services pages and the enquiry form
+      account/           customer sign-in, register, password reset, order history
+      policies/[slug]/   delivery, returns, terms and privacy pages
+    admin/
+      login/             admin sign-in page and its action
+      (portal)/          everything behind sign-in; layout.tsx draws the sidebar
+        products/ orders/ users/ settings/ ...   one folder per admin section,
+                         each with page.tsx (what you see) and actions.ts (what the forms do)
+    api/
+      admin/             CSV downloads and the photo upload token for Blob
+      payments/          start a card payment, the return from Paystack or Flutterwave, webhooks
+    sitemap.ts robots.ts uploads/[...path]/   sitemap, robots.txt, local photo serving
+  components/            shared pieces: Flash messages, pagers, store/ (product card, drawer, catalog)
+  lib/                   the shared logic (below)
+```
+
+## The `src/lib` files that matter most
+
+| File | What it does |
+| --- | --- |
+| `db.ts` | The one Prisma client. Import `db` from here. |
+| `auth.ts` | Admin sign-in: `getCurrentAdmin()`, `requireAdmin()` (admins and owner), `requireProductAccess()` (staff too), roles, who the owner is. |
+| `auth-paths.ts` | The list of admin addresses staff may open. |
+| `site-switch.ts` | The owner's "turn the site off" switch (`siteOff` setting). |
+| `session.ts` | Signs and checks sign-in cookies with `SESSION_SECRET` (admins and customers use separate cookies). |
+| `customer.ts` | Customer accounts: current customer, sign-in session. |
+| `settings.ts` | Shop settings stored in the `Setting` table, with defaults (labels, currency, bank details, reviews on or off, social links). |
+| `storefront.ts` | Shop queries: published products, the shopper's location (cookie `sd_region`), prices for a location, sorting. |
+| `cart.ts` | The cart, kept in the `sd_cart` cookie as product, option and quantity; prices are always looked up fresh. |
+| `payments.ts` | Payment ways, starting and checking Paystack/Flutterwave payments, marking orders paid. |
+| `email.ts` | All emails, sent through Resend's API. Off until `RESEND_API_KEY` is set. |
+| `discounts.ts` | Discount codes and their limits. |
+| `variants.ts`, `specs.ts` | Product options and specifications. |
+| `policies.ts` | Policy pages and their full drafts. |
+| `launch-checks.ts` | What the owner's Launch checklist checks. |
+| `rate-limit.ts` | Brakes on password guessing and form spam, kept in the database (`RateHit`). |
+| `activity.ts` | Writes the owner's Activity log (`AdminLog`). |
+| `storage/` | Photo storage: `blob.ts` on Vercel, `local.ts` on your computer, picked in `index.ts`. |
+| `money.ts` | Money is stored as whole **kobo/cents** (integers) and formatted here. |
+
+## The data model (prisma/schema.prisma)
+
+- **Product** has a name, slug, price (kobo), stock, status (`DRAFT` or `PUBLISHED`), source
+  (`OFFICIAL` or `NON_OFFICIAL`, the client's "black market" line), optional brand and series,
+  specifications, and links to:
+  - **ProductImage** (ordered photos with alt text), **ProductCategory** (many categories),
+  - **ProductVariant** (options such as colours, each with its own stock and optional price),
+  - **ProductRegionPrice** (a different price for a location), **Review**.
+- **Category** is a tree (each has an optional parent). **Brand** and **Series** (a series can
+  belong to a brand).
+- **Region** is a location (the 36 states and FCT are seeded) with an optional delivery fee.
+- **Order** and **OrderItem**: prices, names and options are copied in when the order is placed,
+  so later changes don't alter old orders. An order has a secret token for its customer link.
+- **Customer** (shop accounts), **Enquiry** (service and contact forms), **DiscountCode**.
+- **AdminUser**: email, password hash, `role` (`ADMIN` or `STAFF`), `disabled`. The owner is
+  whoever has the `ADMIN_EMAIL` address; that isn't stored as a role, so it can't be changed in
+  the portal. (The `canAddUsers`-style columns are from day 4 and are no longer used.)
+- **Setting** (key and value: shop settings, policy texts, the site switch), **RateHit**, **AdminLog**.
+
+## Who can do what in the admin
+
+| | Staff | Admin | Owner (`ADMIN_EMAIL`) |
+| --- | --- | --- | --- |
+| Products, photos, stock, options, specs, import/export | yes | yes | yes |
+| Categories, brands, series | yes | yes | yes |
+| Orders, customers, enquiries, reviews, discounts, locations, policy pages, settings | no | yes | yes |
+| Add users, set passwords, change roles, remove users | no | yes | yes |
+| Disable accounts, Activity log, Launch checklist, turn the site off | no | no | yes |
+
+It is checked in three places, so forgetting one doesn't open a hole: `src/proxy.ts` sends staff
+away from other addresses; each admin page calls `requireAdmin()` or `requireProductAccess()`;
+and **every server action** calls one of them first. **When you add an admin page or action,
+call `requireAdmin()` unless it is product work**, and add its address to `auth-paths.ts` if staff
+should reach it. `scripts/roles-test.mjs` checks all of this.
+
+While the site is off, the proxy answers 404 for every page except the admin, payment webhooks
+and the admin's own files, and only the owner can sign in.
+
+## How a purchase flows
+
+1. Product page → **Add to cart** (`addToCart` in `(store)/actions.ts`) writes the cart cookie.
+2. Checkout page: the shopper picks a **delivery location** first (`setRegion`, which sets the
+   `sd_region` cookie and reloads with that location's prices and delivery fee), then fills in
+   the form.
+3. `placeOrder` re-reads prices and stock from the database, takes stock in one transaction,
+   creates the Order with status `PENDING`, and sends the emails.
+4. Bank transfer: the order page shows the shop's bank details; an admin marks it paid.
+   Card: `/api/payments/start` sends the shopper to Paystack or Flutterwave; they come back to
+   `/api/payments/callback`, and the provider also calls the webhook. Both **check the payment
+   with the provider** before `markPaid`, so a faked return can't mark an order paid.
+5. Admin › Orders moves it through Processing, Shipped, Delivered (or Cancelled, which puts the
+   stock and any discount use back).
+
+## Running it on your computer
+
+```
+npm install
+cp .env.example .env         # then fill in DATABASE_URL and SESSION_SECRET at least
+npx prisma migrate deploy    # create the tables
+npx prisma db seed           # categories, states and the owner account
+npm run dev                  # http://localhost:3000, admin at /admin
+```
+
+Tests run against a running app, for example after `npm run build && npm start`:
+
+```
+BASE_URL=http://localhost:3000 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=yourpassword node scripts/roles-test.mjs
+```
+
+The other scripts in `scripts/` work the same way (`smoke-test`, `policies-test`, `variants-test`
+and so on); the first lines of each say what it needs.
+
+## Deploying
+
+Vercel builds every push. `vercel.json` runs `npm run vercel-build`: generate the Prisma client,
+apply new migrations, run the seed (it only adds what's missing), then build. The working branch
+`claude/ecommerce-store-rjrhu6` gets a preview address; `main` is the live site. **Preview and
+live share one database**, so a migration on the branch reaches live data at once: keep
+migrations additive (new tables or columns with defaults), never renames or drops.
+
+## Adding things: recipes
+
+- **A new database field:** edit `prisma/schema.prisma`, run
+  `npx prisma migrate dev --name what_it_is`, commit the new migration folder.
+- **A new admin section:** make `src/app/admin/(portal)/<name>/page.tsx` and `actions.ts`,
+  call `requireAdmin()` at the top of both, add the link in `AdminNav.tsx`, and a message for
+  any `?msg=` or `?error=` you use in `src/lib/flash.ts`.
+- **A new shop setting:** add it with a default to `SETTING_DEFAULTS` in `src/lib/settings.ts`
+  and a field on `admin/(portal)/settings/page.tsx`.
+- **A new email:** add a function to `src/lib/email.ts` and call it inside `after()` so a slow
+  or failed email never breaks the page.
+
+## Conventions
+
+- Money is always integers in kobo/cents. Never use floats for money.
+- Keep pages accessible: every field has a label, errors are tied to their field, focus is
+  visible, and anything that opens (like the side panels) traps focus and closes with Esc. The
+  side panels use `components/store/Drawer.tsx`; reuse it.
+- Don't use a **bound** server action with `useActionState` (it hung without JavaScript on
+  day 5); pass ids as hidden fields instead.
+- Old static files use Windows line endings: apply patches with `git am --keep-cr`.
