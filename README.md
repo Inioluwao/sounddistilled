@@ -38,7 +38,8 @@ Neon Postgres for the database and Vercel Blob for product photos.
   - Reviews: shoppers' reviews wait here for approval (reviews are off until switched on in Settings).
   - Policy pages: delivery, returns, terms and privacy, written here and shown in the shop footer
     and checkout once saved. Each has a full draft written for Soundistilled ("Load the full draft") for the client to check, especially the numbers of days and the warranty.
-  - Launch checklist (owner only): what's still needed before going live, never showing secret values.
+  - Launch checklist (owner only): what's still needed before going live, never showing secret values,
+    and the switch that makes the new store home page the front page (no redeploy).
   - Dashboard: paid sales for today, 7 and 30 days, best sellers, low stock, orders not paid
     after 3 days (they hold stock), reviews to approve.
   - Settings: shop-facing labels for official and non-official stock, currency

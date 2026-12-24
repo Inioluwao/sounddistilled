@@ -3,7 +3,7 @@ import { db } from "./db";
 import { getSettings } from "./settings";
 import { filledPolicies, POLICIES } from "./policies";
 import { usesVercelBlob } from "./storage";
-import { siteIsOff } from "./site-switch";
+import { newHomeIsOn, siteIsOff } from "./site-switch";
 
 export type Check = {
   id: string;
@@ -35,6 +35,7 @@ export async function launchChecks(): Promise<Check[]> {
   ]);
   const onVercel = Boolean(process.env.VERCEL);
   const siteOff = await siteIsOff();
+  const newHome = await newHomeIsOn();
   const methods = [
     settings.bankAccountNumber.trim() ? "bank transfer" : null,
     set("PAYSTACK_SECRET_KEY") ? "Paystack" : null,
@@ -156,9 +157,9 @@ export async function launchChecks(): Promise<Check[]> {
     {
       id: "home",
       title: "New store home page is switched on",
-      ok: process.env.USE_NEW_HOME_PAGE === "true",
-      status: process.env.USE_NEW_HOME_PAGE === "true" ? "The front page is the new store." : "The front page is still the old site. The new one is at /home.",
-      fix: "Set USE_NEW_HOME_PAGE to true in Vercel and redeploy.",
+      ok: newHome,
+      status: newHome ? "The front page is the new store." : "The front page is still the old site. The new one is at /home.",
+      fix: "Use the switch at the top of this page when you're ready (no redeploy needed).",
     },
   ];
 }

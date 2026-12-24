@@ -17,6 +17,8 @@ const MESSAGES: Record<string, string> = {
   "role-saved": "Role saved.",
   "site-off": "The public site is off. Shop pages now show 404, and other users are signed out.",
   "site-on": "The public site is back on.",
+  "home-new": "The new store home page is now the front page (other servers follow within about 15 seconds).",
+  "home-old": "The old site is the front page again.",
   "user-disabled": "Account disabled. That person has been signed out and can't sign in.",
   "user-enabled": "Account turned back on. They can sign in again.",
   "review-approve": "Review approved. It now shows on the product page.",

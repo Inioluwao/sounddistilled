@@ -26,3 +26,28 @@ export async function setSiteOff(off: boolean) {
   await db.setting.upsert({ where: { key: SITE_OFF_KEY }, update: { value: off ? "yes" : "no" }, create: { key: SITE_OFF_KEY, value: off ? "yes" : "no" } });
   cached = { value: off, at: Date.now() };
 }
+
+/**
+ * Launch switch for the front page, kept as the `newHomePage` setting so the owner can flip it from the
+ * Launch checklist without a redeploy. USE_NEW_HOME_PAGE=true in Vercel still forces it on.
+ */
+export const NEW_HOME_KEY = "newHomePage";
+let homeCached: { value: boolean; at: number } | null = null;
+
+export async function newHomeIsOn(): Promise<boolean> {
+  if (process.env.USE_NEW_HOME_PAGE === "true") return true;
+  if (homeCached && Date.now() - homeCached.at < CACHE_MS) return homeCached.value;
+  try {
+    const row = await db.setting.findUnique({ where: { key: NEW_HOME_KEY } });
+    homeCached = { value: row?.value === "yes", at: Date.now() };
+  } catch {
+    homeCached = { value: homeCached?.value ?? false, at: Date.now() };
+  }
+  return homeCached.value;
+}
+
+export async function setNewHome(on: boolean) {
+  const value = on ? "yes" : "no";
+  await db.setting.upsert({ where: { key: NEW_HOME_KEY }, update: { value }, create: { key: NEW_HOME_KEY, value } });
+  homeCached = { value: on, at: Date.now() };
+}

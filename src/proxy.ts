@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "./lib/db";
 import { SESSION_COOKIE, verifySession } from "./lib/session";
-import { siteIsOff } from "./lib/site-switch";
+import { newHomeIsOn, siteIsOff } from "./lib/site-switch";
 import { staffMayOpen } from "./lib/auth-paths";
 
 const OWNER_EMAIL = () => process.env.ADMIN_EMAIL?.trim().toLowerCase() || "";
@@ -29,7 +29,14 @@ export async function proxy(request: NextRequest) {
   if (!isAdmin && !isAdminApi) {
     // Payment providers' webhooks keep working so money already paid is still recorded.
     if (pathname.startsWith("/api/payments/") && pathname.endsWith("-webhook")) return NextResponse.next();
-    return (await siteIsOff()) ? notFound() : NextResponse.next();
+    if (await siteIsOff()) return notFound();
+    // The owner's launch switch: the new store home page becomes the front page.
+    if ((pathname === "/" || pathname === "/index.html") && (await newHomeIsOn())) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/home";
+      return NextResponse.rewrite(url);
+    }
+    return NextResponse.next();
   }
 
   if (pathname === "/admin/login") return NextResponse.next();

@@ -38,13 +38,15 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 - Fixes found with a real browser this time (headless Chrome + axe-core): phone, website and date fields had
   no styling (tiny boxes), "Signed in as" link was violet on navy, product edit page wrongly said photos come
   on the next page. axe: no issues on shop pages (phone and desktop, menu open) and admin pages.
+- **Front page switch** (owner, Launch checklist): "Make the new store the front page" swaps `/` from the old
+  site to the new home page with no redeploy (and back). `USE_NEW_HOME_PAGE=true` still forces it on.
 - Tests: new `roles-test.mjs` (replaces `users-test.mjs`); smoke, roles, policies, variants, manual-order,
   launch, reviews, account, discount and import all pass locally on Postgres 16.
 
 ### Next
 - Nix checks the newest preview on the phone (menus, filters, checkout location).
 - Client reads the policy drafts and the admin guide; then the launch steps (domain, payment keys, Resend,
-  `USE_NEW_HOME_PAGE=true`, merge to main).
+  front page switch, merge to main).
 
 ### Open questions for Nix
 - Staff can also edit categories, brands and series (product setup). Keep that, or products only?

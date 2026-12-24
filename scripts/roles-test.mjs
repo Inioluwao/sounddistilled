@@ -122,5 +122,16 @@ await new Promise((res) => setTimeout(res, 16000));
 ok((await client().get("/shop")).status === 200, "shop is open again");
 ok((await admin.get("/admin")).status === 200, "admin's session works again");
 
+// Owner: front page launch switch (no redeploy).
+const before = (await client().get("/")).html;
+ok(!before.includes("Shop by category"), "front page is the old site");
+r = await owner.submit("/admin/launch", "Make the new store the front page");
+ok(r.loc.includes("msg=home-new"), "owner switches the front page");
+await new Promise((res) => setTimeout(res, 16000));
+ok((await client().get("/")).html.includes("Shop by category"), "front page is the new store");
+r = await owner.submit("/admin/launch", "Go back to the old front page");
+ok(r.loc.includes("msg=home-old"), "owner switches back");
+ok((await admin.get("/admin/launch")).status !== 200, "admin can't open the switch");
+
 console.log(fails ? `\n${fails} check(s) failed` : "\nAll role checks passed");
 process.exit(fails ? 1 : 0);
