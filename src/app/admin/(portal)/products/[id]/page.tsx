@@ -94,6 +94,7 @@ export default async function EditProductPage({
         currency={settings.currency}
         sourceLabels={adminSourceLabels(settings)}
         withImages={false}
+        photosLater={false}
         submitLabel="Save changes"
       />
 

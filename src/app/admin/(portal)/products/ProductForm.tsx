@@ -35,6 +35,7 @@ export function ProductForm({
   currency,
   sourceLabels,
   withImages,
+  photosLater = true,
   submitLabel,
   stockFromOptions = false,
 }: {
@@ -47,6 +48,8 @@ export function ProductForm({
   currency: string;
   sourceLabels: { official: string; nonOfficial: string };
   withImages: boolean;
+  /** Show the note that photos come after saving (new products only). */
+  photosLater?: boolean;
   submitLabel: string;
   /** True when the product has options: stock is then set per option. */
   stockFromOptions?: boolean;
@@ -238,7 +241,7 @@ export function ProductForm({
         </fieldset>
       </section>
 
-      {!withImages && (
+      {!withImages && photosLater && (
         <p className="notice notice-info">
           You can add photos on the next page, after you save the product.
         </p>
