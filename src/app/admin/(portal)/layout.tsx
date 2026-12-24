@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireProductAccess } from "@/lib/auth";
 import { logout } from "../login/actions";
 import { AdminNav } from "./AdminNav";
+import { Drawer } from "@/components/store/Drawer";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,18 @@ export default async function PortalLayout({ children }: { children: React.React
           <img src="/logo.jpeg" alt="" />
           Soundistilled
         </Link>
+        {/* On phones the menu and sign-out sit in a side panel, like the shop's menu. */}
+        <Drawer
+          title="Admin menu"
+          buttonLabel={
+            <>
+              <span className="hamburger" aria-hidden="true" />
+              Menu
+            </>
+          }
+          buttonClassName="store-menu-button admin-menu-button"
+          className="admin-menu"
+        >
         <AdminNav isOwner={admin.isOwner} isStaff={admin.isStaff} />
         <div className="admin-account">
           <span>
@@ -28,6 +41,7 @@ export default async function PortalLayout({ children }: { children: React.React
             </button>
           </form>
         </div>
+        </Drawer>
       </aside>
       <main id="main" className="admin-main">
         {children}
