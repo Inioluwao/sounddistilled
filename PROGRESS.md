@@ -33,7 +33,8 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 - **Guides**: `docs/DEVELOPER.md` (for Nix: architecture, folders, data model, roles, purchase flow, running,
   deploying, recipes) and `docs/ADMIN-GUIDE.md` (for the client: 15 annotated screenshots in
   `docs/admin-guide/`, taken from a local run as an Admin user). `scripts/demo-data.ts` (localhost only) and
-  `scripts/guide/screenshots.mjs` remake them.
+  `scripts/guide/screenshots.mjs` remake them. The guide also shows inside the portal: **Help** in the menu
+  (`/admin/help`, everyone including staff), pictures in `public/admin-guide/`.
 - Fixes found with a real browser this time (headless Chrome + axe-core): phone, website and date fields had
   no styling (tiny boxes), "Signed in as" link was violet on navy, product edit page wrongly said photos come
   on the next page. axe: no issues on shop pages (phone and desktop, menu open) and admin pages.

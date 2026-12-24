@@ -3,7 +3,8 @@
 A step-by-step guide to running the shop from the admin portal. The numbers in each picture
 match the numbered steps under it. The pictures use example products and orders.
 
-The admin portal is at **your shop's address followed by `/admin`**.
+The admin portal is at **your shop's address followed by `/admin`**. This guide is also in the
+portal itself: press **Help** in the menu.
 
 - [Signing in](#1-signing-in)
 - [The dashboard](#2-the-dashboard)
@@ -18,7 +19,7 @@ The admin portal is at **your shop's address followed by `/admin`**.
 
 ## 1. Signing in
 
-![Sign-in page](admin-guide/01-sign-in.png)
+![Sign-in page](../public/admin-guide/01-sign-in.png)
 
 1. Type your email address.
 2. Type your password.
@@ -29,7 +30,7 @@ store owner or another admin to set a new one for you.
 
 ## 2. The dashboard
 
-![Dashboard](admin-guide/02-dashboard.png)
+![Dashboard](../public/admin-guide/02-dashboard.png)
 
 1. The **menu** on the left takes you to every part of the portal. On a phone, press **Menu** at the top to open it.
 2. **Add a product** opens a new, empty product.
@@ -41,7 +42,7 @@ store owner or another admin to set a new one for you.
 
 ### Find a product
 
-![Products list](admin-guide/03-products.png)
+![Products list](../public/admin-guide/03-products.png)
 
 1. **Add a product** starts a new one.
 2. Search by name, model code, type, brand or series, and narrow the list by category, brand,
@@ -54,7 +55,7 @@ Excel or Google Sheets.
 
 ### Details, price and stock
 
-![Product details](admin-guide/04-product-details.png)
+![Product details](../public/admin-guide/04-product-details.png)
 
 1. **Product name**, as customers will see it.
 2. **Description**: what it is, the key details and what's in the box.
@@ -65,7 +66,7 @@ Excel or Google Sheets.
 
 ### Brand, categories and publishing
 
-![Brand, categories and status](admin-guide/05-product-brand-categories.png)
+![Brand, categories and status](../public/admin-guide/05-product-brand-categories.png)
 
 1. **Where is it from?** Choose **Official** for items from official stores or distributors, or
    **Non-official stock (black market)** for items bought elsewhere. The shop shows these as
@@ -83,7 +84,7 @@ Photos are added after the product is saved: open the product again and use **Ad
 top. You can drop several photos at once or press **Choose files**. Big photos are made smaller
 for you.
 
-![Photos](admin-guide/06-photos.png)
+![Photos](../public/admin-guide/06-photos.png)
 
 1. **Make main photo** puts that photo first. The main photo is the one shown in the shop's lists.
 2. **Earlier** and **Later** change the order. You can also drag photos.
@@ -93,7 +94,7 @@ for you.
 
 ### Options (colours, lengths, sizes)
 
-![Options](admin-guide/07-options.png)
+![Options](../public/admin-guide/07-options.png)
 
 1. Use **Options** when a product comes in versions, such as cable lengths or colours.
 2. Type each option's name, its stock, and a price only if it costs something different.
@@ -107,7 +108,7 @@ start a similar one, or **Delete product**.
 
 ### The orders list
 
-![Orders list](admin-guide/08-orders.png)
+![Orders list](../public/admin-guide/08-orders.png)
 
 1. Search and filter orders by status or payment.
 2. Press an order number to open it.
@@ -115,7 +116,7 @@ start a similar one, or **Delete product**.
 
 ### Working on an order
 
-![An order](admin-guide/09-order.png)
+![An order](../public/admin-guide/09-order.png)
 
 1. **Status**: move the order along as you work on it: New, Being prepared, Sent out,
    Delivered. Choosing **Cancelled** puts the items back in stock.
@@ -128,7 +129,7 @@ start a similar one, or **Delete product**.
 
 ### Entering a phone, WhatsApp or walk-in sale
 
-![Enter an order](admin-guide/10-enter-order.png)
+![Enter an order](../public/admin-guide/10-enter-order.png)
 
 1. Choose each product, the quantity and, if needed, a special price for this sale.
 2. **Paid by**: choose how the customer paid, including **Paid in person** for cash, POS or a
@@ -137,7 +138,7 @@ start a similar one, or **Delete product**.
 
 ## 5. Enquiries
 
-![Enquiries](admin-guide/11-enquiries.png)
+![Enquiries](../public/admin-guide/11-enquiries.png)
 
 1. Each enquiry from the services pages and the contact form shows here, with what the customer
    asked for, and the event date and place for rentals and live sound.
@@ -148,7 +149,7 @@ start a similar one, or **Delete product**.
 
 Only people added here can sign in to the portal. There is no public sign-up.
 
-![Users](admin-guide/12-users.png)
+![Users](../public/admin-guide/12-users.png)
 
 1. Type the new person's email address, a name, and a first password (at least 10 characters).
    Give them the password in person or by phone, and ask them to change it under **My account**.
@@ -163,7 +164,7 @@ their role, or remove them.
 
 ## 7. Settings
 
-![Settings](admin-guide/13-settings.png)
+![Settings](../public/admin-guide/13-settings.png)
 
 1. **Shop currency**: naira or US dollars. Changing it doesn't convert prices already typed in.
 2. **Bank**, **Account name** and
@@ -180,7 +181,7 @@ non-official stock.
 The delivery, returns, terms and privacy pages appear in the shop's footer and at checkout once
 they are saved. Payment companies usually ask to see them before turning on card payments.
 
-![Policy pages](admin-guide/14-policies.png)
+![Policy pages](../public/admin-guide/14-policies.png)
 
 1. **Load the full draft** fills the box with a draft written for Soundistilled.
 2. **Read it and change anything that doesn't match how you work**, especially the numbers of
@@ -189,7 +190,7 @@ they are saved. Payment companies usually ask to see them before turning on card
 
 ## 9. Your account and password
 
-![My account](admin-guide/15-my-account.png)
+![My account](../public/admin-guide/15-my-account.png)
 
 1. Type your current password,
 2. then your new password twice (at least 10 characters).

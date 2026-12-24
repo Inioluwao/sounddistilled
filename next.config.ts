@@ -10,6 +10,8 @@ const LEGACY = "/legacy-site";
 const NEW_HOME = process.env.USE_NEW_HOME_PAGE === "true";
 
 const nextConfig: NextConfig = {
+  // The admin Help page reads the client's guide from docs/ at request time.
+  outputFileTracingIncludes: { "/admin/help": ["./docs/ADMIN-GUIDE.md"] },
   experimental: {
     serverActions: {
       // Local development uploads photos through server actions. On Vercel,

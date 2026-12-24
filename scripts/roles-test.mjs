@@ -79,6 +79,7 @@ ok((await staff.get("/admin/products")).status === 200, "staff open Products");
 ok((await staff.get("/admin/products/new")).status === 200, "staff open Add product");
 ok((await staff.get("/admin/categories")).status === 200, "staff open Categories");
 ok((await staff.get("/admin/account")).status === 200, "staff open My account");
+ok((await staff.get("/admin/help")).status === 200, "staff open Help");
 for (const p of ["/admin/orders", "/admin/users", "/admin/settings", "/admin/discounts", "/admin/customers", "/admin/enquiries", "/admin/regions"]) {
   const g = await staff.get(p);
   ok(g.status === 307 && (g.loc || "").includes("staff-only-products"), `staff can't open ${p}`);

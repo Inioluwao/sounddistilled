@@ -169,6 +169,9 @@ migrations additive (new tables or columns with defaults), never renames or drop
   any `?msg=` or `?error=` you use in `src/lib/flash.ts`.
 - **A new shop setting:** add it with a default to `SETTING_DEFAULTS` in `src/lib/settings.ts`
   and a field on `admin/(portal)/settings/page.tsx`.
+- **The client's guide:** edit `docs/ADMIN-GUIDE.md`; the portal's Help page (`/admin/help`) shows it,
+  with pictures from `public/admin-guide/`. To remake the pictures, run `npx tsx scripts/demo-data.ts`
+  on a local database, then `scripts/guide/screenshots.mjs` (see its first lines).
 - **A new email:** add a function to `src/lib/email.ts` and call it inside `after()` so a slow
   or failed email never breaks the page.
 

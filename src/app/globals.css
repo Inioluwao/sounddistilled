@@ -458,3 +458,11 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
   .admin-menu .admin-account a { color: var(--violet-dark); }
   .admin-menu .admin-account button { color: var(--text); border-color: var(--field-border); }
 }
+
+/* Admin Help page (the client's guide) */
+.help-guide { max-width: 900px; line-height: 1.6; }
+.help-guide h2 { margin-top: 40px; padding-top: 12px; border-top: 1px solid var(--border); }
+.help-guide h3 { margin-top: 28px; }
+.help-guide figure { margin: 16px 0; }
+.help-guide img { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+.help-guide code { background: #eef0f3; padding: 1px 5px; border-radius: 4px; }

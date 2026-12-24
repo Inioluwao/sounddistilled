@@ -4,7 +4,7 @@
 // Usage: node scripts/guide/screenshots.mjs <product id> <order id>
 import { chromium } from "playwright-core";
 const B = "http://localhost:3100";
-const OUT = "/home/user/work/repo/docs/admin-guide";
+const OUT = "public/admin-guide"; // run from the repo folder
 const [PRODUCT, ORDER] = process.argv.slice(2);
 const browser = await chromium.launch({ executablePath: "/home/user/work/chrome/chrome-headless-shell-linux64/chrome-headless-shell" });
 const p = await browser.newPage({ viewport: { width: 1280, height: 860 } });

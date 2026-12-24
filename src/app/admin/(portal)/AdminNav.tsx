@@ -18,17 +18,18 @@ const LINKS = [
   { href: "/admin/users", label: "Users" },
   { href: "/admin/policies", label: "Policy pages" },
   { href: "/admin/settings", label: "Settings" },
+  { href: "/admin/help", label: "Help" },
   { href: "/admin/account", label: "My account" },
 ];
 
-const STAFF_LINKS = ["/admin/products", "/admin/categories", "/admin/brands", "/admin/series", "/admin/account"];
+const STAFF_LINKS = ["/admin/products", "/admin/categories", "/admin/brands", "/admin/series", "/admin/help", "/admin/account"];
 
 export function AdminNav({ isOwner = false, isStaff = false }: { isOwner?: boolean; isStaff?: boolean }) {
   const pathname = usePathname();
   const links = isStaff
     ? LINKS.filter((l) => STAFF_LINKS.includes(l.href))
     : isOwner
-      ? [...LINKS.slice(0, -2), { href: "/admin/activity", label: "Activity" }, { href: "/admin/launch", label: "Launch checklist" }, ...LINKS.slice(-2)]
+      ? [...LINKS.slice(0, -3), { href: "/admin/activity", label: "Activity" }, { href: "/admin/launch", label: "Launch checklist" }, ...LINKS.slice(-3)]
       : LINKS;
   return (
     <nav className="admin-nav" aria-label="Admin">
