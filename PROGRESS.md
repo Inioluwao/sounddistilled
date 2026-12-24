@@ -7,6 +7,50 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 
 ---
 
+## 2026-12-24 (day 6): roles, site switch, phone menus, policies written, guides
+
+### Done
+- **Roles** (Nix 2026-12-23: "Staff members: only product related tasks permissions / Admin: everything /
+  My account: everything, including disable site with 404"). New `role` column (`ADMIN` default, `STAFF`).
+  Staff reach Products (incl. photos, options, import/export), Categories, Brands, Series and My account only:
+  checked in `src/proxy.ts`, on every page and in every server action (`requireAdmin()` now refuses staff;
+  product work uses `requireProductAccess()`). Staff can't download orders or enquiries. Admins hold every
+  user right (add, set passwords, change roles, remove); only the owner disables accounts. Users page picks a
+  role instead of the day 4 ticks (those columns stay, unused). **Existing users become Admin.**
+- **Turn the site off** (owner only, My account, type TURN OFF to confirm): every public page answers 404
+  (payment webhooks keep working), other users are signed out and can't sign in until it's back on. Shown on
+  the Launch checklist. Takes effect within about 15 seconds (cached per server).
+- **Phones** (Nix's feedback on the day 5 preview): Menu button opens a side panel with Home, Shop, Services,
+  Contact, account and cart; Filters button opens shop search and filters in a side panel (count of active
+  filters on the button); the location picker left the header: customers choose it first at checkout, and
+  prices and the delivery fee update there. Side panels use `<dialog>` (focus stays inside, Esc and Close,
+  focus returns, labelled). Wide screens look as before. The admin portal got the same Menu panel on phones.
+- **Old home page**: "Learn more" is now "Shop Now" (to /shop, a real link instead of a link inside a
+  button, same for Order Now); phone and email are tap-to-call and mail links.
+- **Policy pages**: full drafts written for Soundistilled (delivery, returns and warranty, terms of sale,
+  privacy under the Nigeria Data Protection Act 2023). Admin › Policy pages › "Load the full draft", check,
+  save. Policy pages now show `- ` lines as lists. **The client must check the days and the warranty.**
+- **Guides**: `docs/DEVELOPER.md` (for Nix: architecture, folders, data model, roles, purchase flow, running,
+  deploying, recipes) and `docs/ADMIN-GUIDE.md` (for the client: 15 annotated screenshots in
+  `docs/admin-guide/`, taken from a local run as an Admin user). `scripts/demo-data.ts` (localhost only) and
+  `scripts/guide/screenshots.mjs` remake them.
+- Fixes found with a real browser this time (headless Chrome + axe-core): phone, website and date fields had
+  no styling (tiny boxes), "Signed in as" link was violet on navy, product edit page wrongly said photos come
+  on the next page. axe: no issues on shop pages (phone and desktop, menu open) and admin pages.
+- Tests: new `roles-test.mjs` (replaces `users-test.mjs`); smoke, roles, policies, variants, manual-order,
+  launch, reviews, account, discount and import all pass locally on Postgres 16.
+
+### Next
+- Nix checks the newest preview on the phone (menus, filters, checkout location).
+- Client reads the policy drafts and the admin guide; then the launch steps (domain, payment keys, Resend,
+  `USE_NEW_HOME_PAGE=true`, merge to main).
+
+### Open questions for Nix
+- Staff can also edit categories, brands and series (product setup). Keep that, or products only?
+- Reviews: switch on for the client?
+
+---
+
 ## 2026-12-23 (day 5): options, phone orders, policies, reviews, launch checklist
 
 ### Done

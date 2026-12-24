@@ -23,13 +23,14 @@ Neon Postgres for the database and Vercel Blob for product photos.
   - Locations: Nigerian states seeded, add delivery zones, turn on/off.
   - Orders: list with search and filters, order page to change status, mark paid,
     add a delivery fee and keep team notes. Cancelling puts items back in stock.
-  - Users: the `ADMIN_EMAIL` account is the **owner**. It is hidden from everyone else's
-    Users list and nobody else can change, disable or remove it. The owner adds users and can tick
-    three optional permissions for each (add users; set other users' passwords and names; remove
-    users). Nobody can grant a permission they don't hold, or manage someone who holds one they
-    lack. Only the owner can disable or turn back on an account (a disabled account is signed out
-    at once). Everyone changes their own name and password under My account. No public sign-up.
-    A new `ADMIN_PASSWORD` in Vercel replaces the owner's password on the next deploy.
+  - Users and roles: the `ADMIN_EMAIL` account is the **owner**. It is hidden from everyone
+    else's Users list and nobody else can change, disable or remove it. Every other user is an
+    **Admin** (everything in the portal, including adding users) or **Staff** (products, photos,
+    stock, options, categories, brands and series only). Only the owner can disable or turn back
+    on an account. Everyone changes their own name and password under My account. No public
+    sign-up. A new `ADMIN_PASSWORD` in Vercel replaces the owner's password on the next deploy.
+  - **Turn the site off** (owner only, My account): every public page answers 404 and only the
+    owner can sign in, until it's turned back on (takes effect within about 15 seconds).
   - Activity (owner only): who added, changed or removed products, orders, discounts, settings and users.
   - Products can be published, moved to draft or deleted in bulk, and copied as a new draft.
   - Orders can also be **entered by the shop** (Orders › Enter an order) for phone, WhatsApp and
@@ -44,8 +45,8 @@ Neon Postgres for the database and Vercel Blob for product photos.
     (naira or US dollar), bank details for bank transfer.
 - **Storefront** at `/shop` (`/` still shows the original site until launch):
   search and filters, category pages, product pages with photos, specifications, option picker
-  and (when on) reviews, location picker (prices follow each location's own price; an option's own
-  price wins), cart ("Ask for a quote" turns the cart into a quote request), checkout, order page
+  and (when on) reviews, delivery location chosen at checkout (prices follow each location's own price; an option's own
+  price wins), menu and filters in side panels on phones, cart ("Ask for a quote" turns the cart into a quote request), checkout, order page
   (progress steps, Buy these again), Share on WhatsApp, social links in the footer (Settings).
 - **Payments**: bank transfer (shows the shop's bank details), Paystack and
   Flutterwave (each appears at checkout once its key is set; payments are checked
