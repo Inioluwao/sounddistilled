@@ -4,7 +4,9 @@ import { loadCart } from "@/lib/cart";
 import { formatMoney } from "@/lib/money";
 import { availableMethods, PAYMENT_METHODS } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
-import { getShopperRegion } from "@/lib/storefront";
+import { activeRegions, getShopperRegion } from "@/lib/storefront";
+import { RegionPicker } from "@/components/store/RegionPicker";
+import { Suspense } from "react";
 import { getCurrentCustomer } from "@/lib/customer";
 import { cartDiscount } from "@/lib/discounts";
 import { filledPolicies } from "@/lib/policies";
@@ -13,7 +15,7 @@ import { CheckoutForm } from "./CheckoutForm";
 export const metadata = { title: "Checkout" };
 
 export default async function CheckoutPage() {
-  const region = await getShopperRegion();
+  const [region, regions] = await Promise.all([getShopperRegion(), activeRegions()]);
   const [cart, settings, customer, policies] = await Promise.all([loadCart(region?.id ?? null), getSettings(), getCurrentCustomer(), filledPolicies()]);
   if (cart.lines.length === 0) redirect("/shop/cart");
   const money = (n: number) => formatMoney(n, settings.currency);
@@ -42,11 +44,29 @@ export default async function CheckoutPage() {
         )}
       </div>
       <div className="cart">
+        <div className="checkout-main">
+        {/* Nix 2026-12-23: the location is chosen here, not in the header. It comes first because
+            changing it reloads the page with that location's prices and delivery fee. */}
+        <section className="card checkout-location" aria-labelledby="location-heading">
+          <h2 id="location-heading">Delivery location</h2>
+          <p className="muted">Choose where we deliver first. Prices and the delivery fee update for that location.</p>
+          <Suspense>
+            <RegionPicker
+              regions={regions.map((r) => ({ code: r.code, name: r.name }))}
+              current={region?.code ?? null}
+              label="State or area"
+              emptyLabel="Choose your location"
+              className="region-picker region-picker-checkout"
+            />
+          </Suspense>
+          {region && <p>Showing prices for <strong>{region.name}</strong>.</p>}
+        </section>
         <CheckoutForm
           methods={methods}
           policyLinks={policies.map((p) => ({ slug: p.slug, title: p.title }))}
           initial={customer ? { customerName: customer.name, email: customer.email, phone: customer.phone ?? "", address: customer.address ?? "", city: customer.city ?? "" } : undefined}
         />
+        </div>
         <aside className="cart-summary" aria-labelledby="summary-heading">
           <h2 id="summary-heading">Your order</h2>
           <ul className="summary-lines">
@@ -80,7 +100,7 @@ export default async function CheckoutPage() {
             )}
           </dl>
           {discount?.problem && <p className="field-error">Discount code {discount.code}: {discount.problem}</p>}
-          <p className="muted">{region ? `Prices for ${region.name}.` : "Prices for all of Nigeria. Pick your location at the top for local prices."}</p>
+          <p className="muted">{region ? `Prices for ${region.name}.` : "Prices for all of Nigeria. Choose your delivery location for local prices and the delivery fee."}</p>
         </aside>
       </div>
     </>

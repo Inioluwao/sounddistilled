@@ -149,7 +149,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
               </s>
             )}
           </p>
-          <p className="muted">{region ? `Price for ${region.name}.` : "Choose your location at the top to see the price for your area."}</p>
+          <p className="muted">{region ? `Price for ${region.name}.` : "Prices can differ by location. You choose yours at checkout."}</p>
           <p className={product.stock > 0 ? "stock stock-in" : "stock stock-out"}>{product.stock > 0 ? "In stock" : "Out of stock"}</p>
           {product.stock <= 0 && (
             <p>

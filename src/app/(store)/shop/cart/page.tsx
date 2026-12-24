@@ -119,7 +119,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                 </div>
               </form>
             )}
-            {region ? <p className="muted">Prices for {region.name}.</p> : <p className="muted">Pick your location at the top for local prices.</p>}
+            {region ? <p className="muted">Prices for {region.name}.</p> : <p className="muted">You choose your delivery location at checkout, and prices update for it there.</p>}
             <Link href="/shop/checkout" className="btn btn-primary btn-block">
               Go to checkout
             </Link>

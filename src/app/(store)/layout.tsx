@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { Suspense } from "react";
-import { RegionPicker } from "@/components/store/RegionPicker";
+import { Drawer } from "@/components/store/Drawer";
 import { CONTACT } from "@/lib/site-content";
 import { loadCart } from "@/lib/cart";
-import { activeRegions, getShopperRegion } from "@/lib/storefront";
+import { getShopperRegion } from "@/lib/storefront";
 import { getCurrentCustomer } from "@/lib/customer";
 import { getSettings, SOCIAL_LINKS } from "@/lib/settings";
 import { filledPolicies } from "@/lib/policies";
@@ -11,7 +10,7 @@ import { filledPolicies } from "@/lib/policies";
 export const dynamic = "force-dynamic";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const [regions, region] = await Promise.all([activeRegions(), getShopperRegion()]);
+  const region = await getShopperRegion();
   const [cart, customer, settings, policies] = await Promise.all([loadCart(region?.id ?? null), getCurrentCustomer(), getSettings(), filledPolicies()]);
   return (
     <div className="store">
@@ -25,22 +24,6 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             <img src="/logo.jpeg" alt="" />
             <span>Soundistilled</span>
           </Link>
-          <nav aria-label="Main" className="store-nav">
-            <ul>
-              <li>
-                <Link href="/">Home</Link>
-              </li>
-              <li>
-                <Link href="/shop">Shop</Link>
-              </li>
-              <li>
-                <Link href="/services">Services</Link>
-              </li>
-              <li>
-                <Link href="/contact">Contact</Link>
-              </li>
-            </ul>
-          </nav>
           <form action="/shop" method="get" role="search" className="store-search">
             <label htmlFor="store-q" className="visually-hidden">
               Search products
@@ -48,15 +31,44 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             <input id="store-q" name="q" type="search" placeholder="Search products" />
             <button type="submit">Search</button>
           </form>
-          <Link href={customer ? "/account" : "/account/sign-in"} className="store-cart-link">
-            {customer ? "Your account" : "Sign in"}
-          </Link>
-          <Link href="/shop/cart" className="store-cart-link">
-            Cart{cart.count > 0 && <span className="cart-count"> ({cart.count})</span>}
-          </Link>
-          <Suspense>
-            <RegionPicker regions={regions.map((r) => ({ code: r.code, name: r.name }))} current={region?.code ?? null} />
-          </Suspense>
+          {/* Nix 2026-12-23: on phones, the menu links, account and cart sit in a side panel opened by the menu button. */}
+          <Drawer
+            title="Menu"
+            buttonLabel={
+              <>
+                <span className="hamburger" aria-hidden="true" />
+                Menu{cart.count > 0 && <span aria-hidden="true"> ({cart.count})</span>}
+              </>
+            }
+            badge={cart.count > 0 ? `${cart.count} ${cart.count === 1 ? "item" : "items"} in cart` : undefined}
+            buttonClassName="store-menu-button"
+            className="store-menu"
+          >
+            <nav aria-label="Main" className="store-nav">
+              <ul>
+                <li>
+                  <Link href="/">Home</Link>
+                </li>
+                <li>
+                  <Link href="/shop">Shop</Link>
+                </li>
+                <li>
+                  <Link href="/services">Services</Link>
+                </li>
+                <li>
+                  <Link href="/contact">Contact</Link>
+                </li>
+              </ul>
+            </nav>
+            <div className="store-menu-links">
+              <Link href={customer ? "/account" : "/account/sign-in"} className="store-cart-link">
+                {customer ? "Your account" : "Sign in"}
+              </Link>
+              <Link href="/shop/cart" className="store-cart-link">
+                Cart{cart.count > 0 && <span className="cart-count"> ({cart.count})</span>}
+              </Link>
+            </div>
+          </Drawer>
         </div>
       </header>
       <main id="main" className="store-main">

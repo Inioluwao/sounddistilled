@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { cardSelect, getShopperRegion, orderFor, PAGE_SIZE, PUBLISHED, SORTS } from "@/lib/storefront";
 import { ProductCard } from "./ProductCard";
+import { Drawer } from "./Drawer";
 
 type Params = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
@@ -71,6 +72,7 @@ export async function Catalog({
     }),
   ]);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const activeCount = [q, brand, source, inStock ? "in" : ""].filter(Boolean).length;
 
   const link = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams();
@@ -85,56 +87,61 @@ export async function Catalog({
 
   return (
     <div className="catalog">
-      <form method="get" action={basePath} className="catalog-filters" aria-label="Filter products">
-        <h2 className="visually-hidden">Filters</h2>
-        <div className="field">
-          <label htmlFor="f-q">Search</label>
-          <input id="f-q" name="q" type="search" defaultValue={q} />
-        </div>
-        {brands.length > 0 && (
-          <div className="field">
-            <label htmlFor="f-brand">Brand</label>
-            <select id="f-brand" name="brand" defaultValue={brand}>
-              <option value="">All brands</option>
-              {brands.map((b) => (
-                <option key={b.slug} value={b.slug}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
-        <div className="field">
-          <label htmlFor="f-source">Stock type</label>
-          <select id="f-source" name="source" defaultValue={source}>
-            <option value="">All</option>
-            <option value="official">{settings.officialLabel}</option>
-            <option value="non-official">{settings.nonOfficialLabel}</option>
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="f-sort">Sort by</label>
-          <select id="f-sort" name="sort" defaultValue={sort}>
-            {SORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="field field-check">
-          <input id="f-stock" name="stock" type="checkbox" value="in" defaultChecked={inStock} />
-          <label htmlFor="f-stock">In stock only</label>
-        </div>
-        <div className="actions">
-          <button type="submit" className="btn btn-primary">
-            Show products
-          </button>
-          <Link href={basePath} className="btn">
-            Clear
-          </Link>
-        </div>
-      </form>
+      {/* Nix 2026-12-23: on phones, search and filters open in a side panel from a Filters button. */}
+      <div className="catalog-side">
+        <Drawer title="Filters" buttonLabel={`Filters${activeCount ? ` (${activeCount})` : ""}`} buttonClassName="btn filters-button" className="filters-drawer">
+          <form method="get" action={basePath} className="catalog-filters" aria-label="Filter products">
+            <h2 className="visually-hidden">Filters</h2>
+            <div className="field">
+              <label htmlFor="f-q">Search</label>
+              <input id="f-q" name="q" type="search" defaultValue={q} />
+            </div>
+            {brands.length > 0 && (
+              <div className="field">
+                <label htmlFor="f-brand">Brand</label>
+                <select id="f-brand" name="brand" defaultValue={brand}>
+                  <option value="">All brands</option>
+                  {brands.map((b) => (
+                    <option key={b.slug} value={b.slug}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="field">
+              <label htmlFor="f-source">Stock type</label>
+              <select id="f-source" name="source" defaultValue={source}>
+                <option value="">All</option>
+                <option value="official">{settings.officialLabel}</option>
+                <option value="non-official">{settings.nonOfficialLabel}</option>
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="f-sort">Sort by</label>
+              <select id="f-sort" name="sort" defaultValue={sort}>
+                {SORTS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field field-check">
+              <input id="f-stock" name="stock" type="checkbox" value="in" defaultChecked={inStock} />
+              <label htmlFor="f-stock">In stock only</label>
+            </div>
+            <div className="actions">
+              <button type="submit" className="btn btn-primary">
+                Show products
+              </button>
+              <Link href={basePath} className="btn">
+                Clear
+              </Link>
+            </div>
+          </form>
+        </Drawer>
+      </div>
 
       <section className="catalog-results" aria-labelledby="results-heading">
         <h2 id="results-heading" className="catalog-count">
