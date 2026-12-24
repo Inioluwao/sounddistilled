@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { requireAdmin } from "@/lib/auth";
+import { requireProductAccess } from "@/lib/auth";
 import { ImportForm } from "./ImportForm";
 
 export const metadata = { title: "Import products" };
 
 export default async function ImportPage() {
-  await requireAdmin();
+  await requireProductAccess();
   return (
     <>
       <div className="breadcrumbs">

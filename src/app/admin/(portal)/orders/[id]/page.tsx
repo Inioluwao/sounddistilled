@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Flash } from "@/components/Flash";
@@ -13,6 +14,7 @@ export const metadata = { title: "Order" };
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function OrderPage({ params, searchParams }: Props) {
+  await requireAdmin();
   const order = await db.order.findUnique({ where: { id: (await params).id }, include: { items: true } });
   if (!order) notFound();
   const money = (n: number) => formatMoney(n, order.currency);

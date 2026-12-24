@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { emailEnabled } from "@/lib/email";
@@ -11,6 +12,7 @@ export const metadata = { title: "Enter an order" };
 
 /** For sales made by phone, WhatsApp or in the shop, so stock and the books stay right. */
 export default async function NewOrderPage() {
+  await requireAdmin();
   const [settings, products, regions] = await Promise.all([
     getSettings(),
     db.product.findMany({

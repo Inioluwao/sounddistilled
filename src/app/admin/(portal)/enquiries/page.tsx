@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -11,6 +12,7 @@ export const metadata = { title: "Enquiries" };
 const STATUS: Record<string, string> = { NEW: "New", REPLIED: "Replied", CLOSED: "Closed" };
 
 export default async function EnquiriesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requireAdmin();
   const params = await searchParams;
   const status = typeof params.status === "string" && params.status in STATUS ? params.status : "";
   const where = status ? { status } : {};

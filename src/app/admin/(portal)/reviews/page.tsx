@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
 import { Flash } from "@/components/Flash";
@@ -8,6 +9,7 @@ import { moderateReview } from "./actions";
 export const metadata = { title: "Reviews" };
 
 export default async function ReviewsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requireAdmin();
   const params = await searchParams;
   const show = params.show === "approved" ? "APPROVED" : "PENDING";
   const page = pageFrom(params);

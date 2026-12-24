@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { logActivity } from "@/lib/activity";
-import { requireAdmin } from "@/lib/auth";
+import { requireProductAccess } from "@/lib/auth";
 import { importProductsCsv, type ImportReport } from "@/lib/product-csv";
 
 export type ImportState = { error?: string; report?: ImportReport; applied?: boolean; fileText?: string; fileName?: string };
@@ -12,7 +12,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
 
 /** Step 1 checks the file and shows what would happen; step 2 ("Import") saves it. */
 export async function importProducts(_prev: ImportState, formData: FormData): Promise<ImportState> {
-  const me = await requireAdmin();
+  const me = await requireProductAccess();
   const apply = formData.get("mode") === "apply";
   let text = String(formData.get("fileText") ?? "");
   let fileName = String(formData.get("fileName") ?? "");

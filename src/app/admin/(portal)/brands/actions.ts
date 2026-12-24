@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
+import { requireProductAccess } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { uniqueSlug } from "@/lib/unique-slug";
 
@@ -18,7 +18,7 @@ function read(formData: FormData) {
 }
 
 export async function createBrand(formData: FormData) {
-  await requireAdmin();
+  await requireProductAccess();
   const data = read(formData);
   if (!data.name) back("error=name-required");
   const all = await db.brand.findMany({ select: { name: true } });
@@ -30,7 +30,7 @@ export async function createBrand(formData: FormData) {
 }
 
 export async function updateBrand(id: string, formData: FormData) {
-  await requireAdmin();
+  await requireProductAccess();
   const data = read(formData);
   if (!data.name) back("error=name-required");
   const all = await db.brand.findMany({ where: { NOT: { id } }, select: { name: true } });
@@ -41,7 +41,7 @@ export async function updateBrand(id: string, formData: FormData) {
 }
 
 export async function deleteBrand(id: string) {
-  await requireAdmin();
+  await requireProductAccess();
   const count = await db.product.count({ where: { brandId: id } });
   if (count > 0) back("error=has-products");
   await db.brand.delete({ where: { id } }).catch(() => null);

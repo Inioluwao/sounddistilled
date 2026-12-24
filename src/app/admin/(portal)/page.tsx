@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
@@ -7,6 +8,7 @@ import { getSettings, LOW_STOCK_AT } from "@/lib/settings";
 export const metadata = { title: "Dashboard" };
 
 export default async function DashboardPage() {
+  await requireAdmin();
   const [newOrders, unpaid, newEnquiries, products, published, drafts, outOfStock, categories, brands, series, pendingReviews] = await Promise.all([
     db.order.count({ where: { status: "PENDING" } }),
     db.order.count({ where: { paymentStatus: "UNPAID", status: { not: "CANCELLED" } } }),

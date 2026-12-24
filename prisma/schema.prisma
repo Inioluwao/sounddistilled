@@ -24,7 +24,9 @@ model AdminUser {
   passwordHash String
   /// Sessions signed before this time are refused (set when the password changes).
   passwordChangedAt DateTime @default(now())
-  /// Optional rights the owner (ADMIN_EMAIL) can give. The owner always has all of them.
+  /// "ADMIN" (everything except the owner's own pages) or "STAFF" (products only). Nix 2026-12-23.
+  role         String   @default("ADMIN")
+  /// Older per-user rights (day 4). No longer used: an admin has all of them, staff none.
   canAddUsers        Boolean @default(false)
   canChangePasswords Boolean @default(false)
   canRemoveUsers     Boolean @default(false)

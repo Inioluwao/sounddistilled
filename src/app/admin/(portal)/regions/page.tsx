@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
 import { db } from "@/lib/db";
@@ -10,6 +11,7 @@ export const metadata = { title: "Locations" };
 const KIND_LABEL: Record<string, string> = { STATE: "State", COUNTRY: "Country", ZONE: "Delivery zone" };
 
 export default async function RegionsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requireAdmin();
   const params = await searchParams;
   const { currency } = await getSettings();
   const regions = await db.region.findMany({

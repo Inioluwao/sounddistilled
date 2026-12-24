@@ -3,7 +3,7 @@
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { type CurrentAdmin, ownerId, requireAdmin, RIGHTS, startSession, type UserRights } from "@/lib/auth";
+import { type CurrentAdmin, ownerId, requireAdmin, requireProductAccess, type Role, roleLabel, startSession } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 
@@ -11,11 +11,9 @@ const back = (query: string, to = "/admin/users"): never => redirect(`${to}?${qu
 const MIN_PASSWORD = 10;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Rights ticked on a form, limited to the rights the person granting them holds. */
-function rightsFrom(formData: FormData, me: CurrentAdmin): UserRights {
-  const out = { canAddUsers: false, canChangePasswords: false, canRemoveUsers: false };
-  for (const { key } of RIGHTS) out[key] = formData.get(key) === "on" && me[key];
-  return out;
+/** Role picked on a form. Only admins reach these actions, so either role can be given. */
+function roleFrom(formData: FormData): Role {
+  return formData.get("role") === "STAFF" ? "STAFF" : "ADMIN";
 }
 
 /**
@@ -26,7 +24,6 @@ async function managedUser(id: string, me: CurrentAdmin) {
   if (id === me.id || id === (await ownerId())) back("error=not-found");
   const user = await db.adminUser.findUnique({ where: { id } });
   if (!user) back("error=not-found");
-  if (!me.isOwner && RIGHTS.some(({ key }) => user![key] && !me[key])) back("error=outranks-you");
   return user!;
 }
 
@@ -41,10 +38,9 @@ export async function createUser(formData: FormData) {
   if (password.length < MIN_PASSWORD) back("error=short-password");
   if (password !== confirm) back("error=password-mismatch");
   if (await db.adminUser.findUnique({ where: { email } })) back("error=email-taken");
-  const rights = rightsFrom(formData, me);
-  await db.adminUser.create({ data: { email, name, passwordHash: await bcrypt.hash(password, 12), ...rights } });
-  const given = RIGHTS.filter(({ key }) => rights[key]).map((r) => r.label.toLowerCase());
-  await logActivity(me, `Added user ${email}${given.length ? ` (${given.join(", ")})` : ""}`, "/admin/users");
+  const role = roleFrom(formData);
+  await db.adminUser.create({ data: { email, name, passwordHash: await bcrypt.hash(password, 12), role } });
+  await logActivity(me, `Added user ${email} (${roleLabel(role)})`, "/admin/users");
   revalidatePath("/admin/users");
   back("msg=user-created");
 }
@@ -77,17 +73,15 @@ export async function renameUser(id: string, formData: FormData) {
   back("msg=saved");
 }
 
-/** Owner only: which optional rights a user has. */
-export async function setRights(id: string, formData: FormData) {
+/** Admin or Staff. Staff never reach this (requireAdmin), so nobody gives a role above their own. */
+export async function setRole(id: string, formData: FormData) {
   const me = await requireAdmin();
-  if (!me.isOwner) back("error=owner-only");
   const target = await managedUser(id, me);
-  const rights = rightsFrom(formData, me);
-  await db.adminUser.update({ where: { id }, data: rights });
-  const given = RIGHTS.filter(({ key }) => rights[key]).map((r) => r.label.toLowerCase());
-  await logActivity(me, `Set permissions for ${target.email}: ${given.length ? given.join(", ") : "none"}`, "/admin/users");
+  const role = roleFrom(formData);
+  await db.adminUser.update({ where: { id }, data: { role } });
+  await logActivity(me, `Set ${target.email}'s role to ${roleLabel(role)}`, "/admin/users");
   revalidatePath("/admin/users");
-  back("msg=rights-saved");
+  back("msg=role-saved");
 }
 
 /** Owner only: a disabled user can't sign in, and is signed out straight away. */
@@ -113,7 +107,7 @@ export async function deleteUser(id: string) {
 
 /** Your own account: name and password. Changing the password needs the current one. */
 export async function updateMyName(formData: FormData) {
-  const me = await requireAdmin();
+  const me = await requireProductAccess();
   const name = String(formData.get("name") ?? "").trim().slice(0, 120) || null;
   await db.adminUser.update({ where: { id: me.id }, data: { name } });
   revalidatePath("/admin", "layout");
@@ -121,7 +115,7 @@ export async function updateMyName(formData: FormData) {
 }
 
 export async function changeMyPassword(formData: FormData) {
-  const me = await requireAdmin();
+  const me = await requireProductAccess();
   const user = await db.adminUser.findUnique({ where: { id: me.id } });
   if (!user) back("error=not-found", "/admin/account");
   const current = String(formData.get("current") ?? "");

@@ -21,9 +21,15 @@ const LINKS = [
   { href: "/admin/account", label: "My account" },
 ];
 
-export function AdminNav({ isOwner = false }: { isOwner?: boolean }) {
+const STAFF_LINKS = ["/admin/products", "/admin/categories", "/admin/brands", "/admin/series", "/admin/account"];
+
+export function AdminNav({ isOwner = false, isStaff = false }: { isOwner?: boolean; isStaff?: boolean }) {
   const pathname = usePathname();
-  const links = isOwner ? [...LINKS.slice(0, -2), { href: "/admin/activity", label: "Activity" }, { href: "/admin/launch", label: "Launch checklist" }, ...LINKS.slice(-2)] : LINKS;
+  const links = isStaff
+    ? LINKS.filter((l) => STAFF_LINKS.includes(l.href))
+    : isOwner
+      ? [...LINKS.slice(0, -2), { href: "/admin/activity", label: "Activity" }, { href: "/admin/launch", label: "Launch checklist" }, ...LINKS.slice(-2)]
+      : LINKS;
   return (
     <nav className="admin-nav" aria-label="Admin">
       <ul>

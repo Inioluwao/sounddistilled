@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
@@ -13,6 +14,7 @@ type Params = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<Params> }) {
+  await requireAdmin();
   const params = await searchParams;
   const status = one(params.status);
   const payment = one(params.payment);

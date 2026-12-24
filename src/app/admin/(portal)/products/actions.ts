@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { requireAdmin } from "@/lib/auth";
+import { requireProductAccess } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
 import { checkImage, DIRECT_UPLOAD_PATH, filesFrom, imageKey } from "@/lib/images";
@@ -141,7 +141,7 @@ async function saveImages(productId: string, files: File[]): Promise<string[]> {
 }
 
 export async function createProduct(_prev: ProductFormState, formData: FormData): Promise<ProductFormState> {
-  const me = await requireAdmin();
+  const me = await requireProductAccess();
   const result = await readProduct(formData);
   if ("errors" in result) return { errors: result.errors, message: "Please fix the highlighted fields." };
 
@@ -158,7 +158,7 @@ export async function createProduct(_prev: ProductFormState, formData: FormData)
 }
 
 export async function updateProduct(productId: string, _prev: ProductFormState, formData: FormData): Promise<ProductFormState> {
-  const me = await requireAdmin();
+  const me = await requireProductAccess();
   const existing = await db.product.findUnique({ where: { id: productId } });
   if (!existing) return { message: "This product no longer exists." };
   const result = await readProduct(formData, productId);
@@ -182,7 +182,7 @@ export async function updateProduct(productId: string, _prev: ProductFormState, 
 }
 
 export async function deleteProduct(productId: string) {
-  const me = await requireAdmin();
+  const me = await requireProductAccess();
   const images = await db.productImage.findMany({ where: { productId } });
   const gone = await db.product.findUnique({ where: { id: productId }, select: { name: true } });
   if (gone) await logActivity(me, `Deleted product "${gone.name}"`);
@@ -198,7 +198,7 @@ export async function deleteProduct(productId: string) {
 export type ImageActionResult = { ok: boolean; problems?: string[] };
 
 export async function uploadProductImages(productId: string, formData: FormData): Promise<ImageActionResult> {
-  await requireAdmin();
+  await requireProductAccess();
   if (!(await db.product.findUnique({ where: { id: productId } }))) return { ok: false, problems: ["Product not found."] };
   const problems = await saveImages(productId, filesFrom(formData, "images"));
   revalidatePath(`/admin/products/${productId}`);
@@ -214,7 +214,7 @@ export async function attachUploadedImages(
   productId: string,
   uploads: { url: string; pathname: string }[],
 ): Promise<ImageActionResult> {
-  await requireAdmin();
+  await requireProductAccess();
   if (!(await db.product.findUnique({ where: { id: productId } }))) return { ok: false, problems: ["Product not found."] };
   const valid = uploads.filter((u) => {
     const match = DIRECT_UPLOAD_PATH.exec(u.pathname);
@@ -234,7 +234,7 @@ export async function attachUploadedImages(
 
 /** Save a new order. `orderedIds[0]` becomes the main image. */
 export async function reorderProductImages(productId: string, orderedIds: string[]): Promise<ImageActionResult> {
-  await requireAdmin();
+  await requireProductAccess();
   const images = await db.productImage.findMany({ where: { productId }, select: { id: true } });
   const known = new Set(images.map((i) => i.id));
   if (orderedIds.length !== known.size || !orderedIds.every((id) => known.has(id))) {
@@ -249,7 +249,7 @@ export async function reorderProductImages(productId: string, orderedIds: string
 }
 
 export async function updateImageAlt(productId: string, imageId: string, alt: string): Promise<ImageActionResult> {
-  await requireAdmin();
+  await requireProductAccess();
   await db.productImage.updateMany({
     where: { id: imageId, productId },
     data: { alt: alt.trim().slice(0, 300) || null },
@@ -259,7 +259,7 @@ export async function updateImageAlt(productId: string, imageId: string, alt: st
 }
 
 export async function deleteProductImage(productId: string, imageId: string): Promise<ImageActionResult> {
-  await requireAdmin();
+  await requireProductAccess();
   const image = await db.productImage.findFirst({ where: { id: imageId, productId } });
   if (!image) return { ok: true };
   await db.productImage.delete({ where: { id: image.id } });
@@ -275,7 +275,7 @@ export async function deleteProductImage(productId: string, imageId: string): Pr
 /* ---------- Location prices ---------- */
 
 export async function saveRegionPrices(productId: string, formData: FormData) {
-  await requireAdmin();
+  await requireProductAccess();
   const regions = await db.region.findMany({ select: { id: true } });
   const upserts: { regionId: string; price: number }[] = [];
   const removals: string[] = [];
@@ -305,7 +305,7 @@ export async function saveRegionPrices(productId: string, formData: FormData) {
 
 /** Publish, move to draft or delete the ticked products on the Products list. */
 export async function bulkProducts(action: "publish" | "draft" | "delete", formData: FormData) {
-  const me = await requireAdmin();
+  const me = await requireProductAccess();
   const ids = formData.getAll("ids").map(String).filter(Boolean).slice(0, 500);
   const backTo = String(formData.get("back") ?? "");
   // Return to the same filtered page; only a query string on this page is accepted.
@@ -333,7 +333,7 @@ export async function bulkProducts(action: "publish" | "draft" | "delete", formD
 
 /** Copy a product (details, categories and location prices; not photos or SKU) as a new draft. */
 export async function duplicateProduct(productId: string) {
-  const me = await requireAdmin();
+  const me = await requireProductAccess();
   const p = await db.product.findUnique({ where: { id: productId }, include: { categories: true, regionPrices: true, variants: { orderBy: { sortOrder: "asc" } } } });
   if (!p) redirect("/admin/products?error=not-found");
   const name = `${p!.name} (copy)`.slice(0, 200);
@@ -369,7 +369,7 @@ const MAX_VARIANTS = 50;
 
 /** Save the Options table on a product: edit or remove existing options, add new ones from the empty rows. */
 export async function saveVariants(productId: string, formData: FormData) {
-  const me = await requireAdmin();
+  const me = await requireProductAccess();
   const product = await db.product.findUnique({ where: { id: productId }, select: { id: true, name: true, variants: { select: { id: true } } } });
   if (!product) redirect("/admin/products?error=not-found");
   const fail = (error: string): never => redirect(`/admin/products/${productId}?error=${error}#options`);

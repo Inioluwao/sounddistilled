@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
+import { requireProductAccess } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { uniqueSlug } from "@/lib/unique-slug";
 
@@ -25,7 +25,7 @@ async function nameTaken(name: string, brandId: string | null, exceptId?: string
 }
 
 export async function createSeries(formData: FormData) {
-  await requireAdmin();
+  await requireProductAccess();
   const { brandName, ...data } = await read(formData);
   if (!data.name) back("error=name-required");
   if (await nameTaken(data.name, data.brandId)) back("error=name-taken");
@@ -38,7 +38,7 @@ export async function createSeries(formData: FormData) {
 }
 
 export async function updateSeries(id: string, formData: FormData) {
-  await requireAdmin();
+  await requireProductAccess();
   const { brandName: _brandName, ...data } = await read(formData);
   if (!data.name) back("error=name-required");
   if (await nameTaken(data.name, data.brandId, id)) back("error=name-taken");
@@ -48,7 +48,7 @@ export async function updateSeries(id: string, formData: FormData) {
 }
 
 export async function deleteSeries(id: string) {
-  await requireAdmin();
+  await requireProductAccess();
   const count = await db.product.count({ where: { seriesId: id } });
   if (count > 0) back("error=has-products");
   await db.series.delete({ where: { id } }).catch(() => null);

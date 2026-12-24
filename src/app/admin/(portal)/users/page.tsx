@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
-import { ownerId, requireAdmin, RIGHTS } from "@/lib/auth";
+import { ownerId, requireAdmin, ROLES, roleLabel } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { changePassword, createUser, deleteUser, renameUser, setDisabled, setRights } from "./actions";
+import { changePassword, createUser, deleteUser, renameUser, setDisabled, setRole } from "./actions";
 
 export const metadata = { title: "Users" };
 
@@ -22,12 +22,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       name: true,
       createdAt: true,
       disabled: true,
-      canAddUsers: true,
-      canChangePasswords: true,
-      canRemoveUsers: true,
+      role: true,
     },
   });
-  const myRights = RIGHTS.filter(({ key }) => me[key]);
 
   return (
     <>
@@ -40,11 +37,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       </p>
       <Flash params={params} />
 
-      {!canManage && (
-        <section className="card">
-          <p>Your account can use the shop admin but can&apos;t manage other users. The store owner can give you that permission.</p>
-        </section>
-      )}
+      <p className="muted">
+        <strong>Admin</strong> can use everything in the portal. <strong>Staff</strong> can only work on products, photos, stock,
+        options, categories, brands and series. Only the store owner can disable accounts.
+      </p>
 
       {me.canAddUsers && (
         <section className="card">
@@ -75,12 +71,10 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
               </div>
             </div>
             <fieldset className="field">
-              <legend>
-                Extra permissions <span className="hint">Optional. Every user can manage products, orders and settings.</span>
-              </legend>
-              {myRights.map(({ key, label }) => (
-                <label key={key} className="choice">
-                  <input type="checkbox" name={key} /> {label}
+              <legend>Role</legend>
+              {ROLES.map((r, i) => (
+                <label key={r.value} className="choice">
+                  <input type="radio" name="role" value={r.value} defaultChecked={i === 0} /> <strong>{r.label}</strong>: {r.hint}
                 </label>
               ))}
             </fieldset>
@@ -102,7 +96,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                 <thead>
                   <tr>
                     <th scope="col">User</th>
-                    <th scope="col">Permissions</th>
+                    <th scope="col">Role</th>
                     <th scope="col">Added</th>
                     <th scope="col">
                       <span className="visually-hidden">Manage</span>
@@ -111,21 +105,16 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                 </thead>
                 <tbody>
                   {users.map((u) => {
-                    const held = RIGHTS.filter(({ key }) => u[key]);
-                    // Someone holding a right you don't have is out of your reach (the owner has every right).
-                    const reachable = me.isOwner || held.every(({ key }) => me[key]);
                     return (
                       <tr key={u.id}>
                         <td>
                           <strong>{u.name ?? u.email}</strong> {u.disabled && <span className="badge badge-draft">Disabled</span>}
                           {u.name && <div className="muted">{u.email}</div>}
                         </td>
-                        <td>{held.length ? held.map((r) => r.label).join(", ") : <span className="muted">None</span>}</td>
+                        <td>{roleLabel(u.role)}</td>
                         <td>{u.createdAt.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</td>
                         <td>
-                          {!reachable ? (
-                            <span className="muted">Has permissions you don&apos;t</span>
-                          ) : (
+                          {(
                             <details className="inline-edit">
                               <summary>
                                 Manage <span className="visually-hidden">{u.email}</span>
@@ -159,21 +148,19 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                                   </form>
                                 </>
                               )}
-                              {me.isOwner && (
-                                <form action={setRights.bind(null, u.id)}>
-                                  <fieldset className="field">
-                                    <legend>Permissions</legend>
-                                    {RIGHTS.map(({ key, label }) => (
-                                      <label key={key} className="choice">
-                                        <input type="checkbox" name={key} defaultChecked={u[key]} /> {label}
-                                      </label>
-                                    ))}
-                                  </fieldset>
-                                  <button type="submit" className="btn btn-small">
-                                    Save permissions
-                                  </button>
-                                </form>
-                              )}
+                              <form action={setRole.bind(null, u.id)}>
+                                <fieldset className="field">
+                                  <legend>Role</legend>
+                                  {ROLES.map((r) => (
+                                    <label key={r.value} className="choice">
+                                      <input type="radio" name="role" value={r.value} defaultChecked={u.role === r.value} /> {r.label}
+                                    </label>
+                                  ))}
+                                </fieldset>
+                                <button type="submit" className="btn btn-small">
+                                  Save role
+                                </button>
+                              </form>
                               <div className="actions">
                                 {me.isOwner && (
                                   <form action={setDisabled.bind(null, u.id, !u.disabled)}>

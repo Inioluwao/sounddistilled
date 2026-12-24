@@ -1,0 +1,125 @@
+// Roles (owner, admin, staff) and the owner's site switch, checked against a running store.
+// Usage: BASE_URL=http://localhost:3000 ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/users-test.mjs
+// ADMIN_EMAIL must be the owner (the same value the server runs with).
+const BASE = process.env.BASE_URL || "http://localhost:3000";
+const OWNER = { email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD };
+if (!OWNER.email || !OWNER.password) throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD");
+const unesc = (s) => s.replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&#x27;/g, "'");
+
+function client() {
+  const jar = {};
+  const cookie = () => Object.entries(jar).map(([k, v]) => `${k}=${v}`).join("; ");
+  const keep = (res) => {
+    for (const c of res.headers.getSetCookie()) {
+      const [kv] = c.split(";"); const i = kv.indexOf("=");
+      const k = kv.slice(0, i), v = kv.slice(i + 1);
+      if (v === "" || /Expires=Thu, 01 Jan 1970/.test(c)) delete jar[k]; else jar[k] = v;
+    }
+  };
+  async function get(path) {
+    const r = await fetch(BASE + path, { headers: { cookie: cookie() }, redirect: "manual" });
+    keep(r);
+    return { status: r.status, loc: r.headers.get("location"), html: await r.text() };
+  }
+  // Submits the form on `path` that contains `marker`. `button` picks a submit button by its text
+  // (for buttons with their own formAction).
+  async function submit(path, marker, fields = {}, button) {
+    const { html } = await get(path);
+    const forms = html.match(/<form[\s\S]*?<\/form>/g) || [];
+    const form = forms.find((f) => f.includes(marker));
+    if (!form) return { missing: true };
+    const fd = new FormData();
+    for (const m of form.matchAll(/<input type="hidden" name="([^"]+)"(?: value="([^"]*)")?/g)) fd.append(m[1], unesc(m[2] ?? ""));
+    if (button) {
+      const b = [...form.matchAll(/<button[^>]*name="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)].find((m) => m[2].includes(button));
+      if (!b) return { missing: true };
+      fd.append(b[1], "");
+    }
+    for (const [k, v] of Object.entries(fields)) { fd.delete(k); fd.append(k, v); }
+    const r = await fetch(BASE + path, { method: "POST", body: fd, headers: { cookie: cookie(), origin: BASE }, redirect: "manual" });
+    keep(r);
+    await r.text();
+    return { status: r.status, loc: r.headers.get("location") || "" };
+  }
+  async function login(email, password) {
+    const r = await submit("/admin/login", 'name="password"', { email, password });
+    const page = await get("/admin");
+    return { ...r, signedIn: page.status === 200 };
+  }
+  return { get, submit, login, jar };
+}
+
+let fails = 0;
+const ok = (c, m) => { console.log(`${c ? "ok" : "FAIL"} - ${m}`); if (!c) fails++; };
+const stamp = Date.now();
+const mk = (n) => `${n}${stamp}@example.com`;
+const PW = "testpass1234";
+
+async function formWith(c, path, marker) {
+  const { html } = await c.get(path);
+  return (html.match(/<form[\s\S]*?<\/form>/g) || []).find((f) => f.includes(marker));
+}
+
+const owner = client();
+ok((await owner.login(OWNER.email, OWNER.password)).signedIn, "owner signs in");
+let r = await owner.submit("/admin/users", 'name="confirm"', { email: mk("admin"), name: "Admin", password: PW, confirm: PW, role: "ADMIN" });
+ok(r.loc.includes("msg=user-created"), "owner adds an admin");
+r = await owner.submit("/admin/users", 'name="confirm"', { email: mk("staff"), name: "Staff", password: PW, confirm: PW, role: "STAFF" });
+ok(r.loc.includes("msg=user-created"), "owner adds a staff member");
+let page = await owner.get("/admin/users");
+ok(!page.html.includes(OWNER.email), "owner's own account isn't listed on Users");
+ok(/Staff<\/td>/.test(page.html), "Users shows the Staff role");
+
+// Staff: products only.
+const staff = client();
+await staff.login(mk("staff"), PW);
+r = await staff.get("/admin");
+ok(r.status === 307 && (r.loc || "").includes("/admin/products"), "staff opening the dashboard go to Products");
+ok((await staff.get("/admin/products")).status === 200, "staff open Products");
+ok((await staff.get("/admin/products/new")).status === 200, "staff open Add product");
+ok((await staff.get("/admin/categories")).status === 200, "staff open Categories");
+ok((await staff.get("/admin/account")).status === 200, "staff open My account");
+for (const p of ["/admin/orders", "/admin/users", "/admin/settings", "/admin/discounts", "/admin/customers", "/admin/enquiries", "/admin/regions"]) {
+  const g = await staff.get(p);
+  ok(g.status === 307 && (g.loc || "").includes("staff-only-products"), `staff can't open ${p}`);
+}
+ok((await staff.get("/api/admin/orders-csv")).status === 403, "staff can't download orders");
+ok((await staff.get("/api/admin/products-csv")).status === 200, "staff can download products");
+page = await staff.get("/admin/products");
+ok(!page.html.includes('href="/admin/orders"') && page.html.includes('href="/admin/brands"'), "staff menu shows product links only");
+r = await staff.submit("/admin/categories", 'name="name"', { name: `Staff cat ${stamp}` });
+ok(!r.loc.includes("staff-only"), "staff can add a category");
+
+// Admin: everything but the owner's pages.
+const admin = client();
+await admin.login(mk("admin"), PW);
+for (const p of ["/admin", "/admin/orders", "/admin/users", "/admin/settings"]) ok((await admin.get(p)).status === 200, `admin opens ${p}`);
+ok((await admin.get("/admin/launch")).status !== 200, "admin can't open the launch checklist");
+page = await admin.get("/admin/users");
+ok(page.html.includes(mk("staff")) && !page.html.includes(OWNER.email), "admin sees staff, not the owner");
+ok(!page.html.includes("Disable account"), "admin can't disable accounts");
+ok(!(await admin.get("/admin/account")).html.includes("Turn the site off"), "admin has no site switch");
+const roleForm = await formWith(admin, "/admin/users", 'checked="" value="STAFF"');
+ok(!!roleForm, "admin can change a role");
+
+// Owner: turn the site off.
+ok((await client().get("/shop")).status === 200, "shop is open");
+r = await owner.submit("/admin/account", "Turn the site off", { confirm: "nope" });
+ok(r.loc.includes("error=confirm-site-off"), "turning off needs TURN OFF typed");
+r = await owner.submit("/admin/account", "Turn the site off", { confirm: "TURN OFF" });
+ok(r.loc.includes("msg=site-off"), "owner turns the site off");
+await new Promise((res) => setTimeout(res, 16000)); // other server parts pick the switch up within 15 seconds
+ok((await client().get("/shop")).status === 404, "shop answers 404");
+ok((await client().get("/")).status === 404, "front page answers 404");
+ok((await admin.get("/admin")).status === 404, "admin's session gets 404");
+ok(!(await client().login(mk("admin"), PW)).signedIn, "admin can't sign in while off");
+ok((await owner.get("/admin")).status === 200, "owner still uses the portal");
+ok((await client().get("/admin/login")).status === 200, "login page still opens for the owner");
+r = await owner.submit("/admin/account", "Turn the site back on");
+ok(r.loc.includes("msg=site-on"), "owner turns the site back on");
+await new Promise((res) => setTimeout(res, 16000));
+ok((await client().get("/shop")).status === 200, "shop is open again");
+ok((await admin.get("/admin")).status === 200, "admin's session works again");
+
+console.log(fails ? `\n${fails} check(s) failed` : "\nAll role checks passed");
+process.exit(fails ? 1 : 0);

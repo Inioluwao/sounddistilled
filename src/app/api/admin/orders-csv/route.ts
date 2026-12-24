@@ -8,7 +8,9 @@ import { PAYMENT_LABELS, STATUS_LABELS } from "@/app/admin/(portal)/orders/label
 
 /** All orders as a spreadsheet (CSV), newest first, for the client's books. */
 export async function GET() {
-  if (!(await getCurrentAdmin())) return new NextResponse("Sign in first.", { status: 401 });
+  const admin = await getCurrentAdmin();
+  if (!admin) return new NextResponse("Sign in first.", { status: 401 });
+  if (admin.isStaff) return new NextResponse("Staff accounts can only work on products.", { status: 403 });
   const orders = await db.order.findMany({ orderBy: { createdAt: "desc" }, include: { items: true } });
   const rows: unknown[][] = [
     ["order", "date", "status", "payment", "method", "customer", "email", "phone", "address", "city", "location", "items", "currency", "subtotal", "discount_code", "discount", "delivery_fee", "total", "paid_at"],

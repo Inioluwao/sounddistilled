@@ -1,22 +1,59 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { db } from "./lib/db";
 import { SESSION_COOKIE, verifySession } from "./lib/session";
+import { siteIsOff } from "./lib/site-switch";
+import { staffMayOpen } from "./lib/auth-paths";
 
-// Send anyone without a valid session to the login page.
-// Pages and server actions also check the session themselves.
+const OWNER_EMAIL = () => process.env.ADMIN_EMAIL?.trim().toLowerCase() || "";
+
+/** What visitors see while the owner has turned the site off. */
+function notFound() {
+  return new NextResponse(
+    '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 Not found</title></head><body style="font-family:system-ui,sans-serif;padding:2rem"><h1>404</h1><p>This page could not be found.</p></body></html>',
+    { status: 404, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } },
+  );
+}
+
+async function signedInUser(request: NextRequest) {
+  const adminId = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
+  if (!adminId) return null;
+  return db.adminUser.findUnique({ where: { id: adminId }, select: { id: true, email: true, role: true } });
+}
+
+// Pages and server actions also check the session and role themselves; this is the first gate.
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === "/admin/login") return NextResponse.next();
+  const isAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isAdminApi = pathname.startsWith("/api/admin/");
 
-  const adminId = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
-  if (!adminId) {
+  if (!isAdmin && !isAdminApi) {
+    // Payment providers' webhooks keep working so money already paid is still recorded.
+    if (pathname.startsWith("/api/payments/") && pathname.endsWith("-webhook")) return NextResponse.next();
+    return (await siteIsOff()) ? notFound() : NextResponse.next();
+  }
+
+  if (pathname === "/admin/login") return NextResponse.next();
+  const user = await signedInUser(request);
+  if (!user) {
+    if (isAdminApi) return NextResponse.next(); // the route answers 401 itself
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     url.search = "";
+    return NextResponse.redirect(url);
+  }
+  const isOwner = OWNER_EMAIL() ? user.email === OWNER_EMAIL() : false;
+  if (!isOwner && (await siteIsOff())) return notFound();
+  // Staff accounts only reach product work (Nix 2026-12-23).
+  if (!isOwner && user.role === "STAFF" && isAdmin && !staffMayOpen(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/admin/products";
+    url.search = pathname === "/admin" ? "" : "?error=staff-only-products";
     return NextResponse.redirect(url);
   }
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  // Everything except Next's own files and the logo/favicon the admin login needs.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|logo.jpeg).*)"],
 };

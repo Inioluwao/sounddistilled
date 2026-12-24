@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/auth";
+import { requireProductAccess } from "@/lib/auth";
 import { descendantIds, getCategoryList } from "@/lib/categories";
 import { db } from "@/lib/db";
 import { slugify } from "@/lib/slug";
@@ -11,7 +11,7 @@ import { uniqueSlug } from "@/lib/unique-slug";
 const back = (query: string): never => redirect(`/admin/categories?${query}`);
 
 export async function createCategory(formData: FormData) {
-  await requireAdmin();
+  await requireProductAccess();
   const name = String(formData.get("name") ?? "").trim().slice(0, 120);
   const parentId = String(formData.get("parentId") ?? "") || null;
   if (!name) back("error=name-required");
@@ -32,7 +32,7 @@ export async function createCategory(formData: FormData) {
 }
 
 export async function updateCategory(id: string, formData: FormData) {
-  await requireAdmin();
+  await requireProductAccess();
   const name = String(formData.get("name") ?? "").trim().slice(0, 120);
   const parentId = String(formData.get("parentId") ?? "") || null;
   const description = String(formData.get("description") ?? "").trim().slice(0, 2000) || null;
@@ -55,7 +55,7 @@ export async function updateCategory(id: string, formData: FormData) {
 }
 
 export async function deleteCategory(id: string) {
-  await requireAdmin();
+  await requireProductAccess();
   const category = await db.category.findUnique({
     where: { id },
     include: { _count: { select: { children: true, products: true } } },

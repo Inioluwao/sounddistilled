@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { endSession, ownerId, startSession } from "@/lib/auth";
+import { siteIsOff } from "@/lib/site-switch";
 import { clearHits, recentHits, recordHit } from "@/lib/rate-limit";
 
 // Brake on password guessing: 5 failed tries per email per 15 minutes (kept in the database).
@@ -29,13 +30,18 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return { error: "That email and password don't match.", email };
   }
 
-  if (admin.disabled && (await ownerId()) !== admin.id) {
+  const isOwner = (await ownerId()) === admin.id;
+  // While the site is turned off, only the owner can sign in.
+  if (!isOwner && (await siteIsOff())) {
+    return { error: "That email and password don't match.", email };
+  }
+  if (admin.disabled && !isOwner) {
     return { error: "This account has been disabled. Ask the store owner to turn it back on.", email };
   }
 
   await clearHits(key);
   await startSession(admin.id);
-  redirect("/admin");
+  redirect(admin.role === "STAFF" && !isOwner ? "/admin/products" : "/admin");
 }
 
 export async function logout() {

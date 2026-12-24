@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import { Flash } from "@/components/Flash";
 import { CURRENCIES, getSettings, SOCIAL_LINKS } from "@/lib/settings";
 import { saveSettings } from "./actions";
@@ -5,6 +6,7 @@ import { saveSettings } from "./actions";
 export const metadata = { title: "Settings" };
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requireAdmin();
   const params = await searchParams;
   const settings = await getSettings();
   return (

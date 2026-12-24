@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { Flash } from "@/components/Flash";
 import { getPolicies, isPolicySlug, POLICIES, POLICY_DRAFTS } from "@/lib/policies";
@@ -7,6 +8,7 @@ import { PolicyEditor } from "./PolicyEditor";
 export const metadata = { title: "Policy pages" };
 
 export default async function PoliciesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requireAdmin();
   const params = await searchParams;
   const texts = await getPolicies();
   const edit = typeof params.edit === "string" && isPolicySlug(params.edit) ? params.edit : null;
