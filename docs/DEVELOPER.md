@@ -125,12 +125,12 @@ and the admin's own files, and only the owner can sign in.
    `sd_region` cookie and reloads with that location's prices and delivery fee), then fills in
    the form.
 3. `placeOrder` re-reads prices and stock from the database, takes stock in one transaction,
-   creates the Order with status `PENDING`, and sends the emails.
+   creates the Order with status `PENDING` (shown as "New"), and sends the emails.
 4. Bank transfer: the order page shows the shop's bank details; an admin marks it paid.
    Card: `/api/payments/start` sends the shopper to Paystack or Flutterwave; they come back to
    `/api/payments/callback`, and the provider also calls the webhook. Both **check the payment
    with the provider** before `markPaid`, so a faked return can't mark an order paid.
-5. Admin › Orders moves it through Processing, Shipped, Delivered (or Cancelled, which puts the
+5. Admin › Orders moves it through Being prepared, Sent out, Delivered (or Cancelled, which puts the
    stock and any discount use back).
 
 ## Running it on your computer
