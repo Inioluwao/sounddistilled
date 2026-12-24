@@ -330,4 +330,15 @@ input:focus, select:focus, textarea:focus {
 
 }
 
+/* Links styled as buttons (Shop Now, Order Now). */
+a.btn {
+    display: inline-block;
+    text-decoration: none;
+    color: whitesmoke;
+}
 
+/* Phone and email links keep the light text colour, underlined so they read as links. */
+.contact-info a {
+    color: whitesmoke;
+    text-decoration: underline;
+}
