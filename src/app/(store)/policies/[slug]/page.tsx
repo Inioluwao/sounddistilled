@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: p?.title ?? "Page not found" };
 }
 
-/** A shop policy page written in Admin › Policy pages. Plain text: "## " lines are headings, blank lines split paragraphs. */
+/** A shop policy page written in Admin › Policy pages. Plain text: "## " lines are headings, "- " lines are list items, blank lines split paragraphs. */
 export default async function PolicyPage({ params }: Props) {
   const { slug } = await params;
   if (!isPolicySlug(slug)) notFound();
@@ -27,15 +27,37 @@ export default async function PolicyPage({ params }: Props) {
         const lines = block.split("\n");
         const out: React.ReactNode[] = [];
         let para: string[] = [];
+        let items: string[] = [];
         const flush = () => {
           if (para.length) out.push(<p key={`${i}-${out.length}`}>{para.join(" ")}</p>);
           para = [];
+          if (items.length)
+            out.push(
+              <ul key={`${i}-${out.length}`}>
+                {items.map((it, k) => (
+                  <li key={k}>{it}</li>
+                ))}
+              </ul>,
+            );
+          items = [];
         };
         for (const line of lines) {
+          const t = line.trim();
           if (line.startsWith("## ")) {
             flush();
             out.push(<h2 key={`${i}-${out.length}`}>{line.slice(3).trim()}</h2>);
-          } else if (line.trim()) para.push(line.trim());
+          } else if (t.startsWith("- ")) {
+            if (para.length) {
+              const keep = items;
+              items = [];
+              flush();
+              items = keep;
+            }
+            items.push(t.slice(2).trim());
+          } else if (t) {
+            if (items.length) flush();
+            para.push(t);
+          }
         }
         flush();
         return out;

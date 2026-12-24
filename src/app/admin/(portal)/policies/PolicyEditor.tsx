@@ -12,7 +12,7 @@ export function PolicyEditor({ initial, draft, title }: { initial: string; draft
         <label htmlFor="policy-text">
           {title}{" "}
           <span className="hint">
-            Blank lines start a new paragraph. Start a line with ## for a heading. Leave empty and save to remove the page from the shop.
+            Blank lines start a new paragraph. Start a line with ## for a heading, or with - for a list item. Leave empty and save to remove the page from the shop.
           </span>
         </label>
         <textarea id="policy-text" name="text" ref={ref} rows={18} defaultValue={initial} maxLength={20000} />
@@ -23,13 +23,13 @@ export function PolicyEditor({ initial, draft, title }: { initial: string; draft
           className="btn"
           onClick={() => {
             if (!ref.current) return;
-            if (ref.current.value.trim() && !window.confirm("Replace what's in the box with the starting draft?")) return;
+            if (ref.current.value.trim() && !window.confirm("Replace what's in the box with the full draft?")) return;
             ref.current.value = draft;
             ref.current.focus();
-            setStatus("Starting draft loaded. Fill in every part in [[double brackets]] before saving.");
+            setStatus("Full draft loaded. Read it, change anything that doesn't match how you work (especially the numbers of days and the warranty), then save.");
           }}
         >
-          Load a starting draft
+          Load the full draft
         </button>
       </p>
       <p role="status" className="muted">
