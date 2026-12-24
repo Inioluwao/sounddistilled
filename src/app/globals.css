@@ -440,3 +440,9 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
   dialog.drawer[open] { animation: drawer-in 0.18s ease-out; }
   @keyframes drawer-in { from { transform: translateX(-24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
 }
+
+/* Location picker inside checkout: a normal labelled field with a visible border. */
+.region-picker-checkout { display: grid; gap: 6px; font-size: 1rem; max-width: 420px; }
+.region-picker-checkout label { font-weight: 600; }
+.region-picker-checkout select { max-width: none; border: 1px solid var(--field-border); padding: 9px 12px; }
+.checkout-location h2 { margin-top: 0; }
