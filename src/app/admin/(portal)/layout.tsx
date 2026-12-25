@@ -2,12 +2,13 @@ import Link from "next/link";
 import { requireProductAccess } from "@/lib/auth";
 import { logout } from "../login/actions";
 import { AdminNav } from "./AdminNav";
+import { getSettings } from "@/lib/settings";
 import { Drawer } from "@/components/store/Drawer";
 
 export const dynamic = "force-dynamic";
 
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
-  const admin = await requireProductAccess();
+  const [admin, settings] = await Promise.all([requireProductAccess(), getSettings()]);
   return (
     <div className="admin">
       <a href="#main" className="skip-link">
@@ -30,7 +31,7 @@ export default async function PortalLayout({ children }: { children: React.React
           buttonClassName="store-menu-button admin-menu-button"
           className="admin-menu"
         >
-        <AdminNav isOwner={admin.isOwner} isStaff={admin.isStaff} />
+        <AdminNav isOwner={admin.isOwner} isStaff={admin.isStaff} discounts={settings.discountsEnabled === "yes"} />
         <div className="admin-account">
           <span>
             Signed in as <Link href="/admin/account">{admin.name ?? admin.email}</Link>

@@ -87,6 +87,8 @@ export default async function EditProductPage({
           stock: String(product.stock),
           status: product.status === "PUBLISHED" ? "PUBLISHED" : "DRAFT",
           featured: product.featured,
+          discountable: product.discountable,
+          lowStockAlert: product.lowStockAlert == null ? "" : String(product.lowStockAlert),
           source: product.source === "NON_OFFICIAL" ? "NON_OFFICIAL" : "OFFICIAL",
           categoryIds: product.categories.map((c) => c.categoryId),
         }}

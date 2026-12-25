@@ -17,6 +17,8 @@ export type ProductFormValues = {
   stock: string;
   status: "DRAFT" | "PUBLISHED";
   featured: boolean;
+  discountable: boolean;
+  lowStockAlert: string;
   source: "OFFICIAL" | "NON_OFFICIAL";
   categoryIds: string[];
 };
@@ -284,6 +286,25 @@ export function ProductForm({
           {errorFor("slug")}
         </div>
       </section>
+
+      <details className="card accordion product-more">
+        <summary>More settings</summary>
+        <div className="accordion-body">
+          <input type="hidden" name="discountableShown" value="1" />
+          <label className="choice">
+            <input type="checkbox" name="discountable" defaultChecked={initial.discountable} />
+            Discount codes apply to this product
+          </label>
+          <p className="hint">Untick to leave this product out of every discount code. Only matters while discount codes are on in Settings.</p>
+          <div className="field" style={{ marginTop: 16 }}>
+            <label htmlFor="lowStockAlert">
+              Low stock alert <span className="hint">Optional. Email the shop when stock falls to this many or fewer. Empty = the shop&apos;s level in Settings. 0 = no alert.</span>
+            </label>
+            <input type="number" min={0} max={10000} inputMode="numeric" className="input-short" {...fieldProps("lowStockAlert")} defaultValue={initial.lowStockAlert} />
+            {errorFor("lowStockAlert")}
+          </div>
+        </div>
+      </details>
 
       <div className="actions">
         <button type="submit" className="btn btn-primary" disabled={pending}>

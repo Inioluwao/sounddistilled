@@ -3,7 +3,7 @@ import { loadCart } from "@/lib/cart";
 import { formatMoney } from "@/lib/money";
 import { getSettings } from "@/lib/settings";
 import { getShopperRegion } from "@/lib/storefront";
-import { cartDiscount } from "@/lib/discounts";
+import { cartDiscount, discountsOn } from "@/lib/discounts";
 import { applyDiscount, removeDiscount, removeFromCart, updateCart } from "../../actions";
 
 export const metadata = { title: "Your cart" };
@@ -13,7 +13,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
   const region = await getShopperRegion();
   const [cart, settings] = await Promise.all([loadCart(region?.id ?? null), getSettings()]);
   const money = (n: number) => formatMoney(n, settings.currency);
-  const discount = await cartDiscount(cart.subtotal, settings.currency);
+  const discount = await cartDiscount(cart.eligibleSubtotal, settings.currency, discountsOn(settings));
   return (
     <>
       <div className="store-page-head">
@@ -99,11 +99,12 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                   : "We'll confirm the delivery cost with you"}
               </dd>
             </dl>
-            {discount ? (
+            {!discountsOn(settings) ? null : discount ? (
               <form action={removeDiscount} className="discount-form">
                 <p className={discount.problem ? "field-error" : "muted"}>
                   Code {discount.code}: {discount.problem ?? discount.label}
                 </p>
+                {cart.eligibleSubtotal < cart.subtotal && <p className="muted">Some items in your cart aren&apos;t included in discount codes.</p>}
                 <button type="submit" className="btn-small">
                   Remove code
                 </button>

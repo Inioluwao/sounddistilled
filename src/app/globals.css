@@ -482,3 +482,4 @@ details.accordion > summary::-webkit-details-marker { display: none; }
 details.accordion > summary { list-style: none; }
 .accordion-body { padding: 0 16px 12px; }
 .accordion-body .product-actions { margin: 8px 0 0; }
+.input-short { max-width: 140px; }

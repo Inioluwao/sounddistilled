@@ -8,7 +8,7 @@ import { activeRegions, getShopperRegion } from "@/lib/storefront";
 import { RegionPicker } from "@/components/store/RegionPicker";
 import { Suspense } from "react";
 import { getCurrentCustomer } from "@/lib/customer";
-import { cartDiscount } from "@/lib/discounts";
+import { cartDiscount, discountsOn } from "@/lib/discounts";
 import { filledPolicies } from "@/lib/policies";
 import { CheckoutForm } from "./CheckoutForm";
 
@@ -19,7 +19,7 @@ export default async function CheckoutPage() {
   const [cart, settings, customer, policies] = await Promise.all([loadCart(region?.id ?? null), getSettings(), getCurrentCustomer(), filledPolicies()]);
   if (cart.lines.length === 0) redirect("/shop/cart");
   const money = (n: number) => formatMoney(n, settings.currency);
-  const discount = await cartDiscount(cart.subtotal, settings.currency);
+  const discount = await cartDiscount(cart.eligibleSubtotal, settings.currency, discountsOn(settings));
   const off = discount?.amount ?? 0;
   const methods = availableMethods(settings).map((m) => ({ value: m, label: PAYMENT_METHODS[m] }));
   return (

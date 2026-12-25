@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
 import { requireAdmin } from "@/lib/auth";
@@ -13,7 +14,21 @@ const day = (d: Date | null) => (d ? d.toLocaleDateString("en-NG", { dateStyle: 
 
 export default async function DiscountsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireAdmin();
-  const [codes, { currency }] = await Promise.all([db.discountCode.findMany({ orderBy: { createdAt: "desc" } }), getSettings()]);
+  const [codes, settings] = await Promise.all([db.discountCode.findMany({ orderBy: { createdAt: "desc" } }), getSettings()]);
+  const { currency } = settings;
+  if (settings.discountsEnabled !== "yes") {
+    return (
+      <>
+        <div className="page-head">
+          <h1>Discount codes</h1>
+        </div>
+        <p className="notice notice-info">
+          Discount codes are turned off, so shoppers don&apos;t see a code box. Turn them on in <Link href="/admin/settings">Settings</Link>, under Advanced.
+          {codes.length > 0 && ` Your ${codes.length} saved code${codes.length === 1 ? " is" : "s are"} kept.`}
+        </p>
+      </>
+    );
+  }
   const now = new Date();
   const state = (c: (typeof codes)[number]) =>
     !c.active ? "Off" : c.endsAt && c.endsAt < now ? "Expired" : c.startsAt && c.startsAt > now ? `Starts ${day(c.startsAt)}` : c.maxUses !== null && c.uses >= c.maxUses ? "Used up" : "Working";

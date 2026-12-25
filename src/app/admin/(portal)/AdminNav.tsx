@@ -24,13 +24,15 @@ const LINKS = [
 
 const STAFF_LINKS = ["/admin/products", "/admin/categories", "/admin/brands", "/admin/series", "/admin/help", "/admin/account"];
 
-export function AdminNav({ isOwner = false, isStaff = false }: { isOwner?: boolean; isStaff?: boolean }) {
+export function AdminNav({ isOwner = false, isStaff = false, discounts = true }: { isOwner?: boolean; isStaff?: boolean; discounts?: boolean }) {
   const pathname = usePathname();
-  const links = isStaff
+  const all = isStaff
     ? LINKS.filter((l) => STAFF_LINKS.includes(l.href))
     : isOwner
       ? [...LINKS.slice(0, -3), { href: "/admin/activity", label: "Activity" }, { href: "/admin/launch", label: "Launch checklist" }, ...LINKS.slice(-3)]
       : LINKS;
+  // Discounts page shows only while discount codes are on (Settings > Advanced).
+  const links = discounts ? all : all.filter((l) => l.href !== "/admin/discounts");
   return (
     <nav className="admin-nav" aria-label="Admin">
       <ul>

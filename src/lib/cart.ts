@@ -50,16 +50,18 @@ export type CartLine = {
   quantity: number;
   stock: number;
   lineTotal: number;
+  /** Discount codes count this line (the product's "discount codes apply" tick). */
+  discountable: boolean;
 };
 
 /** The cart with current prices for the shopper's location. Unpublished or deleted products drop out. */
 export async function loadCart(regionId: string | null) {
   const entries = await readCartCookie();
-  if (entries.length === 0) return { lines: [] as CartLine[], subtotal: 0, count: 0 };
+  if (entries.length === 0) return { lines: [] as CartLine[], subtotal: 0, eligibleSubtotal: 0, count: 0 };
   const products = await db.product.findMany({
     where: { ...PUBLISHED, id: { in: entries.map((e) => e.p) } },
     select: {
-      id: true, name: true, slug: true, sku: true, price: true, stock: true,
+      id: true, name: true, slug: true, sku: true, price: true, stock: true, discountable: true,
       images: { orderBy: { sortOrder: "asc" }, take: 1, select: { url: true } },
       regionPrices: { where: { regionId: regionId ?? "__none__" }, select: { price: true } },
       variants: { select: { id: true, name: true, sku: true, price: true, stock: true } },
@@ -76,12 +78,14 @@ export async function loadCart(regionId: string | null) {
     lines.push({
       key: lineKey(e), productId: p.id, variantId: variant?.id ?? null,
       name: variant ? `${p.name} (${variant.name})` : p.name, slug: p.slug, sku: variant?.sku ?? p.sku, image: p.images[0]?.url ?? null,
-      unitPrice, quantity: e.q, stock: variant ? variant.stock : p.stock, lineTotal: unitPrice * e.q,
+      unitPrice, quantity: e.q, stock: variant ? variant.stock : p.stock, lineTotal: unitPrice * e.q, discountable: p.discountable,
     });
   }
   return {
     lines,
     subtotal: lines.reduce((sum, l) => sum + l.lineTotal, 0),
+    /** Part of the subtotal that discount codes work on. */
+    eligibleSubtotal: lines.filter((l) => l.discountable).reduce((sum, l) => sum + l.lineTotal, 0),
     count: lines.reduce((sum, l) => sum + l.quantity, 0),
   };
 }

@@ -21,7 +21,7 @@ export default async function NewProductPage() {
         action={createProduct}
         initial={{
           name: "", slug: "", sku: "", description: "", specs: "", productType: "", brandId: "", seriesId: "",
-          price: "", compareAtPrice: "", stock: "0", status: "DRAFT", featured: false, source: "OFFICIAL", categoryIds: [],
+          price: "", compareAtPrice: "", stock: "0", status: "DRAFT", featured: false, discountable: true, lowStockAlert: "", source: "OFFICIAL", categoryIds: [],
         }}
         {...options}
         currency={settings.currency}

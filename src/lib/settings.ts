@@ -19,6 +19,10 @@ export const SETTING_DEFAULTS = {
   instagramUrl: "",
   facebookUrl: "",
   tiktokUrl: "",
+  /** "yes" turns discount codes on: the code box in the cart and Admin > Discounts. Off by default (Nix 2026-12-25). */
+  discountsEnabled: "no",
+  /** Shop-wide low-stock alert level: an email goes to the shop when a product or option falls to this many or fewer. */
+  lowStockDefault: "3",
 };
 
 export const SOCIAL_LINKS = [
@@ -43,8 +47,14 @@ export async function getSettings(): Promise<Record<SettingKey, string>> {
   return out;
 }
 
-/** A published product with this many or fewer left counts as running low (dashboard and new-order emails). */
+/** Fallback low-stock level when Settings has none (dashboard and new-order emails use the Settings value). */
 export const LOW_STOCK_AT = 3;
+
+/** The shop's low-stock level from Settings (0 turns the shop default off; products can still set their own). */
+export function lowStockDefault(settings: Record<SettingKey, string>) {
+  const n = Number.parseInt(settings.lowStockDefault, 10);
+  return Number.isInteger(n) && n >= 0 ? n : LOW_STOCK_AT;
+}
 
 export const PRODUCT_SOURCES = ["OFFICIAL", "NON_OFFICIAL"] as const;
 export type ProductSource = (typeof PRODUCT_SOURCES)[number];

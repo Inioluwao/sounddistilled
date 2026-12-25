@@ -61,6 +61,10 @@ async function readProduct(formData: FormData, productId?: string) {
     for (const issue of parsed.error.issues) errors[String(issue.path[0])] ??= issue.message;
   }
 
+  const alertText = String(formData.get("lowStockAlert") ?? "").trim();
+  const lowStockAlert = alertText === "" ? null : Number(alertText);
+  if (lowStockAlert !== null && (!Number.isInteger(lowStockAlert) || lowStockAlert < 0 || lowStockAlert > 10000)) errors.lowStockAlert = "Enter a whole number, or leave it empty.";
+
   const price = parseAmount(formData.get("price"));
   if (price === null || Number.isNaN(price)) errors.price = "Enter a price, for example 150000 or 150000.50.";
   const compareAtPrice = parseAmount(formData.get("compareAtPrice"));
@@ -110,6 +114,9 @@ async function readProduct(formData: FormData, productId?: string) {
       seriesId,
       status: data.status,
       featured: data.featured,
+      // Unticked boxes aren't sent; forms from before day 7 had no box, so only an explicit hidden marker turns it off.
+      discountable: formData.get("discountable") === "on" || formData.get("discountableShown") !== "1",
+      lowStockAlert,
       source: data.source,
       stock: data.stock,
       price: price as number,

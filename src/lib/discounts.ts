@@ -30,8 +30,15 @@ export function describeCode(c: Pick<Code, "kind" | "value">, currency: string) 
   return c.kind === "PERCENT" ? `${c.value}% off` : `${formatMoney(c.value, currency)} off`;
 }
 
-/** The code saved on this shopper's cart, checked against the current subtotal. */
-export async function cartDiscount(subtotal: number, currency: string) {
+/** Discount codes are on for the shop (Admin > Settings > Advanced). Off by default. */
+export const discountsOn = (settings: { discountsEnabled: string }) => settings.discountsEnabled === "yes";
+
+/**
+ * The code saved on this shopper's cart, checked against the part of the cart codes work on
+ * (products with "discount codes apply" ticked). Null when there's no code or codes are off.
+ */
+export async function cartDiscount(subtotal: number, currency: string, enabled = true) {
+  if (!enabled) return null;
   const typed = (await cookies()).get(DISCOUNT_COOKIE)?.value;
   if (!typed) return null;
   const code = await db.discountCode.findUnique({ where: { code: normCode(typed) } });

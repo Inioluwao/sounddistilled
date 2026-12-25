@@ -21,7 +21,11 @@ export async function saveSettings(formData: FormData) {
   for (const key of Object.keys(SETTING_DEFAULTS) as SettingKey[]) {
     let value = String(formData.get(key) ?? "").trim().slice(0, 120) || SETTING_DEFAULTS[key];
     if (key === "currency" && !CURRENCIES.some((c) => c.code === value)) value = "NGN";
-    if (key === "reviewsEnabled") value = value === "yes" ? "yes" : "no";
+    if (key === "reviewsEnabled" || key === "discountsEnabled") value = String(formData.get(key) ?? "") === "yes" ? "yes" : "no";
+    if (key === "lowStockDefault") {
+      const n = Number.parseInt(String(formData.get(key) ?? ""), 10);
+      value = Number.isInteger(n) && n >= 0 && n <= 10000 ? String(n) : SETTING_DEFAULTS.lowStockDefault;
+    }
     // Social pages: only full https:// web addresses, so the footer never links anywhere odd.
     if (key.endsWith("Url") && value && !httpsOnly(value)) redirect("/admin/settings?error=bad-url#social");
     values[key] = value;

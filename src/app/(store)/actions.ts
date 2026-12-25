@@ -10,7 +10,7 @@ import { availableMethods, type PaymentMethod } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { sendOrderPlacedEmails } from "@/lib/email";
 import { getCurrentCustomer } from "@/lib/customer";
-import { codeProblem, discountAmount, DISCOUNT_COOKIE, normCode } from "@/lib/discounts";
+import { codeProblem, discountAmount, DISCOUNT_COOKIE, discountsOn, normCode } from "@/lib/discounts";
 import { getShopperRegion, REGION_COOKIE } from "@/lib/storefront";
 import { orderForCustomer } from "@/lib/order-access";
 
@@ -91,13 +91,14 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   if (short) return fail(short.stock > 0 ? `Only ${short.stock} of "${short.name}" left. Please lower the quantity.` : `"${short.name}" is now out of stock. Please remove it from your cart.`);
 
   // Discount code on the cart, checked again now. A code that stopped working is dropped with a message.
-  const typedCode = normCode((await cookies()).get(DISCOUNT_COOKIE)?.value ?? "");
+  // Codes switched off in Settings: any saved code is ignored.
+  const typedCode = discountsOn(settings) ? normCode((await cookies()).get(DISCOUNT_COOKIE)?.value ?? "") : "";
   const code = typedCode ? await db.discountCode.findUnique({ where: { code: typedCode } }) : null;
   if (typedCode) {
-    const problem = codeProblem(code, cart.subtotal, settings.currency);
+    const problem = codeProblem(code, cart.eligibleSubtotal, settings.currency);
     if (problem) return fail(`${problem} Remove it in your cart to continue.`);
   }
-  const discount = code ? discountAmount(code, cart.subtotal) : 0;
+  const discount = code ? discountAmount(code, cart.eligibleSubtotal) : 0;
   const deliveryFee = region?.deliveryFee ?? 0;
 
   let order;
@@ -181,9 +182,10 @@ export async function applyDiscount(formData: FormData) {
     redirect("/shop/cart");
   }
   const [settings, region] = await Promise.all([getSettings(), getShopperRegion()]);
+  if (!discountsOn(settings)) redirect("/shop/cart");
   const cart = await loadCart(region?.id ?? null);
   const code = await db.discountCode.findUnique({ where: { code: typed } });
-  const problem = codeProblem(code, cart.subtotal, settings.currency);
+  const problem = codeProblem(code, cart.eligibleSubtotal, settings.currency);
   // Keep a code that only needs a bigger cart, so it starts working once they add more.
   if (problem && codeProblem(code, Number.MAX_SAFE_INTEGER, settings.currency)) redirect(`/shop/cart?code=invalid`);
   store.set(DISCOUNT_COOKIE, typed, { path: "/", sameSite: "lax", httpOnly: true, maxAge: 60 * 60 * 24 * 7 });
