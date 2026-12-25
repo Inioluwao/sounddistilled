@@ -493,3 +493,103 @@ details.accordion > summary { list-style: none; }
 .checkout-step-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
 .checkout-review p { margin: 0 0 6px; }
 .checkout-delivery-note { margin: 6px 0 0; }
+
+/* ------------------------------------------------------------------------------------------
+   Shop pages in the home page's dark style, with sound-equipment textures (day 7, Nix 2026-12-25).
+   Which texture is on which page: src/components/store/StoreFrame.tsx.
+   ------------------------------------------------------------------------------------------ */
+.store-themed {
+  --bg: #08121d;
+  --surface: #122030;
+  --text: #f1f3f6;
+  --muted: #b7c1ce;
+  --border: #2c3d53;
+  --field-border: #8a97a8;
+  --violet-soft: #2c1a3d;
+  --danger: #ffb4ab;
+  --danger-soft: #3b1513;
+  --success: #9ee0b0;
+  --success-soft: #10301b;
+  --focus: #ee82ee;
+  color: var(--text);
+  background-color: var(--bg);
+  background-attachment: fixed;
+}
+.store-themed a { color: #e2a8ff; }
+.store-themed .btn, .store-themed .btn-small { background: var(--surface); color: var(--text); border-color: var(--field-border); }
+.store-themed .btn-primary { background: var(--violet); border-color: var(--violet); color: #fff; }
+.store-themed .btn-primary:hover { background: #a91cf0; border-color: #a91cf0; }
+.store-themed .btn-light { background: #fff; color: var(--navy); border-color: #fff; }
+.store-themed input[type="text"], .store-themed input[type="email"], .store-themed input[type="password"], .store-themed input[type="search"],
+.store-themed input[type="number"], .store-themed input[type="tel"], .store-themed input[type="url"], .store-themed input[type="date"],
+.store-themed input:not([type]), .store-themed select, .store-themed textarea { background: #0b1826; color: var(--text); border-color: var(--field-border); }
+.store-themed th { background: #0f1b29; color: var(--muted); }
+.store-themed .product-card-image, .store-themed .cart-line-image { background: #0d1825; }
+.store-themed .tag-nonofficial { background: #4a3000; color: #ffe0a6; }
+.store-themed .tag-out { background: #2a3442; color: #dfe5ec; }
+.store-themed .notice-info { background: #0f2340; border-color: #31507a; color: #cfe0ff; }
+.store-themed .notice-success { border-color: #2f6a41; }
+.store-themed .notice-error { border-color: #7a2d28; }
+.store-themed .product-card a:hover { box-shadow: 0 2px 14px #0008; }
+.store-themed .store-search button, .store-themed .store-search input { color: inherit; }
+.store-themed .store-search input { background: #fff; color: #1a1d21; }
+.store-themed .share-menu { box-shadow: 0 8px 24px #000a; }
+.store-themed ::placeholder { color: #8f9bab; }
+.store-themed .muted, .store-themed .hint { color: var(--muted); }
+.store-themed .store-main { position: relative; }
+.store-themed .drawer[open] { background: var(--surface); color: var(--text); }
+.store-themed .drawer-close { background: var(--surface); color: var(--text); }
+
+/* Textures: CSS only (no image downloads), kept faint so text stays easy to read. */
+/* Acoustic foam: wedge tiles alternating direction. */
+.texture-foam {
+  background-image:
+    linear-gradient(90deg, #ffffff07 50%, transparent 50%),
+    linear-gradient(0deg, #ffffff05 50%, transparent 50%),
+    repeating-linear-gradient(90deg, #00000033 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(0deg, #00000033 0 2px, transparent 2px 14px);
+  background-size: 56px 56px, 56px 56px, 28px 28px, 28px 28px;
+  background-position: 0 0, 28px 28px, 0 0, 14px 14px;
+}
+/* Speaker grille: perforated metal mesh. */
+.texture-grille {
+  background-image:
+    radial-gradient(circle at 50% 50%, #000000aa 0 2.2px, transparent 2.6px),
+    radial-gradient(circle at 50% 50%, #ffffff0d 0 3.2px, transparent 3.6px),
+    linear-gradient(180deg, #0c1a29, #06101a);
+  background-size: 10px 10px, 10px 10px, 100% 100%;
+  background-position: 0 0, 5px 5px, 0 0;
+}
+/* Sound waves: rings spreading from the top corner, like a speaker playing. */
+.texture-waves {
+  background-image:
+    repeating-radial-gradient(circle at 100% 0%, transparent 0 22px, #9400d31f 22px 24px, transparent 24px 46px, #ffffff0a 46px 47px),
+    radial-gradient(circle at 100% 0%, #2a0d3d 0, transparent 60%);
+}
+/* Brushed metal: fine horizontal lines, like an amplifier's front panel. */
+.texture-metal {
+  background-image:
+    repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, #00000022 0 1px, transparent 1px 5px),
+    linear-gradient(100deg, #0c1826 0%, #15263a 45%, #0a1520 100%);
+}
+/* Mixing desk: channel strips with fader slots. */
+.texture-desk {
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 46px, #ffffff0a 46px 48px),
+    repeating-linear-gradient(90deg, transparent 0 22px, #00000066 22px 26px, transparent 26px 48px),
+    repeating-linear-gradient(0deg, transparent 0 120px, #ffffff06 120px 122px);
+}
+@media (prefers-contrast: more) {
+  .store-themed { background-image: none; }
+}
+.store-themed .store-header a, .store-themed .store-footer a, .store-themed .store-nav a, .store-themed .store-cart-link { color: var(--whitesmoke); }
+@media print {
+  .store-themed { --bg: #fff; --surface: #fff; --text: #000; --muted: #333; --border: #999; background: #fff; color: #000; }
+  .store-themed a { color: #000; }
+}
+.store-themed .product-card a { color: var(--text); }
+.store-themed .product-card-price, .store-themed .product-price { color: #ffb8c6; }
+.store-themed .product-maker { color: #e2a8ff; }
+.store-themed .category-chips a:hover { color: #f0c8ff; }
+.store-themed .review-stars-line span[aria-hidden] { color: #ffd36b; }

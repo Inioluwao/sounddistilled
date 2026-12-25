@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { StoreFrame } from "@/components/store/StoreFrame";
 import { Drawer } from "@/components/store/Drawer";
 import { CONTACT } from "@/lib/site-content";
 import { loadCart } from "@/lib/cart";
@@ -13,7 +14,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const region = await getShopperRegion();
   const [cart, customer, settings, policies] = await Promise.all([loadCart(region?.id ?? null), getCurrentCustomer(), getSettings(), filledPolicies()]);
   return (
-    <div className="store">
+    <StoreFrame>
       <a href="#main" className="skip-link">
         Skip to content
       </a>
@@ -117,6 +118,6 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           </nav>
         </div>
       </footer>
-    </div>
+    </StoreFrame>
   );
 }
