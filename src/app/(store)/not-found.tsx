@@ -7,7 +7,7 @@ export default function StoreNotFound() {
     <section className="store-message">
       <h1>We couldn&apos;t find that page</h1>
       <p>The product or page may have moved, or the link may be mistyped.</p>
-      <form action="/shop" method="get" role="search" className="store-search">
+      <form action="/shop" method="get" role="search" aria-label="Search from this page" className="store-search">
         <label htmlFor="nf-q" className="visually-hidden">
           Search products
         </label>
