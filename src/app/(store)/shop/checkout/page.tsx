@@ -5,8 +5,6 @@ import { formatMoney } from "@/lib/money";
 import { availableMethods, PAYMENT_METHODS } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { activeRegions, getShopperRegion } from "@/lib/storefront";
-import { RegionPicker } from "@/components/store/RegionPicker";
-import { Suspense } from "react";
 import { getCurrentCustomer } from "@/lib/customer";
 import { cartDiscount, discountsOn } from "@/lib/discounts";
 import { filledPolicies } from "@/lib/policies";
@@ -45,23 +43,18 @@ export default async function CheckoutPage() {
       </div>
       <div className="cart">
         <div className="checkout-main">
-        {/* Nix 2026-12-23: the location is chosen here, not in the header. It comes first because
-            changing it reloads the page with that location's prices and delivery fee. */}
-        <section className="card checkout-location" aria-labelledby="location-heading">
-          <h2 id="location-heading">Delivery location</h2>
-          <p className="muted">Choose where we deliver first. Prices and the delivery fee update for that location.</p>
-          <Suspense>
-            <RegionPicker
-              regions={regions.map((r) => ({ code: r.code, name: r.name }))}
-              current={region?.code ?? null}
-              label="State or area"
-              emptyLabel="Choose your location"
-              className="region-picker region-picker-checkout"
-            />
-          </Suspense>
-          {region && <p>Showing prices for <strong>{region.name}</strong>.</p>}
-        </section>
         <CheckoutForm
+          regions={regions.map((r) => ({ code: r.code, name: r.name }))}
+          currentRegion={region?.code ?? null}
+          deliveryNote={
+            region
+              ? region.deliveryFee != null
+                ? region.deliveryFee === 0
+                  ? `Prices for ${region.name}. Delivery there is free.`
+                  : `Prices for ${region.name}. Delivery there: ${money(region.deliveryFee)}.`
+                : `Prices for ${region.name}. We'll confirm the delivery cost with you.`
+              : "Choose your location to see local prices and the delivery fee."
+          }
           methods={methods}
           policyLinks={policies.map((p) => ({ slug: p.slug, title: p.title }))}
           initial={customer ? { customerName: customer.name, email: customer.email, phone: customer.phone ?? "", address: customer.address ?? "", city: customer.city ?? "" } : undefined}
