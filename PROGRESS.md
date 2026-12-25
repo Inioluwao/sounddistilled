@@ -7,6 +7,55 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 
 ---
 
+## 2026-12-25 (day 7): Nix's day 6 feedback, Works well with, low stock alerts, dark textured pages
+
+### Done
+- **Product page** (Nix's feedback): one **Share** button (phones open their own share sheet; computers get a menu:
+  WhatsApp, Facebook, X, Email, Copy link; Esc closes it). "Ask about this on WhatsApp" and "Email us" moved under a
+  **Find out more** accordion.
+- **Phone menu focus**: the side panels now also mark everything outside them `inert`, wrap Tab and Shift+Tab inside the
+  panel, pull focus back if it escapes, and set `aria-modal`. Checked in headless Chrome: 25 Tabs and 10 Shift+Tabs stay
+  inside, nothing left inert after closing, focus returns to Menu. Still worth a check with VoiceOver/TalkBack on a real phone.
+- **Shop look**: every shop page now uses the home page's dark style with a sound-equipment texture, a different one per
+  page so Nix can pick: **foam** (shop, categories, brands), **grille** (product pages), **waves** (cart), **metal**
+  (checkout, order, tracking), **desk** (home, services, contact, account, policies). CSS only, no images. Set `FORCED`
+  in `src/components/store/StoreFrame.tsx` once one is chosen. axe: no issues (contrast included) on phone and desktop.
+- **Checkout in two steps**: 1. Delivery (your details, then the delivery address with **State or area** inside it, with
+  the delivery fee note under it), 2. Payment (summary of where it goes with "Change delivery details", payment choice,
+  Place order). What was typed survives the page reload a location change causes. Focus moves to each step's heading.
+- **Settings** in **Basic** (currency, announcement, social pages, bank details) and **Advanced** (labels, reviews,
+  discount codes, low stock alerts).
+- **Discount codes switch** (Settings > Advanced, **off by default** since the client never asked): off hides the code
+  box in the cart, ignores a saved code at checkout, hides Discounts from the admin menu (its page explains how to turn
+  it on; codes are kept). **Per product**: product form > More settings > "Discount codes apply to this product";
+  codes then only count the ticked products (cart says when some items aren't included).
+- **Low stock alerts** (approved idea 5): level per option, else per product (More settings), else the shop's level
+  (Settings > Advanced, default 3, 0 = off). One email to the shop inbox when an item falls to its level, not again
+  until restocked above it; runs after shop orders, phone orders, cancellations and product/option saves. Dashboard
+  "Running low" uses each item's level and lists options too. While emails are off nothing is marked, so the first email
+  goes out once Resend is on.
+- **Works well with** (approved idea 4, replaces "You may also like"): slot 1 this shopper's own history, slot 2
+  everyone's history (shoppers who looked at this also looked at / bought), slots 3-4 random picks from subcategories,
+  sibling categories and hidden "goes with" rules matched by category-name keywords (percussion with strings, guitar
+  with strings/cables, mics with mixers...). Empty slots filled from the other side; sold-out and drafts skipped.
+  Anonymous visitor id cookie `sd_vid`; `ProductEvent` keeps product, action and time only, cleared after 180 days.
+  Privacy draft mentions it. Details in docs/DEVELOPER.md.
+- Migration `day7_discounts_lowstock_suggestions` (additive: 5 columns with defaults or empty, 1 new table).
+- Tests: new `scripts/day7-test.mjs` (21 checks) and `scripts/browser/day7-browser.mjs` (headless Chrome + axe);
+  smoke, roles, policies, variants, manual-order, launch, reviews, account, discount, import all still pass.
+  `discount-test` now needs discount codes on.
+
+### Next
+- Nix picks a texture (or a mix) after looking at the preview; then set it everywhere.
+- Ideas 1 and 2 (setup planner, venue sound check) and rentals/events, after the sales part (Nix 2026-12-25).
+- Refresh the admin guide screenshots for Settings and the product form's More settings.
+
+### Open questions for Nix
+- Which texture: foam, grille, waves, metal or desk (or keep a mix)?
+- Staff also edit categories, brands and series: keep? Reviews: switch on?
+
+---
+
 ## 2026-12-24 (day 6): roles, site switch, phone menus, policies written, guides
 
 ### Done
