@@ -36,7 +36,8 @@ store owner or another admin to set a new one for you.
 2. **Add a product** opens a new, empty product.
 3. The boxes count what needs you: new orders, orders not paid yet, new enquiries and more.
    Press a box to see the list.
-4. **Running low** lists products with 3 or fewer left, so you can restock in time.
+4. **Running low** lists products and options at or below their low stock level (3 unless you
+   change it), so you can restock in time. The shop email also gets one message each time an item runs low.
 
 ## 3. Products
 
@@ -172,9 +173,18 @@ their role, or remove them.
    empty to turn bank transfer off.
 4. Press **Save settings**.
 
-Settings also has the shop announcement line (for example "Free delivery in Lagos this week"),
-links to your social pages, whether customers can write reviews, and the labels for official and
-non-official stock.
+**Basic** also has the shop announcement line (for example "Free delivery in Lagos this week")
+and links to your social pages.
+
+Press **Advanced** to open the things you rarely change:
+
+- **Product source labels**: the words for official and non-official stock.
+- **Customer reviews**: whether customers can write reviews.
+- **Discount codes**: tick to show the discount code box in the cart and the **Discounts** page.
+  Untick to hide both; codes you made are kept. A product can be left out of codes in its form,
+  under **More settings**.
+- **Low stock alerts**: the shop email gets a message when a product falls to this many or fewer.
+  A product (under **More settings**) or an option (in the Options table) can have its own level.
 
 ## 8. Policy pages
 

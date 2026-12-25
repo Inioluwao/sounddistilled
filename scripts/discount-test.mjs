@@ -1,4 +1,4 @@
-// Discount code checks against a running store (adds codes SAVE10, ONCE, BIG: use a test database).
+// Discount code checks against a running store (adds codes SAVE10, ONCE, BIG: use a test database). Needs discount codes ON (Settings > Advanced).
 // Usage: BASE_URL=http://localhost:3000 node scripts/discount-test.mjs
 const BASE = process.env.BASE_URL || "http://localhost:3000";
 let jar = {};

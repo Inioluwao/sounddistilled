@@ -71,7 +71,9 @@ src/
 | `cart.ts` | The cart, kept in the `sd_cart` cookie as product, option and quantity; prices are always looked up fresh. |
 | `payments.ts` | Payment ways, starting and checking Paystack/Flutterwave payments, marking orders paid. |
 | `email.ts` | All emails, sent through Resend's API. Off until `RESEND_API_KEY` is set. |
-| `discounts.ts` | Discount codes and their limits. |
+| `discounts.ts` | Discount codes and their limits. Codes work only while `discountsEnabled` is on (Settings > Advanced, off by default) and only on products with `discountable` ticked (`cart.eligibleSubtotal`). |
+| `low-stock.ts` | Low-stock alerts: level per option, else product, else `lowStockDefault` setting (0 = off). `checkLowStock()` runs after anything changes stock and emails the shop once per drop (`lowStockAlertedAt`, cleared on restock; nothing is marked while emails are off). `lowStockList()` feeds the dashboard. |
+| `suggestions.ts` | "Works well with" on product pages. See the section below. |
 | `variants.ts`, `specs.ts` | Product options and specifications. |
 | `policies.ts` | Policy pages and their full drafts. |
 | `launch-checks.ts` | What the owner's Launch checklist checks. |
@@ -98,6 +100,8 @@ src/
   whoever has the `ADMIN_EMAIL` address; that isn't stored as a role, so it can't be changed in
   the portal. (The `canAddUsers`-style columns are from day 4 and are no longer used.)
 - **Setting** (key and value: shop settings, policy texts, the site switch), **RateHit**, **AdminLog**.
+- **ProductEvent**: anonymous shopping history for suggestions (random visitor id from the `sd_vid`
+  cookie, product, `VIEW`/`CART`/`ORDER`, time). No personal data; rows older than 180 days are cleared.
 
 ## Who can do what in the admin
 
@@ -133,6 +137,31 @@ and the admin's own files, and only the owner can sign in.
 5. Admin › Orders moves it through Being prepared, Sent out, Delivered (or Cancelled, which puts the
    stock and any discount use back).
 
+## "Works well with" suggestions (src/lib/suggestions.ts)
+
+Nix's design (2026-12-25). Four slots on each product page; sold-out and draft products are skipped.
+
+1. **Slot 1: this shopper's own history.** `ProductEvent` rows for their `sd_vid`, weighted
+   bought 5, cart 3, viewed 1, newer counts more.
+2. **Slot 2: everyone's history.** Products that other shoppers who touched this product also
+   touched; then the most popular products in the same top category.
+3. **Slots 3-4: categories, random.** Subcategories of the product's categories, sibling
+   categories under the same parent, and the hidden "goes with" rules in `CATEGORY_PAIRS`
+   (keywords matched against category names, so a new category called "Guitar cables" pairs
+   with guitars by itself). The client doesn't see these rules; change them in that file.
+4. An empty slot is filled from the other side.
+
+Views come from `TrackView` (a small POST to `/api/events` after the page loads); cart adds and
+orders are logged in the server actions.
+
+## Shop look: dark style and textures
+
+`src/components/store/StoreFrame.tsx` wraps every shop page in `.store-themed` (dark colours
+set as CSS variables at the end of `globals.css`) plus one texture class. Nix is choosing between
+textures: foam (shop and categories), grille (product pages), waves (cart), metal (checkout and
+order pages), desk (everything else). Once chosen, set `FORCED` in that file to use one everywhere.
+The textures are CSS gradients only, no images.
+
 ## Running it on your computer
 
 ```
@@ -143,7 +172,9 @@ npx prisma db seed           # categories, states and the owner account
 npm run dev                  # http://localhost:3000, admin at /admin
 ```
 
-Tests run against a running app, for example after `npm run build && npm start`:
+Tests run against a running app, for example after `npm run build && npm start`
+(`day7-test.mjs` covers discounts on/off, low stock and suggestions; `scripts/browser/day7-browser.mjs`
+drives headless Chrome with axe-core for the phone menu, Share, two-step checkout and contrast):
 
 ```
 BASE_URL=http://localhost:3000 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=yourpassword node scripts/roles-test.mjs
