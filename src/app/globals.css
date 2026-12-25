@@ -466,3 +466,19 @@ details.inline-edit[open] { background: #fafbfc; border: 1px solid var(--border)
 .help-guide figure { margin: 16px 0; }
 .help-guide img { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius); }
 .help-guide code { background: #eef0f3; padding: 1px 5px; border-radius: 4px; }
+
+/* Product page: Share menu and "Find out more" accordion (day 7) */
+.share { position: relative; display: inline-block; }
+.share-menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; min-width: 200px; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 8px 24px #0003; padding: 6px; }
+.share-menu ul { list-style: none; margin: 0; padding: 0; }
+.share-menu a, .share-menu button { display: block; width: 100%; text-align: left; padding: 10px 12px; min-height: 44px; box-sizing: border-box; border: 0; background: none; font: inherit; color: var(--text); text-decoration: none; border-radius: 6px; cursor: pointer; }
+.share-menu a:hover, .share-menu button:hover { background: var(--violet-soft); }
+.share-status { margin: 4px 12px; font-size: 0.9rem; color: var(--success); min-height: 1em; }
+details.accordion { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); margin: 12px 0; }
+details.accordion > summary { cursor: pointer; padding: 12px 16px; font-weight: 600; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; }
+details.accordion > summary::after { content: "+"; margin-left: auto; font-size: 1.3rem; line-height: 1; }
+details.accordion[open] > summary::after { content: "\2212"; }
+details.accordion > summary::-webkit-details-marker { display: none; }
+details.accordion > summary { list-style: none; }
+.accordion-body { padding: 0 16px 12px; }
+.accordion-body .product-actions { margin: 8px 0 0; }

@@ -112,6 +112,13 @@ model Product {
   /// and the product's own stock is their total.
   variants       ProductVariant[]
   reviews        Review[]
+  /// Discount codes take money off this product (Nix 2026-12-25: per-product tick, product form > More settings).
+  discountable   Boolean   @default(true)
+  /// Email the shop when stock falls to this many or fewer. Empty = the shop default in Settings.
+  lowStockAlert  Int?
+  /// When the last low-stock email went out; cleared when stock goes back above the alert level.
+  lowStockAlertedAt DateTime?
+  events         ProductEvent[]
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
@@ -132,6 +139,9 @@ model ProductVariant {
   price     Int?
   stock     Int      @default(0)
   sortOrder Int      @default(0)
+  /// Low-stock email level for this option. Empty = the product's level (or the shop default).
+  lowStockAlert     Int?
+  lowStockAlertedAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -368,4 +378,21 @@ model AdminLog {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+/// What anonymous shoppers looked at, added to cart and bought, for "Works well with" suggestions
+/// (Nix 2026-12-25). visitorId is a random id in a cookie: no name, email or address is kept here.
+/// Rows older than 180 days are cleared as new ones come in.
+model ProductEvent {
+  id        String   @id @default(cuid())
+  visitorId String
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  /// "VIEW", "CART" or "ORDER".
+  kind      String
+  at        DateTime @default(now())
+
+  @@index([visitorId, at])
+  @@index([productId, kind])
+  @@index([at])
 }

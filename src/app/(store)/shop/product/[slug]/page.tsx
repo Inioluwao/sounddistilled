@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Gallery } from "@/components/store/Gallery";
 import { ProductCard } from "@/components/store/ProductCard";
+import { ShareButton } from "@/components/store/ShareButton";
 import { getCategoryList } from "@/lib/categories";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
@@ -213,16 +214,22 @@ export default async function ProductPage({ params, searchParams }: Props) {
             </form>
           )}
           <div className="product-actions">
-            <a className="btn" href={`https://wa.me/${whatsapp}?text=${enquiry}`} rel="noopener">
-              Ask about this on WhatsApp
-            </a>
-            <a className="btn" href={`mailto:${CONTACT.email}?subject=${enquiry}`}>
-              Email us
-            </a>
-            <a className="btn" href={`https://wa.me/?text=${encodeURIComponent(`${product.name}: ${absoluteUrl(`/shop/product/${product.slug}`)}`)}`} rel="noopener">
-              Share on WhatsApp
-            </a>
+            <ShareButton url={absoluteUrl(`/shop/product/${product.slug}`)} title={product.name} />
           </div>
+          <details className="accordion">
+            <summary>Find out more</summary>
+            <div className="accordion-body">
+              <p>Questions about this item, delivery or a bulk order? We reply quickly.</p>
+              <div className="product-actions">
+                <a className="btn" href={`https://wa.me/${whatsapp}?text=${enquiry}`} rel="noopener">
+                  Ask about this on WhatsApp
+                </a>
+                <a className="btn" href={`mailto:${CONTACT.email}?subject=${enquiry}`}>
+                  Email us
+                </a>
+              </div>
+            </div>
+          </details>
 
           {product.description && (
             <section className="product-description" aria-labelledby="desc-heading">
