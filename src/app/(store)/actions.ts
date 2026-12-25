@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { checkLowStock } from "@/lib/low-stock";
+import { ensureVisitorId, logEvents, visitorId } from "@/lib/suggestions";
 import { randomBytes } from "node:crypto";
 import { lineKey, loadCart, MAX_QTY, readCartCookie, writeCartCookie } from "@/lib/cart";
 import { availableMethods, type PaymentMethod } from "@/lib/payments";
@@ -53,6 +54,7 @@ export async function addToCart(formData: FormData) {
   if (line) line.q = Math.min(line.q + qty, MAX_QTY, stock);
   else cart.push({ ...entry, q: Math.min(qty, stock) });
   await writeCartCookie(cart);
+  await logEvents(await ensureVisitorId(), "CART", [product!.id]);
   redirect("/shop/cart?added=1");
 }
 
@@ -170,6 +172,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const placed = order;
   after(() => sendOrderPlacedEmails(placed));
   after(() => checkLowStock(placed.items.map((i) => i.productId)));
+  await logEvents(await visitorId(), "ORDER", placed.items.map((i) => i.productId));
   const orderUrl = `/shop/order/${order.id}?t=${order.accessToken}`;
   if (method === "BANK_TRANSFER") redirect(orderUrl);
   redirect(`/api/payments/start?order=${order.id}&t=${order.accessToken}`);

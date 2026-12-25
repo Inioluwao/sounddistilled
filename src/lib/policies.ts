@@ -134,6 +134,7 @@ Soundistilled Ventures, Lagos, Nigeria, runs this shop and is responsible for th
 - When you create an account: your email address, a password we store in scrambled form so nobody can read it, and any details you save.
 - When you send an enquiry or a review: your name, contact details and your message.
 - When you browse: small files called cookies that keep your cart, your delivery location and your sign-in. We don't use advertising cookies.
+- Which products you look at, add to your cart or buy, linked only to a random code in a cookie on your device (not to your name, email or phone). We use it to suggest products that go well together, and delete it after 180 days.
 
 ## Why we use them
 We use your details to take and deliver your order, contact you about your order or enquiry, send the emails you need (such as order confirmations and password resets), prevent fraud, and keep the records Nigerian law asks businesses to keep. We don't sell your details, and we don't send you marketing unless you ask for it.

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { Gallery } from "@/components/store/Gallery";
 import { ProductCard } from "@/components/store/ProductCard";
 import { ShareButton } from "@/components/store/ShareButton";
+import { TrackView } from "@/components/store/TrackView";
+import { worksWellWith } from "@/lib/suggestions";
 import { getCategoryList } from "@/lib/categories";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
@@ -13,7 +15,7 @@ import { parseSpecs } from "@/lib/specs";
 import { breadcrumbJsonLd, JsonLd } from "@/components/store/JsonLd";
 import { ReviewForm } from "./ReviewForm";
 import { addToCart } from "../../../actions";
-import { cardSelect, getShopperRegion, priceFor, PUBLISHED } from "@/lib/storefront";
+import { getShopperRegion, priceFor, PUBLISHED } from "@/lib/storefront";
 
 type Props = { params: Promise<{ slug: string }>; searchParams?: Promise<Record<string, string | string[] | undefined>> };
 
@@ -70,12 +72,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const reviewCount = reviewStats?._count ?? 0;
   const average = reviewStats?._avg.rating ?? 0;
 
-  const related = await db.product.findMany({
-    where: { ...PUBLISHED, NOT: { id: product.id }, categories: { some: { categoryId: { in: product.categories.map((c) => c.categoryId) } } } },
-    orderBy: [{ featured: "desc" }, { createdAt: "desc" }],
-    take: 4,
-    select: cardSelect(region?.id ?? null),
-  });
+  // "Works well with": this shopper's history, then everyone's, then related categories (src/lib/suggestions.ts).
+  const related = await worksWellWith({ id: product.id, categoryIds: product.categories.map((c) => c.categoryId) }, region?.id ?? null);
 
   const enquiry = encodeURIComponent(`Hello Soundistilled, I'm interested in: ${product.name}${product.sku ? ` (${product.sku})` : ""}`);
   const whatsapp = CONTACT.phone.replace(/[^\d]/g, "");
@@ -117,6 +115,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           { name: product.name, path: `/shop/product/${product.slug}` },
         ])}
       />
+      <TrackView productId={product.id} />
       <nav aria-label="Breadcrumb" className="store-breadcrumbs">
         <ol>
           <li>
@@ -287,7 +286,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
 
       {related.length > 0 && (
         <section aria-labelledby="related-heading" className="related">
-          <h2 id="related-heading">You may also like</h2>
+          <h2 id="related-heading">Works well with</h2>
           <ul className="product-grid">
             {related.map((p) => (
               <ProductCard key={p.id} product={p} currency={settings.currency} nonOfficialLabel={settings.nonOfficialLabel} />
