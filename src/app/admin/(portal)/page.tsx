@@ -1,9 +1,10 @@
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { lowStockList } from "@/lib/low-stock";
 import { formatMoney } from "@/lib/money";
 import { orderLabel } from "@/lib/payments";
-import { getSettings, LOW_STOCK_AT } from "@/lib/settings";
+import { getSettings } from "@/lib/settings";
 
 export const metadata = { title: "Dashboard" };
 
@@ -22,12 +23,8 @@ export default async function DashboardPage() {
     db.series.count(),
     db.review.count({ where: { status: "PENDING" } }),
   ]);
-  const lowStock = await db.product.findMany({
-    where: { status: "PUBLISHED", stock: { gt: 0, lte: LOW_STOCK_AT } },
-    orderBy: { stock: "asc" },
-    take: 10,
-    select: { id: true, name: true, stock: true },
-  });
+  // Each item's own alert level (product, option or the shop's level in Settings).
+  const lowStock = await lowStockList(15);
   // Unpaid orders older than 3 days still hold their items out of stock until someone cancels them.
   const staleUnpaid = await db.order.findMany({
     where: { paymentStatus: "UNPAID", status: { not: "CANCELLED" }, createdAt: { lt: new Date(Date.now() - 3 * 86_400_000) } },
@@ -132,11 +129,13 @@ export default async function DashboardPage() {
       {lowStock.length > 0 && (
         <section className="card" aria-labelledby="low-stock-heading">
           <h2 id="low-stock-heading">Running low</h2>
-          <p className="card-note">Published products with {LOW_STOCK_AT} or fewer left.</p>
+          <p className="card-note">
+            Published products and options at or below their low stock level. Change the levels in <Link href="/admin/settings">Settings</Link> (Advanced) or on each product.
+          </p>
           <ul>
             {lowStock.map((p) => (
-              <li key={p.id}>
-                <Link href={`/admin/products/${p.id}`}>{p.name}</Link>: {p.stock} left
+              <li key={`${p.productId}-${p.variantId ?? ""}`}>
+                <Link href={`/admin/products/${p.productId}`}>{p.name}</Link>: {p.stock === 0 ? "sold out" : `${p.stock} left`} (alert at {p.level})
               </li>
             ))}
           </ul>

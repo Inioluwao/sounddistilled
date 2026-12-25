@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { logActivity } from "@/lib/activity";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { checkLowStock } from "@/lib/low-stock";
 import { emailEnabled, sendOrderPlacedEmails } from "@/lib/email";
 import { parseAmount } from "@/lib/money";
 import { orderLabel, PAYMENT_METHODS } from "@/lib/payments";
@@ -111,6 +112,8 @@ export async function createManualOrder(_prev: ManualOrderState, formData: FormD
     if (e instanceof Error && e.message.startsWith("STOCK:")) return fail(`Not enough "${e.message.slice(6)}" in stock. Lower the quantity or update the stock first.`);
     throw e;
   }
+  const stocked = order.items.map((i) => i.productId);
+  after(() => checkLowStock(stocked));
   await logActivity(me, `Entered order ${orderLabel(order.number)} for ${order.customerName}`, `/admin/orders/${order.id}`);
   if (emailEnabled() && v("emailCustomer") === "on" && order.email) {
     const placed = order;

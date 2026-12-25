@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { checkLowStock } from "@/lib/low-stock";
 import { randomBytes } from "node:crypto";
 import { lineKey, loadCart, MAX_QTY, readCartCookie, writeCartCookie } from "@/lib/cart";
 import { availableMethods, type PaymentMethod } from "@/lib/payments";
@@ -168,6 +169,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   }
   const placed = order;
   after(() => sendOrderPlacedEmails(placed));
+  after(() => checkLowStock(placed.items.map((i) => i.productId)));
   const orderUrl = `/shop/order/${order.id}?t=${order.accessToken}`;
   if (method === "BANK_TRANSFER") redirect(orderUrl);
   redirect(`/api/payments/start?order=${order.id}&t=${order.accessToken}`);

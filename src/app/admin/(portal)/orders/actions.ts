@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
+import { checkLowStock } from "@/lib/low-stock";
 import { parseAmount } from "@/lib/money";
 
 import { PAYMENT_LABELS, STATUS_LABELS } from "./labels";
@@ -58,6 +59,7 @@ export async function updateOrder(id: string, formData: FormData) {
       },
     });
   });
+  if ((order!.status === "CANCELLED") !== (status === "CANCELLED")) after(() => checkLowStock(order!.items.map((i) => i.productId)));
   const changes = [
     status !== order!.status && `status to ${STATUS_LABELS[status]}`,
     paymentStatus !== order!.paymentStatus && `payment to ${PAYMENT_LABELS[paymentStatus]}`,

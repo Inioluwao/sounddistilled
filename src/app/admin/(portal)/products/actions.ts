@@ -6,6 +6,7 @@ import { z } from "zod";
 import { requireProductAccess } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
 import { db } from "@/lib/db";
+import { checkLowStock } from "@/lib/low-stock";
 import { checkImage, DIRECT_UPLOAD_PATH, filesFrom, imageKey } from "@/lib/images";
 import { parseAmount } from "@/lib/money";
 import { slugify } from "@/lib/slug";
@@ -180,6 +181,7 @@ export async function updateProduct(productId: string, _prev: ProductFormState, 
   ]);
   // With options, stock is set per option; the product keeps their total.
   await syncProductStock(db, productId);
+  await checkLowStock([productId]);
   const priceNote = result.data.price !== existing.price ? " (price changed)" : "";
   const statusNote = result.data.status !== existing.status ? ` (${result.data.status === "PUBLISHED" ? "published" : "moved to draft"})` : "";
   await logActivity(me, `Edited product "${result.data.name}"${priceNote}${statusNote}`, `/admin/products/${productId}`);
@@ -380,7 +382,7 @@ export async function saveVariants(productId: string, formData: FormData) {
   const product = await db.product.findUnique({ where: { id: productId }, select: { id: true, name: true, variants: { select: { id: true } } } });
   if (!product) redirect("/admin/products?error=not-found");
   const fail = (error: string): never => redirect(`/admin/products/${productId}?error=${error}#options`);
-  type Row = { id?: string; name: string; sku: string | null; price: number | null; stock: number; sortOrder: number };
+  type Row = { id?: string; name: string; sku: string | null; price: number | null; stock: number; sortOrder: number; lowStockAlert: number | null };
   const rows: Row[] = [];
   const removals: string[] = [];
   const read = (prefix: string, sortOrder: number, id?: string) => {
@@ -388,13 +390,16 @@ export async function saveVariants(productId: string, formData: FormData) {
     const sku = String(formData.get(`${prefix}_sku`) ?? "").trim().slice(0, 80) || null;
     const priceText = String(formData.get(`${prefix}_price`) ?? "").trim();
     const stockText = String(formData.get(`${prefix}_stock`) ?? "").trim();
+    const alertText = String(formData.get(`${prefix}_alert`) ?? "").trim();
     if (!id && !name && !sku && !priceText && !stockText) return; // empty new row
+    const lowStockAlert = alertText === "" ? null : Number(alertText);
+    if (lowStockAlert !== null && (!Number.isInteger(lowStockAlert) || lowStockAlert < 0)) fail("option-stock");
     if (!name) fail("option-name");
     const price = parseAmount(priceText);
     if (Number.isNaN(price)) fail("bad-price");
     const stock = stockText === "" ? 0 : Number(stockText);
     if (!Number.isInteger(stock) || stock < 0) fail("option-stock");
-    rows.push({ id, name, sku, price, stock, sortOrder });
+    rows.push({ id, name, sku, price, stock, sortOrder, lowStockAlert });
   };
   product!.variants.forEach((v, i) => {
     if (formData.get(`v_${v.id}_remove`) === "on") removals.push(v.id);
@@ -414,12 +419,13 @@ export async function saveVariants(productId: string, formData: FormData) {
   await db.$transaction(async (tx) => {
     if (removals.length) await tx.productVariant.deleteMany({ where: { productId, id: { in: removals } } });
     for (const r of rows) {
-      const data = { name: r.name, sku: r.sku, price: r.price, stock: r.stock, sortOrder: r.sortOrder };
+      const data = { name: r.name, sku: r.sku, price: r.price, stock: r.stock, sortOrder: r.sortOrder, lowStockAlert: r.lowStockAlert };
       if (r.id) await tx.productVariant.update({ where: { id: r.id }, data });
       else await tx.productVariant.create({ data: { ...data, productId } });
     }
     await syncProductStock(tx, productId);
   });
+  await checkLowStock([productId]);
   await logActivity(me, `Changed the options of "${product!.name}"`, `/admin/products/${productId}`);
   revalidatePath(`/admin/products/${productId}`);
   redirect(`/admin/products/${productId}?msg=options-saved#options`);

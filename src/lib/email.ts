@@ -194,3 +194,18 @@ export async function sendPasswordResetEmail(c: { name: string; email: string },
   );
   await sendEmail({ to: c.email, subject: "Reset your Soundistilled password", ...mail, replyTo: CONTACT.email });
 }
+
+/** Low-stock alert to the shop inbox (Nix 2026-12-25, approved idea 5). One email per check, listing every item that just ran low. */
+export async function sendLowStockEmail(items: { name: string; stock: number; level: number; productId: string }[]) {
+  if (!items.length) return false;
+  const mail = layout(
+    items.length === 1 ? `Running low: ${items[0].name}` : `${items.length} items are running low`,
+    [
+      "These items have reached their low stock level. You may want to reorder:",
+      ...items.map((i) => `- ${i.name}: ${i.stock === 0 ? "sold out" : `${i.stock} left`} (alert at ${i.level})`),
+      "You'll get one email each time an item runs low. It resets when you restock above the level.",
+    ],
+    { label: "Open products in admin", url: absoluteUrl(items.length === 1 ? `/admin/products/${items[0].productId}` : "/admin") },
+  );
+  return sendEmail({ to: shopInbox(), subject: items.length === 1 ? `Running low: ${items[0].name}` : `${items.length} items are running low`, ...mail });
+}

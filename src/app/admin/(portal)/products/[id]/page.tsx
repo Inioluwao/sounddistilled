@@ -176,6 +176,7 @@ export default async function EditProductPage({
                   <th scope="col">SKU</th>
                   <th scope="col">Price ({settings.currency})</th>
                   <th scope="col">In stock</th>
+                  <th scope="col">Low stock alert</th>
                   <th scope="col">Order</th>
                   <th scope="col">Remove</th>
                 </tr>
@@ -194,6 +195,9 @@ export default async function EditProductPage({
                     </td>
                     <td>
                       <input aria-label={`Option ${i + 1} stock`} name={`v_${v.id}_stock`} type="number" min={0} step={1} defaultValue={v.stock} />
+                    </td>
+                    <td>
+                      <input aria-label={`Option ${i + 1} low stock alert (empty = product's level)`} name={`v_${v.id}_alert`} type="number" min={0} step={1} defaultValue={v.lowStockAlert ?? ""} placeholder="—" />
                     </td>
                     <td>
                       <input aria-label={`Option ${i + 1} position`} name={`v_${v.id}_order`} type="number" min={0} step={1} defaultValue={i + 1} />
@@ -216,6 +220,9 @@ export default async function EditProductPage({
                     </td>
                     <td>
                       <input aria-label={`New option ${n + 1} stock`} name={`new_${n}_stock`} type="number" min={0} step={1} />
+                    </td>
+                    <td>
+                      <input aria-label={`New option ${n + 1} low stock alert (empty = product's level)`} name={`new_${n}_alert`} type="number" min={0} step={1} />
                     </td>
                     <td />
                     <td />
