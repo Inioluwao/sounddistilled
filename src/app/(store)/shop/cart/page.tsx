@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { loadCart } from "@/lib/cart";
 import { formatMoney } from "@/lib/money";
@@ -122,6 +123,7 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
             )}
             {region ? <p className="muted">Prices for {region.name}.</p> : <p className="muted">You choose your delivery location at checkout, and prices update for it there.</p>}
             <Link href="/shop/checkout" className="btn btn-primary btn-block">
+              <Icon name="lock" />
               Go to checkout
             </Link>
             <p className="muted cart-quote">

@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 
 export const metadata = { title: "Page not found" };
@@ -12,7 +13,10 @@ export default function StoreNotFound() {
           Search products
         </label>
         <input id="nf-q" name="q" type="search" placeholder="Search products" />
-        <button type="submit">Search</button>
+        <button type="submit">
+          <Icon name="search" />
+          Search
+        </button>
       </form>
       <p>
         <Link href="/shop">Browse the shop</Link> or <Link href="/contact">contact us</Link>.

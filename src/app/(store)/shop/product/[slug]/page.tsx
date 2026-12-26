@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Gallery } from "@/components/store/Gallery";
@@ -208,6 +209,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
               <label htmlFor="quantity">Quantity</label>
               <input id="quantity" name="quantity" type="number" min={1} max={Math.min(99, product.stock)} defaultValue={1} />
               <button type="submit" className="btn btn-primary">
+                <Icon name="cart" />
                 Add to cart
               </button>
             </form>
@@ -221,9 +223,11 @@ export default async function ProductPage({ params, searchParams }: Props) {
               <p>Questions about this item, delivery or a bulk order? We reply quickly.</p>
               <div className="product-actions">
                 <a className="btn" href={`https://wa.me/${whatsapp}?text=${enquiry}`} rel="noopener">
+                  <Icon name="whatsapp" />
                   Ask about this on WhatsApp
                 </a>
                 <a className="btn" href={`mailto:${CONTACT.email}?subject=${enquiry}`}>
+                  <Icon name="mail" />
                   Email us
                 </a>
               </div>

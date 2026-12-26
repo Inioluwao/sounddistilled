@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { StoreFrame } from "@/components/store/StoreFrame";
 import { Drawer } from "@/components/store/Drawer";
@@ -30,7 +31,10 @@ export default async function StoreLayout({ children }: { children: React.ReactN
               Search products
             </label>
             <input id="store-q" name="q" type="search" placeholder="Search products" />
-            <button type="submit">Search</button>
+            <button type="submit">
+              <Icon name="search" />
+              <span className="search-label">Search</span>
+            </button>
           </form>
           {/* Nix 2026-12-23: on phones, the menu links, account and cart sit in a side panel opened by the menu button. */}
           <Drawer
@@ -63,9 +67,11 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             </nav>
             <div className="store-menu-links">
               <Link href={customer ? "/account" : "/account/sign-in"} className="store-cart-link">
+                <Icon name="user" />
                 {customer ? "Your account" : "Sign in"}
               </Link>
               <Link href="/shop/cart" className="store-cart-link">
+                <Icon name="cart" />
                 Cart{cart.count > 0 && <span className="cart-count"> ({cart.count})</span>}
               </Link>
             </div>

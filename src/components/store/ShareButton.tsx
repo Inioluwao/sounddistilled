@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
+
 import { useEffect, useId, useRef, useState } from "react";
 
 /**
@@ -67,6 +69,7 @@ export function ShareButton({ url, title }: { url: string; title: string }) {
   return (
     <div className="share" ref={wrap}>
       <button type="button" className="btn" ref={button} aria-expanded={open} aria-controls={menuId} onClick={onShare}>
+        <Icon name="share" />
         Share
       </button>
       <div id={menuId} className="share-menu" hidden={!open}>

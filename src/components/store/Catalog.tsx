@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -89,7 +90,12 @@ export async function Catalog({
     <div className="catalog">
       {/* Nix 2026-12-23: on phones, search and filters open in a side panel from a Filters button. */}
       <div className="catalog-side">
-        <Drawer title="Filters" buttonLabel={`Filters${activeCount ? ` (${activeCount})` : ""}`} buttonClassName="btn filters-button" className="filters-drawer">
+        <Drawer title="Filters" buttonLabel={
+          <>
+            <Icon name="filter" />
+            Filters{activeCount ? ` (${activeCount})` : ""}
+          </>
+        } buttonClassName="btn filters-button" className="filters-drawer">
           <form method="get" action={basePath} className="catalog-filters" aria-label="Filter products">
             <h2 className="visually-hidden">Filters</h2>
             <div className="field">
