@@ -775,3 +775,5 @@ details.accordion > summary { list-style: none; }
   .h2-hero, .h2-band { margin-left: calc(600px - 50vw); margin-right: calc(600px - 50vw); padding-left: calc(50vw - 600px); padding-right: calc(50vw - 600px); }
 }
 .icon-link { display: inline-flex; align-items: center; gap: 6px; word-break: break-word; }
+.review-details .review-form { border: 0; background: transparent; padding: 0 16px 16px; }
+.product-card-maker, .product-card-name { overflow-wrap: anywhere; }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Icon } from "@/components/Icon";
 import { submitReview, type ReviewState } from "./review-actions";
 
 export function ReviewForm({ productId }: { productId: string }) {
@@ -12,9 +13,11 @@ export function ReviewForm({ productId }: { productId: string }) {
       </p>
     );
   const v = state.values ?? {};
+  // Folded away on the page (day 8, now that reviews are on), so "Works well with" isn't pushed far down. It stays open after a failed send.
   return (
-    <form action={action} className="review-form" noValidate>
-      <h3>Write a review</h3>
+    <details className="accordion review-details" open={Boolean(state.error)}>
+      <summary>Write a review</summary>
+    <form action={action} className="review-form accordion-body" noValidate>
       <input type="hidden" name="productId" value={productId} />
       {state.error && (
         <p className="notice notice-error" role="alert">
@@ -45,8 +48,10 @@ export function ReviewForm({ productId }: { productId: string }) {
         <input id="review-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
       <button type="submit" className="btn" disabled={pending}>
+        <Icon name="chat" />
         {pending ? "Sending…" : "Send review"}
       </button>
     </form>
+    </details>
   );
 }
