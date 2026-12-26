@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { loadCart } from "@/lib/cart";
 import { formatMoney } from "@/lib/money";
-import { availableMethods, PAYMENT_METHODS } from "@/lib/payments";
+import { availableMethods, PAYMENT_METHODS, paymentTestMode } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { activeRegions, getShopperRegion } from "@/lib/storefront";
 import { getCurrentCustomer } from "@/lib/customer";
@@ -19,7 +19,13 @@ export default async function CheckoutPage() {
   const money = (n: number) => formatMoney(n, settings.currency);
   const discount = await cartDiscount(cart.eligibleSubtotal, settings.currency, discountsOn(settings));
   const off = discount?.amount ?? 0;
-  const methods = availableMethods(settings).map((m) => ({ value: m, label: PAYMENT_METHODS[m] }));
+  const testMode = paymentTestMode();
+  const methods = availableMethods(settings).map((m) => ({
+    value: m,
+    label: PAYMENT_METHODS[m],
+    icon: m === "BANK_TRANSFER" ? ("bank" as const) : ("card" as const),
+    note: testMode && m !== "BANK_TRANSFER" ? "Test mode: no money is taken" : undefined,
+  }));
   return (
     <>
       <nav aria-label="Breadcrumb" className="store-breadcrumbs">
@@ -56,6 +62,7 @@ export default async function CheckoutPage() {
               : "Choose your location to see local prices and the delivery fee."
           }
           methods={methods}
+          testMode={testMode}
           policyLinks={policies.map((p) => ({ slug: p.slug, title: p.title }))}
           initial={customer ? { customerName: customer.name, email: customer.email, phone: customer.phone ?? "", address: customer.address ?? "", city: customer.city ?? "" } : undefined}
         />

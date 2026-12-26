@@ -8,7 +8,7 @@ import { checkLowStock } from "@/lib/low-stock";
 import { ensureVisitorId, logEvents, visitorId } from "@/lib/suggestions";
 import { randomBytes } from "node:crypto";
 import { lineKey, loadCart, MAX_QTY, readCartCookie, writeCartCookie } from "@/lib/cart";
-import { availableMethods, type PaymentMethod } from "@/lib/payments";
+import { availableMethods, paymentTestMode, type PaymentMethod } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { sendOrderPlacedEmails } from "@/lib/email";
 import { getCurrentCustomer } from "@/lib/customer";
@@ -103,6 +103,9 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   }
   const discount = code ? discountAmount(code, cart.eligibleSubtotal) : 0;
   const deliveryFee = region?.deliveryFee ?? 0;
+
+  // Card payment test mode (preview builds only): show the payment step without saving an order or moving stock.
+  if (paymentTestMode() && (method === "PAYSTACK" || method === "FLUTTERWAVE")) redirect(`/shop/pay/test?method=${method}`);
 
   let order;
   try {

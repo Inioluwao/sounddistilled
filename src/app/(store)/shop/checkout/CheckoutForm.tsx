@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { placeOrder, setRegion, type CheckoutState } from "../../actions";
+import { Icon, type IconName } from "@/components/Icon";
 
 const SAVED = "sd_checkout_draft";
 const STEP1 = ["customerName", "email", "phone", "address", "city"] as const;
@@ -21,8 +22,11 @@ export function CheckoutForm({
   regions,
   currentRegion,
   deliveryNote,
+  testMode = false,
 }: {
-  methods: { value: string; label: string }[];
+  methods: { value: string; label: string; icon?: IconName; note?: string }[];
+  /** Card payments shown in test mode (preview builds only). */
+  testMode?: boolean;
   initial?: Record<string, string>;
   policyLinks?: { slug: string; title: string }[];
   regions: { code: string; name: string }[];
@@ -188,6 +192,7 @@ export function CheckoutForm({
           </fieldset>
           <button type="button" className="btn btn-primary btn-block" onClick={next}>
             Continue to payment
+            <Icon name="arrow" />
           </button>
         </div>
 
@@ -209,18 +214,41 @@ export function CheckoutForm({
           </div>
           <fieldset>
             <legend>How would you like to pay?</legend>
+            {testMode && (
+              <p className="notice notice-info pay-test-note">
+                Card payments are in test mode on this preview. You&apos;ll see the payment step, but no order is saved and no money is taken.
+              </p>
+            )}
             {methods.length === 0 ? (
               <p className="field-error">Online ordering isn&apos;t open yet. Please contact us to order.</p>
             ) : (
-              methods.map((m, i) => (
-                <div className="field field-check" key={m.value}>
-                  <input id={`pm-${m.value}`} type="radio" name="paymentMethod" value={m.value} defaultChecked={v.paymentMethod ? v.paymentMethod === m.value : i === 0} />
-                  <label htmlFor={`pm-${m.value}`}>{m.label}</label>
-                </div>
-              ))
+              <div className="pay-options">
+                {methods.map((m, i) => (
+                  <div className="pay-option" key={m.value}>
+                    <input
+                      id={`pm-${m.value}`}
+                      type="radio"
+                      name="paymentMethod"
+                      value={m.value}
+                      defaultChecked={v.paymentMethod ? v.paymentMethod === m.value : i === 0}
+                      aria-describedby={m.note ? `pm-${m.value}-note` : undefined}
+                    />
+                    <label htmlFor={`pm-${m.value}`}>
+                      {m.icon && <Icon name={m.icon} />}
+                      <span>{m.label}</span>
+                    </label>
+                    {m.note && (
+                      <span id={`pm-${m.value}-note`} className="pay-option-note">
+                        {m.note}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
             )}
           </fieldset>
           <button type="submit" className="btn btn-primary btn-block" disabled={pending || methods.length === 0}>
+            <Icon name="lock" />
             {pending ? "Placing your order…" : "Place order"}
           </button>
           {policyLinks.length > 0 && (

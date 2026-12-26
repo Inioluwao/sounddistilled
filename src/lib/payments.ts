@@ -23,10 +23,25 @@ export type PaymentMethod = keyof typeof PAYMENT_METHODS;
 export function availableMethods(settings: Record<SettingKey, string>): PaymentMethod[] {
   const out: PaymentMethod[] = [];
   if (settings.bankAccountNumber.trim()) out.push("BANK_TRANSFER");
-  if (process.env.PAYSTACK_SECRET_KEY) out.push("PAYSTACK");
-  if (process.env.FLUTTERWAVE_SECRET_KEY) out.push("FLUTTERWAVE");
+  const test = paymentTestMode();
+  if (process.env.PAYSTACK_SECRET_KEY || test) out.push("PAYSTACK");
+  if (process.env.FLUTTERWAVE_SECRET_KEY || test) out.push("FLUTTERWAVE");
   return out;
 }
+
+/**
+ * Test mode for the card payment step (day 8, Nix 2026-12-25: "Add the UI for online ordering so I can see how it looks").
+ * On preview builds and locally, while neither Paystack nor Flutterwave has keys, both show at checkout marked as a test.
+ * Choosing one checks the order as usual, then opens /shop/pay/test instead of the provider's page: no order is saved,
+ * no stock moves and no money is taken. Never on the live site (VERCEL_ENV=production). PAYMENT_TEST_MODE=off turns it off.
+ */
+export function paymentTestMode() {
+  if (process.env.PAYSTACK_SECRET_KEY || process.env.FLUTTERWAVE_SECRET_KEY) return false;
+  if (process.env.VERCEL_ENV === "production") return false;
+  return process.env.PAYMENT_TEST_MODE !== "off";
+}
+
+export const PROVIDER_NAMES = { PAYSTACK: "Paystack", FLUTTERWAVE: "Flutterwave" } as const;
 
 export function newReference(orderNumber: number) {
   return `SD${orderNumber}-${randomBytes(6).toString("hex")}`;
