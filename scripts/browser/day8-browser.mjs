@@ -46,6 +46,23 @@ for (const [name, opts] of [
   await ctx.close();
 }
 
+// three.js scene: loads when motion is allowed and WebGL works; the text around it stays HTML.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`${BASE}/home`);
+  const live = await page.waitForSelector(".h2-scene.is-live canvas", { timeout: 15000 }).then(() => true, () => false);
+  ok(live, "home: 3D scene starts when motion is allowed");
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${SHOTS}/desktop-home-3d.png` });
+  ok(await page.evaluate(() => document.querySelector(".h2-scene").getAttribute("aria-hidden") === "true"), "home: 3D scene hidden from screen readers");
+  ok(errors.length === 0, `home: no script errors${errors.length ? " " + errors.join(" | ") : ""}`);
+  await axe(page, "desktop home with 3D scene");
+  await ctx.close();
+}
+
 // Checkout payment tiles and test page (phone)
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 const page = await ctx.newPage();

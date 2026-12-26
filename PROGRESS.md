@@ -18,6 +18,14 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
   category tiles with icons; service photo tiles; a contact band (WhatsApp, call, email, enquiry form). Only the
   client's real services and contact details: no made-up numbers, clients or reviews. Hero and chooser run edge to edge
   on wide screens.
+- **Client's home page notes** (Nix 2026-12-26 06:07): title **"Welcome to Soundistilled Ventures"** with the old
+  site's tagline under it; services renamed to the client's list (Sound equipment sales and supply, Architectural
+  acoustic design and execution, Live sound reinforcement, Equipment training and maintenance, Sound equipment rentals
+  for events, Consultancy services); the names also show on the services pages.
+- **three.js hero** (Nix: "apparently three.js is used in websites so i'd like that"): a 3D speaker cabinet with a
+  pulsing woofer sending violet sound-wave rings, turning gently with the pointer. three.js 0.187.0 loads only after
+  the page is up and only with WebGL and motion allowed; otherwise the CSS level meter shows. Hidden from screen readers,
+  paused off screen or in a hidden tab, lighter on phones (`src/components/store/HeroScene.tsx`).
 - **Preview builds always show the new home page** at `/` (VERCEL_ENV=preview). The live front page still follows
   the Launch checklist switch, which now says it sets the live site.
 - **Card payment test mode** (Nix: "Add the UI for online ordering so I can see how it looks"): on previews and
@@ -31,9 +39,10 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 - **Reviews on** (Nix: "Reviews is alright"): default yes, and migration `day8_reviews_on` turns a saved "no" into
   "yes" (data only). Reviews still wait for approval. "Write a review" now folds away on the product page.
 - Textures slightly easier to see (Nix: "not textured but they're ok as is"); long maker names wrap on cards.
-- Tests: new `scripts/day8-test.mjs` (18 checks) and `scripts/browser/day8-browser.mjs` (axe on phone and desktop
-  home, checkout payment step, test payment pages; chooser by keyboard; no sideways scroll). All earlier tests and the
-  day 7 browser checks still pass.
+- Tests: new `scripts/day8-test.mjs` (19 checks) and `scripts/browser/day8-browser.mjs` (axe on phone and desktop
+  home, checkout payment step, test payment pages; 3D scene starts with no script errors; chooser by keyboard; no
+  sideways scroll). All earlier tests and the day 7 browser checks still pass on a fresh database. (day7-test's
+  "own history" check can fail on a database that already holds earlier test runs' history: test data, not a bug.)
 
 ### Next
 - Nix's look at the new home page; changes he asks for.

@@ -777,3 +777,17 @@ details.accordion > summary { list-style: none; }
 .icon-link { display: inline-flex; align-items: center; gap: 6px; word-break: break-word; }
 .review-details .review-form { border: 0; background: transparent; padding: 0 16px 16px; }
 .product-card-maker, .product-card-name { overflow-wrap: anywhere; }
+
+/* Home hero: title from the client's notes, tagline under it, three.js scene beside it (day 8). */
+.h2-hero h1 { font-size: clamp(2.1rem, 7.5vw, 3.8rem); }
+.h2-tagline { font-size: clamp(1.3rem, 4vw, 2rem); line-height: 1.2; font-weight: 700; margin: 0 0 14px; color: #fff; }
+.h2-scene { position: relative; min-height: 120px; display: flex; align-items: flex-end; }
+.h2-scene > .h2-meter { flex: 1; }
+.h2-scene.is-live { min-height: 280px; }
+.h2-scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (min-width: 700px) {
+  .h2-scene { min-height: 260px; align-self: stretch; }
+  .h2-scene.is-live { min-height: 380px; }
+}
+.h2-scene-canvas { -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%); }
+@media (max-width: 699px) { .h2-scene.is-live { min-height: 240px; } }

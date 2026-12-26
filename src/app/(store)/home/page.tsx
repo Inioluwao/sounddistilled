@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Icon, type IconName } from "@/components/Icon";
 import { ProductCard } from "@/components/store/ProductCard";
 import { SetupChooser, type ChooserPanel } from "@/components/store/SetupChooser";
+import { HeroScene } from "@/components/store/HeroScene";
 import { getCategoryList } from "@/lib/categories";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
@@ -114,10 +115,12 @@ export default async function HomePage() {
 
       <section className="h2-hero" aria-labelledby="hero-heading">
         <div className="h2-hero-text">
-          <p className="h2-eyebrow">Soundistilled Ventures · {CONTACT.address}</p>
-          <h1 id="hero-heading">
-            Give your audience the <span className="h2-glow">best listening experience</span>
-          </h1>
+          <p className="h2-eyebrow">{CONTACT.address}</p>
+          {/* Title from the client's notes (Nix 2026-12-26 06:07 Lagos); the line under it is the original site's tagline. */}
+          <h1 id="hero-heading">Welcome to Soundistilled Ventures</h1>
+          <p className="h2-tagline">
+            We help give your audience the <span className="h2-glow">best listening experience</span>
+          </p>
           <p className="h2-lead">Professional audio equipment, acoustic design and event sound for churches, venues, studios and events across Nigeria.</p>
           <div className="h2-actions">
             <Link href="/shop" className="btn btn-primary btn-big">
@@ -140,11 +143,15 @@ export default async function HomePage() {
             </button>
           </form>
         </div>
-        <div className="h2-meter" aria-hidden="true">
-          {Array.from({ length: 14 }, (_, i) => (
-            <span key={i} style={{ "--i": i } as React.CSSProperties} />
-          ))}
-        </div>
+        <HeroScene
+          fallback={
+            <div className="h2-meter">
+              {Array.from({ length: 14 }, (_, i) => (
+                <span key={i} style={{ "--i": i } as React.CSSProperties} />
+              ))}
+            </div>
+          }
+        />
       </section>
 
       <section className="h2-chain" aria-labelledby="chain-heading">

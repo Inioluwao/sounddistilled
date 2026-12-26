@@ -1,6 +1,7 @@
 /**
  * The services from the client's brief, with the wording for their pages.
  * Placeholder copy written from the original site; the client can review it.
+ * Names from the client's notes for the home page (Nix 2026-12-26 06:07 Lagos), spelling tidied.
  */
 export type Service = {
   slug: string;
@@ -17,7 +18,7 @@ export type Service = {
 export const SERVICES: Service[] = [
   {
     slug: "equipment-sales",
-    name: "Equipment sales and supply",
+    name: "Sound equipment sales and supply",
     summary: "Speakers, microphones, amplifiers, mixers and lighting from trusted brands.",
     body: [
       "We supply professional audio equipment for churches, venues, studios, schools and event companies across Nigeria.",
@@ -28,7 +29,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "acoustic-design",
-    name: "Architectural acoustic design",
+    name: "Architectural acoustic design and execution",
     summary: "Rooms that sound right: treatment, layout and system design for your space.",
     body: [
       "Good sound starts with the room. We assess your space and design acoustic treatment and speaker placement so speech is clear and music is full.",
@@ -49,7 +50,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "training-maintenance",
-    name: "Training and maintenance",
+    name: "Equipment training and maintenance",
     summary: "Keep your system working and your team confident using it.",
     body: [
       "We train sound teams to run their systems well, and we service, repair and maintain equipment so it lasts.",
@@ -59,7 +60,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "event-rentals",
-    name: "Event rentals",
+    name: "Sound equipment rentals for events",
     summary: "Rent speakers, mixers, microphones and lighting for your event.",
     body: [
       "Reliable rental equipment, with delivery, setup and an engineer if you need one.",
@@ -70,7 +71,7 @@ export const SERVICES: Service[] = [
   },
   {
     slug: "consultancy",
-    name: "Consultancy",
+    name: "Consultancy services",
     summary: "Expert advice on choosing the right equipment for your needs and budget.",
     body: [
       "Not sure what to buy? We'll look at your space, how you use it and your budget, and recommend a system that fits.",

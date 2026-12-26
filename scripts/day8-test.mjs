@@ -27,7 +27,8 @@ let fails = 0; const ok = (c, m) => { console.log(`${c ? "ok" : "FAIL"} - ${m}`)
 
 // Home page
 const home = (await get("/home")).text;
-ok(home.includes("best listening experience") && home.includes("Who are you setting up for?"), "home: tagline and chooser");
+ok(home.includes(">Welcome to Soundistilled Ventures</h1>") && home.includes("best listening experience") && home.includes("Who are you setting up for?"), "home: client's title, tagline and chooser");
+ok(home.includes("Sound equipment rentals for events") && home.includes("Architectural acoustic design and execution"), "home: service names from the client's notes");
 ok((home.match(/role="tab"/g) || []).length === 4 && (home.match(/role="tabpanel"/g) || []).length === 4, "home: 4 tabs and 4 panels");
 ok((home.match(/aria-selected="true"/g) || []).length === 1, "home: one tab selected");
 ok(home.includes("/services/live-sound") && home.includes("/shop/category/speakers"), "home: chooser links to services and categories");

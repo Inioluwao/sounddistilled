@@ -166,6 +166,8 @@ up for?" chooser (`SetupChooser.tsx`, ARIA tabs: arrows, Home, End; audiences an
 `AUDIENCES`, a renamed category is just skipped), featured products, categories, services and a contact band.
 `/` shows it once the Launch checklist switch is on (or `USE_NEW_HOME_PAGE=true`); Vercel preview builds always show
 it (`previewShowsNewHome()` in `site-switch.ts`), because preview and live share one database.
+The hero's 3D speaker is `HeroScene.tsx` (three.js, pinned 0.187.0, loaded with a dynamic import after the page is
+up; with reduced motion, forced colours or no WebGL it never loads and the CSS level meter stays).
 Icons: `src/components/Icon.tsx`, drawn for this shop, always `aria-hidden` next to visible text.
 
 ## Shop look: dark style and textures
