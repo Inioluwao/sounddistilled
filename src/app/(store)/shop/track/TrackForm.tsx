@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
+
 import { useActionState } from "react";
 import { trackOrder, type TrackState } from "./actions";
 
@@ -24,6 +26,7 @@ export function TrackForm() {
         <input id="track-email" name="email" type="email" autoComplete="email" required defaultValue={v?.email} />
       </div>
       <button type="submit" className="btn btn-primary" disabled={pending}>
+        <Icon name="search" />
         {pending ? "Looking…" : "Find my order"}
       </button>
     </form>

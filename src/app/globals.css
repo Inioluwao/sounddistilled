@@ -544,8 +544,8 @@ details.accordion > summary { list-style: none; }
 /* Acoustic foam: wedge tiles alternating direction. */
 .texture-foam {
   background-image:
-    linear-gradient(90deg, #ffffff07 50%, transparent 50%),
-    linear-gradient(0deg, #ffffff05 50%, transparent 50%),
+    linear-gradient(90deg, #ffffff0e 50%, transparent 50%),
+    linear-gradient(0deg, #ffffff0b 50%, transparent 50%),
     repeating-linear-gradient(90deg, #00000033 0 2px, transparent 2px 14px),
     repeating-linear-gradient(0deg, #00000033 0 2px, transparent 2px 14px);
   background-size: 56px 56px, 56px 56px, 28px 28px, 28px 28px;
@@ -555,7 +555,7 @@ details.accordion > summary { list-style: none; }
 .texture-grille {
   background-image:
     radial-gradient(circle at 50% 50%, #000000aa 0 2.2px, transparent 2.6px),
-    radial-gradient(circle at 50% 50%, #ffffff0d 0 3.2px, transparent 3.6px),
+    radial-gradient(circle at 50% 50%, #ffffff17 0 3.2px, transparent 3.6px),
     linear-gradient(180deg, #0c1a29, #06101a);
   background-size: 10px 10px, 10px 10px, 100% 100%;
   background-position: 0 0, 5px 5px, 0 0;
@@ -563,22 +563,22 @@ details.accordion > summary { list-style: none; }
 /* Sound waves: rings spreading from the top corner, like a speaker playing. */
 .texture-waves {
   background-image:
-    repeating-radial-gradient(circle at 100% 0%, transparent 0 22px, #9400d31f 22px 24px, transparent 24px 46px, #ffffff0a 46px 47px),
+    repeating-radial-gradient(circle at 100% 0%, transparent 0 22px, #9400d330 22px 24px, transparent 24px 46px, #ffffff12 46px 47px),
     radial-gradient(circle at 100% 0%, #2a0d3d 0, transparent 60%);
 }
 /* Brushed metal: fine horizontal lines, like an amplifier's front panel. */
 .texture-metal {
   background-image:
-    repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, #ffffff0c 0 1px, transparent 1px 3px),
     repeating-linear-gradient(0deg, #00000022 0 1px, transparent 1px 5px),
     linear-gradient(100deg, #0c1826 0%, #15263a 45%, #0a1520 100%);
 }
 /* Mixing desk: channel strips with fader slots. */
 .texture-desk {
   background-image:
-    repeating-linear-gradient(90deg, transparent 0 46px, #ffffff0a 46px 48px),
+    repeating-linear-gradient(90deg, transparent 0 46px, #ffffff12 46px 48px),
     repeating-linear-gradient(90deg, transparent 0 22px, #00000066 22px 26px, transparent 26px 48px),
-    repeating-linear-gradient(0deg, transparent 0 120px, #ffffff06 120px 122px);
+    repeating-linear-gradient(0deg, transparent 0 120px, #ffffff0c 120px 122px);
 }
 @media (prefers-contrast: more) {
   .store-themed { background-image: none; }
@@ -767,3 +767,11 @@ details.accordion > summary { list-style: none; }
   .chooser-tabs { flex-wrap: wrap; overflow: visible; }
   .h2-chain-num { font-size: 2.4rem; }
 }
+
+/* Textures a little easier to see (day 8, Nix 2026-12-25: "The backgrounds are not textured but they're ok as is"). */
+/* Hero and chooser band run edge to edge on wide screens; their content stays in the page column. */
+.store { overflow-x: clip; }
+@media (min-width: 1240px) {
+  .h2-hero, .h2-band { margin-left: calc(600px - 50vw); margin-right: calc(600px - 50vw); padding-left: calc(50vw - 600px); padding-right: calc(50vw - 600px); }
+}
+.icon-link { display: inline-flex; align-items: center; gap: 6px; word-break: break-word; }

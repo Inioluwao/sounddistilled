@@ -1,3 +1,4 @@
+import { Icon } from "@/components/Icon";
 import { loadCart } from "@/lib/cart";
 import { db } from "@/lib/db";
 import { CONTACT } from "@/lib/site-content";
@@ -42,17 +43,24 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
           <dl>
             <dt>Phone</dt>
             <dd>
-              <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`}>{CONTACT.phone}</a>
+              <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="icon-link">
+                <Icon name="phone" />
+                {CONTACT.phone}
+              </a>
             </dd>
             <dt>WhatsApp</dt>
             <dd>
-              <a href={`https://wa.me/${whatsapp}`} rel="noopener">
+              <a href={`https://wa.me/${whatsapp}`} rel="noopener" className="icon-link">
+                <Icon name="whatsapp" />
                 Chat on WhatsApp
               </a>
             </dd>
             <dt>Email</dt>
             <dd>
-              <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+              <a href={`mailto:${CONTACT.email}`} className="icon-link">
+                <Icon name="mail" />
+                {CONTACT.email}
+              </a>
             </dd>
             <dt>Location</dt>
             <dd>{CONTACT.address}</dd>

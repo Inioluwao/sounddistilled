@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
+
 import { useActionState } from "react";
 import { sendEnquiry, type EnquiryState } from "./actions";
 
@@ -60,6 +62,7 @@ export function EnquiryForm({ service, eventDetails, initialMessage }: { service
           <input id="enq-website" name="website" tabIndex={-1} autoComplete="off" />
         </div>
         <button type="submit" className="btn btn-primary" disabled={pending}>
+          <Icon name="chat" />
           {pending ? "Sending…" : "Send message"}
         </button>
       </fieldset>

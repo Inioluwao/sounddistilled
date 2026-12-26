@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
+
 import Link from "next/link";
 import { useActionState } from "react";
 import { changePassword, register, requestReset, resetPassword, signIn, updateDetails, type FormState } from "./actions";
@@ -24,7 +26,7 @@ export function SignInForm({ next }: { next: string }) {
         <label htmlFor="si-password">Password</label>
         <input id="si-password" name="password" type="password" autoComplete="current-password" required />
       </div>
-      <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
+      <button type="submit" className="btn btn-primary" disabled={pending}><Icon name="user" />{pending ? "Signing in…" : "Sign in"}</button>
       <p>
         <Link href="/account/reset">Forgot your password?</Link>
       </p>
@@ -123,7 +125,7 @@ export function RequestResetForm() {
         <label htmlFor="rr-email">Email</label>
         <input id="rr-email" name="email" type="email" autoComplete="email" required defaultValue={state.values?.email} />
       </div>
-      <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Sending…" : "Email me a link"}</button>
+      <button type="submit" className="btn btn-primary" disabled={pending}><Icon name="mail" />{pending ? "Sending…" : "Email me a link"}</button>
     </form>
   );
 }
