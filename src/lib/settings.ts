@@ -13,8 +13,8 @@ export const SETTING_DEFAULTS = {
   bankAccountNumber: "",
   /** One short line shown across the top of every shop page, e.g. "Free delivery in Lagos this week". Empty = no line. */
   announcement: "",
-  /** "yes" lets shoppers write reviews on product pages (shown after approval in Admin › Reviews). Off until the shop turns it on. */
-  reviewsEnabled: "no",
+  /** "yes" lets shoppers write reviews on product pages (shown after approval in Admin › Reviews). On since day 8 (Nix 2026-12-25: "Reviews is alright"). */
+  reviewsEnabled: "yes",
   /** Social pages shown in the shop footer. Empty = not shown. Must be https:// addresses. */
   instagramUrl: "",
   facebookUrl: "",
