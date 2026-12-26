@@ -145,9 +145,9 @@ BASE_URL=http://localhost:3000 ADMIN_EMAIL=... ADMIN_PASSWORD=... node scripts/s
 It adds test records, so run it against a local database, not the live one. The other
 scripts work the same way: `roles-test.mjs` (owner, permissions, disabling, My account,
 Activity), `account-test.mjs`, `discount-test.mjs`, `import-test.mjs`, `launch-test.mjs`,
-`policies-test.mjs`, `reviews-test.mjs`, and `variants-test.mjs` / `manual-order-test.mjs` / `day7-test.mjs` (these
+`policies-test.mjs`, `reviews-test.mjs`, and `variants-test.mjs` / `manual-order-test.mjs` / `day7-test.mjs` / `day8-test.mjs` (these
 also need `DATABASE_URL` and `psql`). `discount-test.mjs` needs discount codes on (Settings > Advanced).
-`scripts/browser/day7-browser.mjs` drives headless Chrome with axe-core (see its first lines). Some need a published product
+`scripts/browser/day7-browser.mjs` and `day8-browser.mjs` drive headless Chrome with axe-core (see its first lines). Some need a published product
 with slug `test-speaker` and bank details in Settings: see the top of each script.
 
 ## How things are organised

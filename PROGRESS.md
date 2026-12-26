@@ -7,6 +7,44 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 
 ---
 
+## 2026-12-26 (day 8): home page redesign, card payment test mode, icons, reviews on
+
+### Done
+- **Home page redesigned** (Nix 2026-12-26: "you are allowed to completely redesign the homepage"). Phone first:
+  hero with the client's own tagline ("Give your audience the best listening experience"), Shop and WhatsApp buttons,
+  a search box and a moving level meter (still for visitors who ask for less motion); **Plan, Supply, Run** linking the
+  six services; **Who are you setting up for?** chooser (Church, Event or concert, Hall/school/office, Studio or band)
+  pointing each to the services and shop categories that fit (keyboard tabs: arrows, Home, End); featured equipment;
+  category tiles with icons; service photo tiles; a contact band (WhatsApp, call, email, enquiry form). Only the
+  client's real services and contact details: no made-up numbers, clients or reviews. Hero and chooser run edge to edge
+  on wide screens.
+- **Preview builds always show the new home page** at `/` (VERCEL_ENV=preview). The live front page still follows
+  the Launch checklist switch, which now says it sets the live site.
+- **Card payment test mode** (Nix: "Add the UI for online ordering so I can see how it looks"): on previews and
+  locally, while there are no Paystack/Flutterwave keys, both show at checkout as payment tiles marked "Test mode: no
+  money is taken". Place order runs every check, then opens a stand-in payment page (amount, ways to pay on the
+  provider, "See a successful payment" / "See a failed payment"). No order is saved, no stock moves, no card fields.
+  Never on the live site; real keys turn it off.
+- **Icons next to button text**: search, cart, account/sign in, menu, filters, add to cart, share, WhatsApp, email,
+  continue to payment, go to checkout, place order, send message, find my order, contact page links. Drawn for the
+  shop (`src/components/Icon.tsx`), hidden from screen readers.
+- **Reviews on** (Nix: "Reviews is alright"): default yes, and migration `day8_reviews_on` turns a saved "no" into
+  "yes" (data only). Reviews still wait for approval. "Write a review" now folds away on the product page.
+- Textures slightly easier to see (Nix: "not textured but they're ok as is"); long maker names wrap on cards.
+- Tests: new `scripts/day8-test.mjs` (18 checks) and `scripts/browser/day8-browser.mjs` (axe on phone and desktop
+  home, checkout payment step, test payment pages; chooser by keyboard; no sideways scroll). All earlier tests and the
+  day 7 browser checks still pass.
+
+### Next
+- Nix's look at the new home page; changes he asks for.
+- More UI polish on shop, product and cart pages; then setup planner and venue sound check (approved for after sales).
+
+### Open questions for Nix
+- Staff also edit categories, brands and series: keep?
+- Domain; location pricing details (TBD).
+
+---
+
 ## 2026-12-25 (day 7): Nix's day 6 feedback, Works well with, low stock alerts, dark textured pages
 
 ### Done

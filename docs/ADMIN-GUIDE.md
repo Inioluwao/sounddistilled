@@ -215,5 +215,5 @@ they are saved. Payment companies usually ask to see them before turning on card
 - **I want to hide a product for now.** Set its **Status** to **Draft** and save.
 - **A customer wants to cancel an order.** Open it, set **Status** to **Cancelled** and save;
   the stock goes back. To change the items, cancel it and use **Enter an order** for the new one.
-- **Reviews.** They are off until switched on in Settings. New reviews wait in **Reviews** until
-  you approve them.
+- **Reviews.** They are on (Settings > Advanced turns them off). New reviews wait in **Reviews** until
+  you approve them, so nothing shows on the shop until you say so.

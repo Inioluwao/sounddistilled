@@ -134,6 +134,10 @@ and the admin's own files, and only the owner can sign in.
    Card: `/api/payments/start` sends the shopper to Paystack or Flutterwave; they come back to
    `/api/payments/callback`, and the provider also calls the webhook. Both **check the payment
    with the provider** before `markPaid`, so a faked return can't mark an order paid.
+   **Test mode** (`paymentTestMode()` in `payments.ts`): with no Paystack or Flutterwave keys and not on the live
+   site (`VERCEL_ENV` isn't `production`), both card options show at checkout marked as a test. Choosing one runs
+   every check, then `placeOrder` sends the shopper to `/shop/pay/test` instead of saving an order: no order, no
+   stock change, no money, and no card fields. `PAYMENT_TEST_MODE=off` turns it off. Real keys turn it off too.
 5. Admin › Orders moves it through Being prepared, Sent out, Delivered (or Cancelled, which puts the
    stock and any discount use back).
 
@@ -153,6 +157,16 @@ Nix's design (2026-12-25). Four slots on each product page; sold-out and draft p
 
 Views come from `TrackView` (a small POST to `/api/events` after the page loads); cart adds and
 orders are logged in the server actions.
+
+## Home page (src/app/(store)/home/page.tsx)
+
+Redesigned on day 8. Sections: hero with the client's tagline, search and a level meter (still when the visitor asks
+for reduced motion, hidden in forced colours), "Plan, Supply, Run" linking the six services, the "Who are you setting
+up for?" chooser (`SetupChooser.tsx`, ARIA tabs: arrows, Home, End; audiences and their services/category slugs in
+`AUDIENCES`, a renamed category is just skipped), featured products, categories, services and a contact band.
+`/` shows it once the Launch checklist switch is on (or `USE_NEW_HOME_PAGE=true`); Vercel preview builds always show
+it (`previewShowsNewHome()` in `site-switch.ts`), because preview and live share one database.
+Icons: `src/components/Icon.tsx`, drawn for this shop, always `aria-hidden` next to visible text.
 
 ## Shop look: dark style and textures
 
