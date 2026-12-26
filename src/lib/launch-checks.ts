@@ -3,7 +3,7 @@ import { db } from "./db";
 import { getSettings } from "./settings";
 import { filledPolicies, POLICIES } from "./policies";
 import { usesVercelBlob } from "./storage";
-import { newHomeIsOn, siteIsOff } from "./site-switch";
+import { storedNewHome, siteIsOff } from "./site-switch";
 
 export type Check = {
   id: string;
@@ -35,7 +35,7 @@ export async function launchChecks(): Promise<Check[]> {
   ]);
   const onVercel = Boolean(process.env.VERCEL);
   const siteOff = await siteIsOff();
-  const newHome = await newHomeIsOn();
+  const newHome = process.env.USE_NEW_HOME_PAGE === "true" || (await storedNewHome());
   const methods = [
     settings.bankAccountNumber.trim() ? "bank transfer" : null,
     set("PAYSTACK_SECRET_KEY") ? "Paystack" : null,

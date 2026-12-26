@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { launchChecks } from "@/lib/launch-checks";
 import { Flash } from "@/components/Flash";
-import { newHomeIsOn } from "@/lib/site-switch";
+import { previewShowsNewHome, storedNewHome } from "@/lib/site-switch";
 import { setFrontPage } from "./actions";
 
 export const metadata = { title: "Launch checklist" };
@@ -13,8 +13,9 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
   const params = await searchParams;
   const me = await requireAdmin();
   if (!me.isOwner) redirect("/admin?error=owner-only");
-  const [checks, newHome] = await Promise.all([launchChecks(), newHomeIsOn()]);
+  const [checks, stored] = await Promise.all([launchChecks(), storedNewHome()]);
   const envForced = process.env.USE_NEW_HOME_PAGE === "true";
+  const newHome = envForced || stored;
   const required = checks.filter((c) => !c.optional);
   const left = required.filter((c) => !c.ok).length;
   return (
@@ -31,13 +32,18 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
         <h2 id="front-page-h">Front page</h2>
         <p>
           {newHome ? (
-            <>The front page is the <strong>new store home page</strong>.</>
+            <>The live front page is the <strong>new store home page</strong>.</>
           ) : (
             <>
-              The front page is still the <strong>old site</strong>. You can preview the new one at <Link href="/home">/home</Link>.
+              The live front page is still the <strong>old site</strong>. You can preview the new one at <Link href="/home">/home</Link>.
             </>
           )}
         </p>
+        {previewShowsNewHome() && (
+          <p className="notice notice-info">
+            This is a preview build, so its front page always shows the new home page. The switch below sets the live site&apos;s front page.
+          </p>
+        )}
         {envForced ? (
           <p className="muted">USE_NEW_HOME_PAGE is set to true in Vercel, so the new page stays on until that variable is removed.</p>
         ) : (
