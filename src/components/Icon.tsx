@@ -24,7 +24,9 @@ export type IconName =
   | "wrench"
   | "calendar"
   | "chat"
-  | "room";
+  | "room"
+  | "pause"
+  | "play";
 
 const PATHS: Record<IconName, React.ReactNode> = {
   cart: (
@@ -119,6 +121,8 @@ const PATHS: Record<IconName, React.ReactNode> = {
   ),
   chat: <path d="M4 5h16v11H9l-5 4z" />,
   room: <path d="M3 20V8l9-4 9 4v12M3 20h18M8 20v-6h8v6" />,
+  pause: <path d="M8 5v14M16 5v14" />,
+  play: <path d="M7 4.5v15l12-7.5z" />,
 };
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {

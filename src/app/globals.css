@@ -758,7 +758,8 @@ details.accordion > summary { list-style: none; }
 .pay-result.is-failed .pay-result-icon { background: var(--danger-soft); color: var(--danger); }
 .store-search button { display: inline-flex; align-items: center; gap: 6px; }
 .store-cart-link { display: inline-flex; align-items: center; gap: 6px; }
-.filters-button, .store-menu-button { display: inline-flex; align-items: center; gap: 8px; }
+/* Only on phones and small tablets: on wide screens these open buttons stay hidden (fixed day 9). */
+@media (max-width: 820px) { .filters-button, .store-menu-button { display: inline-flex; align-items: center; gap: 8px; } }
 .store-themed .h2-more { color: #e8b4ff; }
 .home2 .home-section-head { align-items: center; }
 .home2 .home-section-head .h2-section-title { margin-bottom: 8px; }
@@ -791,3 +792,91 @@ details.accordion > summary { list-style: none; }
 }
 .h2-scene-canvas { -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 60%, transparent 100%); }
 @media (max-width: 699px) { .h2-scene.is-live { min-height: 240px; } }
+
+/* ------------------------------------------------------------------------------------------
+   Day 9 (2026-12-27), Nix 2026-12-26: "The hero region is cluttered, i want the site to be more spacious overall",
+   "some components need better contrast wit the background", "no need for filter dialog on desktop".
+   Spacing: more room between sections, cards and text on every shop page, phone and desktop.
+   Contrast (by eye, not a WCAG audit, per Nix): panels, cards, borders and quiet buttons lifted off the dark background.
+   ------------------------------------------------------------------------------------------ */
+.store-themed {
+  --surface: #182b42;
+  --border: #4a6283;
+  --muted: #c3ccd8;
+  --field-border: #9aa8ba;
+}
+.store-themed .store-main { padding-top: 40px; padding-bottom: 96px; }
+.store-themed .store-main:has(> .home2) { padding-top: 24px; }
+.store-themed .store-main h1 { margin: 0 0 12px; line-height: 1.15; }
+.store-themed .store-main p { line-height: 1.6; }
+.store-themed .product-grid { gap: 24px; }
+.store-themed .product-card a { border-width: 1px; box-shadow: 0 1px 0 #ffffff14 inset, 0 6px 18px #0006; }
+.store-themed .product-card-body { padding: 16px; gap: 6px; }
+.store-themed .product-card-image { background: #20344d; color: #d5dde7; }
+.store-themed .product-card a:hover, .store-themed .product-card a:focus-visible { border-color: #c77dff; }
+.store-themed .card { padding: 24px; margin-bottom: 28px; box-shadow: 0 6px 18px #0005; }
+.store-themed .service-grid { gap: 24px; }
+.store-themed .service-card-body { padding: 18px; gap: 6px; }
+.store-themed .catalog { gap: 40px; }
+.store-themed .catalog-filters { padding: 20px; box-shadow: 0 6px 18px #0005; }
+.store-themed .catalog-filters .field { margin-bottom: 16px; }
+.store-themed .category-chips a { border-color: #8b6aa8; background: #241a36; color: #f0d6ff; }
+.store-themed .btn:not(.btn-primary):not(.btn-light):not(.btn-ghost) { background: #22384f; border-color: #a7b4c6; color: #fff; }
+.store-themed .btn:not(.btn-primary):not(.btn-light):not(.btn-ghost):hover { background: #2c4663; }
+.store-themed hr { border-color: var(--border); }
+.store-themed .store-footer-inner { padding: 44px 20px; gap: 48px; }
+
+/* Home page: one clear hero, then plenty of room between sections. */
+.home2 { gap: 88px; }
+.h2-section-title { margin-bottom: 24px; }
+.home2 .home-section-head { margin-bottom: 20px; }
+.h2-intro { margin: -8px 0 28px; max-width: 680px; font-size: clamp(1.05rem, 2.4vw, 1.2rem); line-height: 1.6; color: var(--muted); }
+.h2-hero { padding-top: 72px; padding-bottom: 64px; gap: 40px; align-items: center; }
+.h2-hero h1 { margin-bottom: 20px; }
+.h2-tagline { margin-bottom: 32px; max-width: 640px; }
+.h2-actions { margin-bottom: 0; }
+.h2-chain-list { gap: 20px; }
+.h2-chain-list > li { padding: 28px 24px 24px; background: linear-gradient(160deg, #1d3350, #132338); }
+.h2-chain-list p { margin-bottom: 16px; }
+.h2-chain-links a { background: #34205a; color: #f6e2ff; border: 1px solid #9b6bd1; }
+.h2-band { padding-top: 64px; padding-bottom: 64px; }
+.chooser-tabs { gap: 10px; margin-bottom: 24px; }
+.chooser-tab { border-color: #ffffff80; background: #ffffff18; }
+.chooser-panel { padding: 28px 24px; background: #12233a; }
+.chooser-cols { gap: 28px; }
+.chooser-services, .chooser-cats { gap: 10px; }
+.h2-cats { gap: 16px; }
+.h2-cats a { padding: 20px; min-height: 130px; }
+.h2-services { gap: 20px; }
+.h2-service-body { padding: 20px; gap: 6px; }
+.h2-cta { gap: 24px; padding: 36px 24px; }
+.h2-contact { gap: 10px; }
+.h2-where { display: flex; align-items: center; gap: 8px; margin-top: 14px !important; font-weight: 600; }
+@media (min-width: 700px) {
+  .home2 { gap: 112px; }
+  .h2-hero { padding-top: 112px; padding-bottom: 96px; min-height: min(78vh, 680px); }
+  .h2-band { padding-top: 88px; padding-bottom: 88px; }
+  .h2-cta { padding: 56px; }
+  .store-themed .store-main { padding-top: 56px; padding-bottom: 120px; }
+  .store-themed .store-main:has(> .home2) { padding-top: 24px; }
+}
+@media (max-width: 600px) {
+  .store-themed .store-main { padding-top: 28px; padding-bottom: 80px; }
+  .store-themed .store-main:has(> .home2) { padding-top: 24px; }
+  .store-themed .product-grid { gap: 16px; }
+  .h2-hero { padding-top: 48px; padding-bottom: 40px; }
+}
+
+/* Pause / Play for the hero animation (Nix 2026-12-26 15:12: "add a way to pause the speaker animation"). */
+.h2-scene-wrap { position: relative; display: grid; align-self: stretch; }
+.h2-pause {
+  position: absolute; right: 8px; bottom: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 8px 14px; border-radius: 999px; border: 1px solid #ffffffb3; background: #050b12cc; color: #fff;
+  font: inherit; font-size: 0.95rem; font-weight: 600; cursor: pointer;
+}
+.h2-pause:hover { background: #1b2a3d; border-color: #fff; }
+.h2-pause:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.is-paused .h2-meter span { animation-play-state: paused; }
+@media (forced-colors: active) { .h2-pause { border-color: ButtonText; } }
+/* Wide screens: filters and menu sit in the page, so their open buttons never show (Nix 2026-12-26: "no need for filter dialog on desktop"). */
+@media (min-width: 821px) { .drawer-open { display: none !important; } }

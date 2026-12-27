@@ -113,35 +113,21 @@ export default async function HomePage() {
     <div className="home2">
       <JsonLd data={businessJsonLd()} />
 
+      {/* Hero: only the title, one short line, Shop now and the 3D speaker (Nix 2026-12-26 15:12 Lagos: "Yes, just those").
+          The shop's location stays in the contact section; the search box is in the header on every page. */}
       <section className="h2-hero" aria-labelledby="hero-heading">
         <div className="h2-hero-text">
-          <p className="h2-eyebrow">{CONTACT.address}</p>
           {/* Title from the client's notes (Nix 2026-12-26 06:07 Lagos); the line under it is the original site's tagline. */}
           <h1 id="hero-heading">Welcome to Soundistilled Ventures</h1>
           <p className="h2-tagline">
             We help give your audience the <span className="h2-glow">best listening experience</span>
           </p>
-          <p className="h2-lead">Professional audio equipment, acoustic design and event sound for churches, venues, studios and events across Nigeria.</p>
           <div className="h2-actions">
             <Link href="/shop" className="btn btn-primary btn-big">
               <Icon name="cart" />
-              Shop equipment
+              Shop now
             </Link>
-            <a href={`https://wa.me/${whatsapp}`} className="btn btn-ghost btn-big" rel="noopener" target="_blank">
-              <Icon name="whatsapp" />
-              Chat on WhatsApp<span className="visually-hidden"> (opens in a new tab)</span>
-            </a>
           </div>
-          <form action="/shop" method="get" role="search" aria-label="Search the shop" className="h2-search">
-            <label htmlFor="home-q" className="visually-hidden">
-              What are you looking for?
-            </label>
-            <input id="home-q" name="q" type="search" placeholder="Try “wireless microphone” or “line array”" />
-            <button type="submit" className="btn btn-primary">
-              <Icon name="search" />
-              Search
-            </button>
-          </form>
         </div>
         <HeroScene
           fallback={
@@ -158,6 +144,7 @@ export default async function HomePage() {
         <h2 id="chain-heading" className="h2-section-title">
           One team, from the first plan to the last song
         </h2>
+        <p className="h2-intro">Professional audio equipment, acoustic design and event sound for churches, venues, studios and events across Nigeria.</p>
         <ol className="h2-chain-list">
           {CHAIN.map((c, i) => (
             <li key={c.step}>
@@ -255,6 +242,10 @@ export default async function HomePage() {
         <div>
           <h2 id="cta-heading">Not sure what you need?</h2>
           <p>Tell us about your space or your event, and we’ll recommend a setup and send you a quote.</p>
+          <p className="h2-where">
+            <Icon name="pin" />
+            {CONTACT.address}
+          </p>
         </div>
         <ul className="h2-contact">
           <li>

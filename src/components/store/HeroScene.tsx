@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/Icon";
 
 /**
  * 3D hero scene for the home page (Nix 2026-12-26: "apparently three.js is used in websites so i'd like that").
@@ -9,10 +10,40 @@ import { useEffect, useRef, useState } from "react";
  * - three.js loads only after the page is up, and only when WebGL works and the visitor hasn't asked for less motion.
  *   Otherwise (and while loading) the CSS level meter passed as `fallback` shows instead.
  * - Light on phones: pixel ratio capped, fewer rings, and the loop stops while the hero is off screen or the tab is hidden.
+ * - Pause / Play button (Nix 2026-12-26 15:12 Lagos: "add a way to pause the speaker animation"): stops the speaker, the
+ *   sound-wave rings and the CSS level meter, and the browser remembers the choice (localStorage). Visitors who ask for
+ *   less motion already get the still version, so they don't see the button.
  */
+const PAUSE_KEY = "sd-hero-paused";
 export function HeroScene({ fallback }: { fallback: React.ReactNode }) {
   const host = useRef<HTMLDivElement>(null);
   const [live, setLive] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [canPause, setCanPause] = useState(false);
+  const pausedRef = useRef(false);
+  const kick = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let saved = false;
+    try {
+      saved = localStorage.getItem(PAUSE_KEY) === "1";
+    } catch {}
+    pausedRef.current = saved;
+    setPaused(saved);
+    setCanPause(true);
+  }, []);
+
+  const toggle = () => {
+    const next = !pausedRef.current;
+    pausedRef.current = next;
+    setPaused(next);
+    try {
+      if (next) localStorage.setItem(PAUSE_KEY, "1");
+      else localStorage.removeItem(PAUSE_KEY);
+    } catch {}
+    if (!next) kick.current();
+  };
 
   useEffect(() => {
     const el = host.current;
@@ -139,12 +170,20 @@ export function HeroScene({ fallback }: { fallback: React.ReactNode }) {
       };
       document.addEventListener("visibilitychange", onVis);
 
-      const clock = new THREE.Clock();
+      // Time only moves while playing, so Play carries on from where Pause stopped.
+      let t = 0;
+      let last = performance.now();
       let raf = 0;
-      function frame() {
+      function frame(now: number) {
         raf = 0;
         if (!visible || document.hidden) return;
-        const t = clock.getElapsedTime();
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        if (pausedRef.current) {
+          renderer.render(scene, camera);
+          return;
+        }
+        t += dt;
         // A beat around 2 per second, with a softer off-beat.
         const beat = Math.pow(Math.max(0, Math.sin(t * Math.PI * 2)), 6) + 0.4 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 + 2.2)), 8);
         woofer.position.z = 0.78 + beat * 0.09;
@@ -163,8 +202,12 @@ export function HeroScene({ fallback }: { fallback: React.ReactNode }) {
         raf = requestAnimationFrame(frame);
       }
       function loop() {
-        if (!raf) raf = requestAnimationFrame(frame);
+        if (!raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(frame);
+        }
       }
+      kick.current = loop;
       loop();
       setLive(true);
 
@@ -192,8 +235,16 @@ export function HeroScene({ fallback }: { fallback: React.ReactNode }) {
   }, []);
 
   return (
-    <div ref={host} className={live ? "h2-scene is-live" : "h2-scene"} aria-hidden="true">
-      {!live && fallback}
+    <div className={paused ? "h2-scene-wrap is-paused" : "h2-scene-wrap"}>
+      <div ref={host} className={live ? "h2-scene is-live" : "h2-scene"} aria-hidden="true">
+        {!live && fallback}
+      </div>
+      {canPause && (
+        <button type="button" className="h2-pause" onClick={toggle}>
+          <Icon name={paused ? "play" : "pause"} />
+          {paused ? "Play animation" : "Pause animation"}
+        </button>
+      )}
     </div>
   );
 }
