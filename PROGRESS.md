@@ -7,6 +7,49 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 
 ---
 
+## 2026-12-27 (day 9): spacious home page, Pause button, staff sales, filters on desktop, contrast, lighter pages
+
+### Done
+- **Hero cut down** (Nix 2026-12-26 15:12 Lagos: "The hero region is cluttered", "i dont want the location in that
+  region", then "Yes, just those"): only the title, the tagline, **Shop now** and the 3D speaker. The location moved to
+  the contact section at the bottom ("Lagos, Nigeria" with a pin); the line about what the business does moved under
+  "One team, from the first plan to the last song"; the hero search box went (the header search is on every page);
+  WhatsApp stays in the contact section.
+- **Pause / Play for the speaker animation** (Nix: "add a way to pause the speaker animation"): a button on the speaker,
+  "Pause animation" / "Play animation", works by mouse, keyboard and screen reader, stops the 3D speaker and its rings
+  and the CSS level meter, and the browser remembers the choice. Visitors who ask for less motion get the still
+  version with no button. On data saver the page keeps the light level meter instead of downloading three.js.
+- **More room everywhere** (Nix: "i want the site to be more spacious overall"): bigger gaps between home sections,
+  cards and lines of text; more space under page titles, between category chips and products, in cards, product page
+  parts (facts, quantity, description, specs, reviews, Works well with) and the footer. Phone and desktop.
+- **Contrast by eye** (Nix: "some components need better contrast wit the background", "not neccesary about wcag"):
+  lighter panels and card backgrounds, stronger borders, brighter quiet buttons, category chips and service pills,
+  "No photo yet" boxes and the chooser; checked from screenshots of every shop page. axe still passes.
+- **Filters on desktop** (Nix: "no need for filter dialog on desktop"): the Filters (and Menu) button showed on
+  desktop because a day 8 icon rule overrode the hide rule. Fixed: on desktop the filters always sit beside the
+  products with no button; phones keep the Filters button and side panel.
+- **Staff can enter sales** (Nix 2026-12-26 11:40 Lagos: "Yes staff can edit products and add sales manually"): staff
+  get **Orders** in their menu, can **Enter an order** (phone, WhatsApp, walk-in, paid in person), and see only the sales
+  they entered ("Sales I entered"), read only: an admin changes status, payment or delivery fee. No orders download,
+  customers, settings, users or discounts. Every order records who entered it (`enteredById`, `enteredByName`;
+  migration `day9_order_entered_by`, additive) and admins see an **Entered by** column. Both guides updated.
+- **Lighter pages for mobile data**: two service photos were 4000+ px wide; store copies at 1200 px in
+  `public/store-imgs/` (the old site's files are untouched). Services page 2.0 MB to 0.64 MB; every other page about
+  70 KB lighter with a small header logo (`public/logo-small.jpeg`).
+- Tests: `scripts/roles-test.mjs` now checks staff sales (56 checks). New `scripts/browser/day9-browser.mjs` (31 checks:
+  hero contents, Pause/Play with the 3D scene and the meter, remembered after reload, reduced motion, filters on desktop
+  and phone, axe, no sideways scroll). Every test script and the day 7, 8 and 9 browser checks pass on a fresh database
+  with a production build.
+
+### Next (Dec 28)
+- Full browse-to-order run on phone and desktop, keyboard and screen reader checks, speed checks, fixes.
+- Nix's look at today's preview and any changes.
+
+### Open questions for Nix
+- Domain; location pricing details (TBD); Paystack/Flutterwave keys, bank details, real products and photos for launch.
+
+---
+
 ## 2026-12-26 (day 8): home page redesign, card payment test mode, icons, reviews on
 
 ### Done
