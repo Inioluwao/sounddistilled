@@ -50,6 +50,8 @@ export function HeroScene({ fallback }: { fallback: React.ReactNode }) {
     if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (window.matchMedia("(forced-colors: active)").matches) return;
+    // Visitors on data saver (common on Nigerian mobile data) keep the light CSS meter instead of downloading three.js.
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
     const probe = document.createElement("canvas");
     if (!(probe.getContext("webgl2") || probe.getContext("webgl"))) return;
 

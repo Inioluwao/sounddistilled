@@ -23,7 +23,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         {settings.announcement && <p className="store-announcement">{settings.announcement}</p>}
         <div className="store-header-inner">
           <Link href="/" className="store-brand">
-            <img src="/logo.jpeg" alt="" />
+            <img src="/logo-small.jpeg" alt="" width={44} height={44} />
             <span>Soundistilled</span>
           </Link>
           <form action="/shop" method="get" role="search" className="store-search">

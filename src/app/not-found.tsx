@@ -6,7 +6,7 @@ export const metadata = { title: "Page not found" };
 export default function NotFound() {
   return (
     <main id="main" className="store-message store-message-bare">
-      <img src="/logo.jpeg" alt="Soundistilled" width={64} height={64} />
+      <img src="/logo-small.jpeg" alt="Soundistilled" width={64} height={64} />
       <h1>We couldn&apos;t find that page</h1>
       <p>The page may have moved, or the link may be mistyped.</p>
       <form action="/shop" method="get" role="search" className="store-search">

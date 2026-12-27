@@ -56,7 +56,7 @@ export const SERVICES: Service[] = [
       "We train sound teams to run their systems well, and we service, repair and maintain equipment so it lasts.",
       "Regular maintenance plans are available for churches and venues.",
     ],
-    image: "/imgs/service2.jpg",
+    image: "/store-imgs/service2.jpg",
   },
   {
     slug: "event-rentals",
@@ -66,7 +66,7 @@ export const SERVICES: Service[] = [
       "Reliable rental equipment, with delivery, setup and an engineer if you need one.",
       "Send us your event date and what you need, and we'll confirm availability and price.",
     ],
-    image: "/imgs/service3.jpg",
+    image: "/store-imgs/service3.jpg",
     eventDetails: true,
   },
   {
