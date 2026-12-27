@@ -40,6 +40,9 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
   hero contents, Pause/Play with the 3D scene and the meter, remembered after reload, reduced motion, filters on desktop
   and phone, axe, no sideways scroll). Every test script and the day 7, 8 and 9 browser checks pass on a fresh database
   with a production build.
+- Started Dec 28's checks early: new `scripts/browser/keyboard-order.mjs` buys by keyboard alone on desktop and phone
+  (skip link, Shop now, Add to cart, cart, both checkout steps, bank transfer, Place order), checking that focus is
+  visible at every stop. Passes.
 
 ### Next (Dec 28)
 - Full browse-to-order run on phone and desktop, keyboard and screen reader checks, speed checks, fixes.
