@@ -70,7 +70,7 @@ let page = await owner.get("/admin/users");
 ok(!page.html.includes(OWNER.email), "owner's own account isn't listed on Users");
 ok(/Staff<\/td>/.test(page.html), "Users shows the Staff role");
 
-// Staff: products only.
+// Staff: product work, plus entering sales (Nix 2026-12-26 11:40 Lagos: "staff can edit products and add sales manually").
 const staff = client();
 await staff.login(mk("staff"), PW);
 r = await staff.get("/admin");
@@ -80,14 +80,34 @@ ok((await staff.get("/admin/products/new")).status === 200, "staff open Add prod
 ok((await staff.get("/admin/categories")).status === 200, "staff open Categories");
 ok((await staff.get("/admin/account")).status === 200, "staff open My account");
 ok((await staff.get("/admin/help")).status === 200, "staff open Help");
-for (const p of ["/admin/orders", "/admin/users", "/admin/settings", "/admin/discounts", "/admin/customers", "/admin/enquiries", "/admin/regions"]) {
+for (const p of ["/admin/users", "/admin/settings", "/admin/discounts", "/admin/customers", "/admin/enquiries", "/admin/regions"]) {
   const g = await staff.get(p);
   ok(g.status === 307 && (g.loc || "").includes("staff-only-products"), `staff can't open ${p}`);
 }
 ok((await staff.get("/api/admin/orders-csv")).status === 403, "staff can't download orders");
 ok((await staff.get("/api/admin/products-csv")).status === 200, "staff can download products");
 page = await staff.get("/admin/products");
-ok(!page.html.includes('href="/admin/orders"') && page.html.includes('href="/admin/brands"'), "staff menu shows product links only");
+ok(page.html.includes('href="/admin/orders"') && page.html.includes('href="/admin/brands"') && !page.html.includes('href="/admin/settings"') && !page.html.includes('href="/admin/customers"'), "staff menu shows products and sales only");
+
+// Staff enter a walk-in sale and see only the sales they entered.
+page = await staff.get("/admin/orders/new");
+ok(page.status === 200, "staff open Enter an order");
+const pick = [...page.html.matchAll(/<option value="([a-z0-9]{20,})"[^>]*>[^<]*?(\d+) in stock/g)].find((m) => Number(m[2]) > 2)?.[1];
+ok(!!pick, "a product in stock to sell");
+r = await staff.submit("/admin/orders/new", 'name="customerName"', { customerName: `Staff walk-in ${stamp}`, phone: "+2348033333333", item_0: pick, qty_0: "1", paymentMethod: "IN_PERSON", paymentStatus: "PAID" });
+const staffOrder = (r.loc.match(/\/admin\/orders\/([^?]+)\?msg=order-entered/) || [])[1];
+ok(!!staffOrder, "staff enter a sale (paid in person)");
+page = await staff.get(`/admin/orders/${staffOrder}`);
+ok(page.status === 200 && page.html.includes("Entered in the admin by Staff") && !page.html.includes('name="paymentStatus"'), "staff open their sale, see who entered it, can't change it");
+r = await owner.submit("/admin/orders/new", 'name="customerName"', { customerName: `Owner sale ${stamp}`, phone: "+2348044444444", item_0: pick, qty_0: "1", paymentMethod: "IN_PERSON", paymentStatus: "PAID" });
+const ownerOrder = (r.loc.match(/\/admin\/orders\/([^?]+)\?msg=order-entered/) || [])[1];
+ok(!!ownerOrder, "owner enters a sale");
+page = await staff.get("/admin/orders");
+ok(page.status === 200 && page.html.includes("Sales I entered") && page.html.includes(`Staff walk-in ${stamp}`) && !page.html.includes(`Owner sale ${stamp}`), "staff's order list shows only their own sales");
+ok(!page.html.includes("/api/admin/orders-csv"), "staff's order list has no download");
+ok((await staff.get(`/admin/orders/${ownerOrder}`)).status === 404, "staff can't open a sale someone else entered");
+page = await owner.get("/admin/orders");
+ok(page.html.includes("Entered by") && page.html.includes(`Staff walk-in ${stamp}`) && page.html.includes(`Owner sale ${stamp}`), "owner sees every order with who entered it");
 r = await staff.submit("/admin/categories", 'name="name"', { name: `Staff cat ${stamp}` });
 ok(!r.loc.includes("staff-only"), "staff can add a category");
 

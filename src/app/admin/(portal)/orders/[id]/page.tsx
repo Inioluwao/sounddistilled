@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/auth";
+import { requireProductAccess } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Flash } from "@/components/Flash";
@@ -14,9 +14,10 @@ export const metadata = { title: "Order" };
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export default async function OrderPage({ params, searchParams }: Props) {
-  await requireAdmin();
+  const me = await requireProductAccess();
   const order = await db.order.findUnique({ where: { id: (await params).id }, include: { items: true } });
-  if (!order) notFound();
+  // Staff can open only the sales they entered themselves.
+  if (!order || (me.isStaff && order.enteredById !== me.id)) notFound();
   const money = (n: number) => formatMoney(n, order.currency);
   return (
     <>
@@ -40,7 +41,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
             <br />
             <a href={`tel:${order.phone.replace(/\s/g, "")}`}>{order.phone}</a>
           </p>
-          <p className="muted">{order.customerId ? "Placed with a customer account." : "Placed as a guest."}</p>
+          <p className="muted">
+            {order.enteredByName ? `Entered in the admin by ${order.enteredByName}.` : order.customerId ? "Placed with a customer account." : "Placed as a guest."}
+          </p>
           <p>
             {order.address}
             <br />
@@ -94,6 +97,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
           </p>
         </section>
       </div>
+      {me.isStaff ? (
+        <p className="card muted">An admin can change this order&apos;s status, payment or delivery fee.</p>
+      ) : (
       <form action={updateOrder.bind(null, order.id)} className="card">
         <h2>Update order</h2>
         <div className="field-row">
@@ -145,6 +151,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           Save order
         </button>
       </form>
+      )}
     </>
   );
 }

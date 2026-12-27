@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/auth";
+import { requireProductAccess } from "@/lib/auth";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
@@ -14,12 +14,13 @@ type Params = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<Params> }) {
-  await requireAdmin();
+  // Admins see every order; staff see only the sales they entered themselves.
+  const me = await requireProductAccess();
   const params = await searchParams;
   const status = one(params.status);
   const payment = one(params.payment);
   const q = one(params.q).trim();
-  const where: Prisma.OrderWhereInput = {};
+  const where: Prisma.OrderWhereInput = me.isStaff ? { enteredById: me.id } : {};
   if (status in STATUS_LABELS) where.status = status;
   if (payment in PAYMENT_LABELS) where.paymentStatus = payment;
   if (q) {
@@ -45,16 +46,19 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <div className="page-head">
-        <h1>Orders</h1>
+        <h1>{me.isStaff ? "Sales I entered" : "Orders"}</h1>
         <div className="actions">
           <Link className="btn btn-primary" href="/admin/orders/new">
             Enter an order
           </Link>
-          <a className="btn" href="/api/admin/orders-csv">
-            Download all orders
-          </a>
+          {!me.isStaff && (
+            <a className="btn" href="/api/admin/orders-csv">
+              Download all orders
+            </a>
+          )}
         </div>
       </div>
+      {me.isStaff && <p className="muted">Sales you entered for phone, WhatsApp and walk-in customers. An admin handles changes to an order.</p>}
       <Flash params={params} />
       <form method="get" className="card filters">
         <div className="field-row">
@@ -92,7 +96,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       <AdminPager basePath="/admin/orders" params={params} page={page} total={total} noun="orders" />
       <section className="card">
         {orders.length === 0 ? (
-          <p className="muted">{q || status || payment ? "No orders match these filters." : "No orders yet."}</p>
+          <p className="muted">{q || status || payment ? "No orders match these filters." : me.isStaff ? "You haven't entered any sales yet." : "No orders yet."}</p>
         ) : (
           <div className="table-wrap">
             <table>
@@ -104,6 +108,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                   <th scope="col">Total</th>
                   <th scope="col">Payment</th>
                   <th scope="col">Status</th>
+                  {!me.isStaff && <th scope="col">Entered by</th>}
                 </tr>
               </thead>
               <tbody>
@@ -126,6 +131,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                       <div className="muted">{PAYMENT_METHODS[o.paymentMethod as PaymentMethod] ?? o.paymentMethod}</div>
                     </td>
                     <td>{STATUS_LABELS[o.status] ?? o.status}</td>
+                    {!me.isStaff && <td>{o.enteredByName ?? <span className="muted">Online</span>}</td>}
                   </tr>
                 ))}
               </tbody>

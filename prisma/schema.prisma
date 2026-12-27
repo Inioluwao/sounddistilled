@@ -269,6 +269,10 @@ model Order {
   /// The customer account that placed it, if they were signed in.
   customerId    String?
   customer      Customer?   @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  /// The portal account that entered it (phone, WhatsApp or walk-in sale), kept as a plain id with the name
+  /// at the time, so removing the account keeps the record. Empty for orders customers placed online.
+  enteredById   String?
+  enteredByName String?
   items         OrderItem[]
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
@@ -276,6 +280,7 @@ model Order {
   @@index([status])
   @@index([createdAt])
   @@index([customerId])
+  @@index([enteredById])
 }
 
 model OrderItem {

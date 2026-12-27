@@ -11,7 +11,7 @@ import { SESSION_COOKIE, SESSION_MAX_AGE_SECONDS, readSession, signSession } fro
  */
 export const ROLES = [
   { value: "ADMIN", label: "Admin", hint: "Everything in the portal: orders, products, users, settings and the rest." },
-  { value: "STAFF", label: "Staff", hint: "Products only: add and edit products, photos, stock, options, categories, brands and series." },
+  { value: "STAFF", label: "Staff", hint: "Products, photos, stock, options, categories, brands and series, and entering sales made by phone, WhatsApp or in the shop. They see only the sales they entered." },
 ] as const;
 export type Role = (typeof ROLES)[number]["value"];
 export const roleLabel = (role: string) => ROLES.find((r) => r.value === role)?.label ?? "Admin";

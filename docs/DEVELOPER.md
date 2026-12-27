@@ -95,6 +95,8 @@ src/
 - **Region** is a location (the 36 states and FCT are seeded) with an optional delivery fee.
 - **Order** and **OrderItem**: prices, names and options are copied in when the order is placed,
   so later changes don't alter old orders. An order has a secret token for its customer link.
+  `enteredById` / `enteredByName` record the portal account that entered a phone or walk-in sale
+  (empty for online orders); staff see only orders whose `enteredById` is theirs (day 9).
 - **Customer** (shop accounts), **Enquiry** (service and contact forms), **DiscountCode**.
 - **AdminUser**: email, password hash, `role` (`ADMIN` or `STAFF`), `disabled`. The owner is
   whoever has the `ADMIN_EMAIL` address; that isn't stored as a role, so it can't be changed in
@@ -109,7 +111,8 @@ src/
 | --- | --- | --- | --- |
 | Products, photos, stock, options, specs, import/export | yes | yes | yes |
 | Categories, brands, series | yes | yes | yes |
-| Orders, customers, enquiries, reviews, discounts, locations, policy pages, settings | no | yes | yes |
+| Enter an order (phone, WhatsApp, walk-in); see the sales they entered | yes | yes | yes |
+| All orders, change an order, orders download, customers, enquiries, reviews, discounts, locations, policy pages, settings | no | yes | yes |
 | Add users, set passwords, change roles, remove users | no | yes | yes |
 | Disable accounts, Activity log, Launch checklist, turn the site off | no | no | yes |
 

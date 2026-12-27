@@ -22,7 +22,7 @@ const LINKS = [
   { href: "/admin/account", label: "My account" },
 ];
 
-const STAFF_LINKS = ["/admin/products", "/admin/categories", "/admin/brands", "/admin/series", "/admin/help", "/admin/account"];
+const STAFF_LINKS = ["/admin/orders", "/admin/products", "/admin/categories", "/admin/brands", "/admin/series", "/admin/help", "/admin/account"];
 
 export function AdminNav({ isOwner = false, isStaff = false, discounts = true }: { isOwner?: boolean; isStaff?: boolean; discounts?: boolean }) {
   const pathname = usePathname();

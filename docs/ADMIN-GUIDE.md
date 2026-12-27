@@ -156,8 +156,11 @@ Only people added here can sign in to the portal. There is no public sign-up.
    Give them the password in person or by phone, and ask them to change it under **My account**.
 2. Choose their **Role**:
    - **Admin** can use everything in the portal.
-   - **Staff** can only work on products, photos, stock, options, categories, brands and series.
-     They can't see orders, customers, users or settings.
+   - **Staff** can work on products, photos, stock, options, categories, brands and series, and can
+     **Enter an order** for sales made by phone, WhatsApp or in the shop (paid in person too).
+     Under **Orders** they see only the sales they entered, and can't change an order: an admin does that.
+     They can't see customers' online orders, customers, discounts, users or settings.
+     Every order shows who entered it (**Entered by** on the Orders page).
 3. Press **Add user**.
 
 Under **Other users**, press **Manage** next to someone to rename them, set a new password, change

@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { logActivity } from "@/lib/activity";
-import { requireAdmin } from "@/lib/auth";
+import { requireProductAccess } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { checkLowStock } from "@/lib/low-stock";
 import { emailEnabled, sendOrderPlacedEmails } from "@/lib/email";
@@ -19,7 +19,8 @@ export type ManualOrderState = { error?: string; values?: Record<string, string>
 
 /** An order the shop takes itself (phone, WhatsApp, walk-in). Takes the items out of stock like a shop order. */
 export async function createManualOrder(_prev: ManualOrderState, formData: FormData): Promise<ManualOrderState> {
-  const me = await requireAdmin();
+  // Staff may enter sales too (Nix 2026-12-26 11:40 Lagos); the order records who entered it.
+  const me = await requireProductAccess();
   const values: Record<string, string> = {};
   for (const [k, v] of formData.entries()) if (typeof v === "string" && !k.startsWith("$")) values[k] = v.trim();
   const fail = (error: string): ManualOrderState => ({ error, values });
@@ -98,6 +99,8 @@ export async function createManualOrder(_prev: ManualOrderState, formData: FormD
           regionName: region?.name ?? null,
           notes: v("notes").slice(0, 1000) || null,
           adminNotes: `Entered in the admin by ${me.email}.`,
+          enteredById: me.id,
+          enteredByName: (me.name || me.email).slice(0, 120),
           currency: settings.currency,
           subtotal,
           deliveryFee,
