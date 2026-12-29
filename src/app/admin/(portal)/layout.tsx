@@ -16,7 +16,7 @@ export default async function PortalLayout({ children }: { children: React.React
       </a>
       <aside className="admin-sidebar">
         <Link href={admin.isStaff ? "/admin/products" : "/admin"} className="admin-brand">
-          <img src="/logo.jpeg" alt="" />
+          <img src="/logo-small.jpeg" alt="" width={44} height={44} />
           Soundistilled
         </Link>
         {/* On phones the menu and sign-out sit in a side panel, like the shop's menu. */}

@@ -57,7 +57,7 @@ const ERRORS: Record<string, string> = {
   "policy-placeholders": "Fill in every part in [[double brackets]] first, then save again.",
   "not-allowed": "Your account doesn't have permission to do that. Ask the store owner.",
   "owner-only": "Only the store owner can do that.",
-  "staff-only-products": "Your account is a Staff account, so it can only work on products, categories, brands and series.",
+  "staff-only-products": "Your account is a Staff account, so it can only work on products, categories, brands and series, and enter sales.",
   "confirm-site-off": "Type TURN OFF in the box to turn the site off.",
   "outranks-you": "That user has a permission you don't have, so you can't change or remove them.",
   "bad-status": "That status isn't one of the choices.",
