@@ -159,9 +159,6 @@ export default async function DashboardPage() {
           <li>
             In <Link href="/admin/settings">Settings</Link>, add the bank details for bank transfer payments. Only {BANK_DETAILS_EDITOR_EMAIL} can do this.
           </li>
-          <li>
-            Give the client their own sign-in under <Link href="/admin/users">Users</Link>.
-          </li>
         </ol>
       </section>
     </>
