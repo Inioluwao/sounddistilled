@@ -28,7 +28,7 @@ in a real browser) and two guide pictures. The Dec 28 run stopped on the usage l
 - All 13 scripts in `scripts/` pass, one database copy and one server each, including the new `checkout-test.mjs`
   (browse, cart, wrong email, bank transfer order, private order link).
 - Enter key: the real checkout and cart pages run in jsdom (empty form, filled form, step 2, cart).
-- axe-core (its rules that need no layout), one main heading, heading order, titles and duplicate ids on 44 shop and
+- axe-core (its rules that need no layout), one main heading, heading order, titles and duplicate ids on 42 shop and
   admin pages: no problems. Contrast needs a real browser, so it isn't in this; day 9 passed it.
 - Page weight, compressed: about 180 KB of scripts, 10 KB of styles and 5 to 10 KB of page on every shop page; the home and
   services photos (480 KB) load only as they're scrolled to. Local server answers in under 30 ms.
