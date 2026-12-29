@@ -7,6 +7,47 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 
 ---
 
+## 2026-12-29 (day 10): icon-only pause button, browse-to-order test, guides, final draft
+
+**Status: the build is finished except the look-and-feel check on a preview** (phone and desktop sizes, Tab key, speed
+in a real browser) and two guide pictures. The Dec 28 run stopped on the usage limit before saving anything, so its work is in here.
+
+### Done
+- **Speaker button is icon only** (Nix 2026-12-27: "Make the pause/play just the button icon without text"): a 48 px round
+  button. "Pause animation" / "Play animation" stays for screen readers and as a tooltip.
+- **Enter key at checkout, fixed**: pressing Enter (or Go on a phone keyboard) in step 1 pressed the out-of-sight
+  Place order button, so a filled-in form could order by bank transfer without ever showing the payment step. It now checks
+  the details and moves on to step 2.
+- **Enter key in the cart, fixed**: pressing Enter in a quantity box removed the first item. It now updates the quantities.
+- **Checkout without JavaScript, fixed**: since the two-step checkout (day 7) the payment step stayed hidden. Both steps show now.
+- **Admin pages about 65 KB lighter each** (small logo file); staff message mentions entering sales.
+- **Guides**: the client's guide explains the Entered by column and the other menu pages (customers, reviews, categories,
+  locations and delivery fees, discounts); the developer guide matches the final home page, checkout and tests.
+
+### Tested (production build, fresh local database)
+- All 13 scripts in `scripts/` pass, one database copy and one server each, including the new `checkout-test.mjs`
+  (browse, cart, wrong email, bank transfer order, private order link).
+- Enter key: the real checkout and cart pages run in jsdom (empty form, filled form, step 2, cart).
+- axe-core (its rules that need no layout), one main heading, heading order, titles and duplicate ids on 44 shop and
+  admin pages: no problems. Contrast needs a real browser, so it isn't in this; day 9 passed it.
+- Page weight, compressed: about 180 KB of scripts, 10 KB of styles and 5 to 10 KB of page on every shop page; the home and
+  services photos (480 KB) load only as they're scrolled to. Local server answers in under 30 ms.
+
+### Not done
+- Phone and desktop sizes, Tab key and speed in a real browser: waits for Nix's share link to the preview (it sits behind the
+  Vercel sign-in). `scripts/browser/` wasn't run today: no browser on this machine.
+- Two guide pictures are slightly old: `08-orders.png` (no Entered by column) and `12-users.png` (old Staff wording). The
+  words under them are right. Retake with `scripts/guide/screenshots.mjs`.
+
+### Next
+- Nix's look at the preview, then their word on merging to main.
+
+### Open questions for Nix
+- Merge this draft to the live site? Domain; how prices differ by location (TBD); what product "type" means.
+- Payments wait until after Dec 29 (Nix 2026-12-27).
+
+---
+
 ## 2026-12-27 (day 9): spacious home page, Pause button, staff sales, filters on desktop, contrast, lighter pages
 
 ### Done
