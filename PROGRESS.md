@@ -3,13 +3,14 @@
 Daily log for turning the Soundistilled site into a full online store.
 Each session reads this first and adds a dated entry. **Final draft target: 2026-12-29.**
 
-Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the static site).
+Branch: `claude/ecommerce-store-rjrhu6`. **Live** (`main`): `93cc249`, days 1 to 10, pushed 2026-12-29 02:39 Lagos on Nix's word
+("push to live site"). The live front page is still the old site until the Launch switch. To go back: `c4ddff5`.
 
 ---
 
 ## 2026-12-29 (day 10): icon-only pause button, browse-to-order test, guides, final draft
 
-**Status: finished, ready for Nix's review.** Left over: two guide pictures are slightly old (below). The Dec 28 run
+**Status: finished, reviewed by Nix and on the live site.** Left over: two guide pictures are slightly old (below). The Dec 28 run
 stopped on the usage limit before saving anything, so its work is in here.
 
 ### Done
@@ -62,6 +63,8 @@ stopped on the usage limit before saving anything, so its work is in here.
   Tab key and focus outlines, Enter in the cart and in checkout step 1, choosing a state. No order placed there: preview and
   live share one database.
 
+- Live site after the push: old front page, shop, product, add to cart, cart, checkout (no order placed), admin sign-in page.
+
 ### Not done
 - Widths under 500 px, a real phone, the 3D speaker (the test browser has no 3D graphics, so it showed the level meter) and
   timed loading speed: not possible from this session's browser. `scripts/browser/` wasn't run today.
@@ -69,12 +72,15 @@ stopped on the usage limit before saving anything, so its work is in here.
   words under them are right. Retake with `scripts/guide/screenshots.mjs`.
 
 ### Next
-- Nix's look at the preview, then their word on merging to main.
+- **Bank details** in Admin > Settings: until they are saved, live checkout says "Online ordering isn't open yet".
+- Set the product "test" (2,000 naira) to Draft: it shows in the live shop.
+- The front-page switch, when Nix is ready.
+- Look at the restyled payment choices once bank details are in: only checked in code, the shared database has none.
 - Small rounded product and admin labels ("Out of stock" and the like) are kept as they are.
 
 ### Open questions for Nix
-- Merge this draft to the live site? Domain; how prices differ by location (TBD); what product "type" means.
-- Payments wait until after Dec 29 (Nix 2026-12-27).
+- Domain; how prices differ by location (TBD); what product "type" means.
+- Card payments wait: search for `CARD-PAYMENTS-SWITCH`.
 
 ---
 
