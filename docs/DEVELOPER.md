@@ -12,7 +12,7 @@ One Next.js 16 app (App Router, TypeScript, React server components) does three 
 | --- | --- | --- |
 | Shop | `/shop`, `/services`, `/contact`, `/account`, `/policies/...`, `/home` | Customers |
 | Admin portal | `/admin` | The owner, admins and staff |
-| Old static site | `/`, `/index.html`, `/Contact.html` (files in `public/legacy-site/`) | Visitors, until launch |
+| Old static site | files in `public/legacy-site/`; hidden, `/index.html` and `/Contact.html` lead to `/` and `/contact` | Nobody, unless the owner puts it back |
 
 Data lives in **Postgres** (Neon on Vercel) and is read and written with **Prisma**. Product photos
 go to **Vercel Blob** (or to `storage/uploads/` on your own computer). Emails go out through
@@ -31,7 +31,7 @@ prisma/
   migrations/            one folder per change to the tables, applied in date order
   seed.ts                starting categories, Nigerian states, the owner account (safe to re-run)
 public/
-  legacy-site/           the original static site, served at its old addresses
+  legacy-site/           the original static site, kept so the owner can go back to it
   logo.jpeg
 scripts/                 test scripts (run against a running app) and helpers
 src/
@@ -202,8 +202,10 @@ Sections: hero (only the client's title, the tagline, **Shop now** and the 3D sp
 six services, the "Who are you setting up for?" chooser (`SetupChooser.tsx`, ARIA tabs: arrows, Home, End; audiences and
 their services/category slugs in `AUDIENCES`, a renamed category is just skipped), featured products, categories,
 services and a contact band with the location.
-`/` shows it once the Launch checklist switch is on (or `USE_NEW_HOME_PAGE=true`); Vercel preview builds always show
-it (`previewShowsNewHome()` in `site-switch.ts`), because preview and live share one database.
+`/` shows it (through `proxy.ts`) unless the owner went back to the old site on the Launch checklist: the `frontPage`
+setting, `new` or `old`, nothing saved means new (`site-switch.ts`). The older `newHomePage` setting and
+`USE_NEW_HOME_PAGE` variable no longer do anything. Vercel preview builds always show the new page
+(`previewShowsNewHome()`), because preview and live share one database.
 
 The hero's 3D speaker is `HeroScene.tsx` (three.js, pinned 0.187.0, loaded with a dynamic import after the page is
 up). With reduced motion, forced colours, data saver or no WebGL it never loads and the CSS level meter stays. The round

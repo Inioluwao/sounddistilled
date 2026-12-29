@@ -36,7 +36,7 @@ export async function launchChecks(): Promise<Check[]> {
   ]);
   const onVercel = Boolean(process.env.VERCEL);
   const siteOff = await siteIsOff();
-  const newHome = process.env.USE_NEW_HOME_PAGE === "true" || (await storedNewHome());
+  const newHome = await storedNewHome();
   // CARD-PAYMENTS-SWITCH: nothing here mentions card payments while they are off.
   const card = cardPaymentsOn();
   const methods = [
@@ -165,8 +165,8 @@ export async function launchChecks(): Promise<Check[]> {
       id: "home",
       title: "New store home page is switched on",
       ok: newHome,
-      status: newHome ? "The front page is the new store." : "The front page is still the old site. The new one is at /home.",
-      fix: "Use the switch at the top of this page when you're ready (no redeploy needed).",
+      status: newHome ? "The front page is the new store." : "The front page is the old site. The new one is at /home.",
+      fix: "Use the switch at the top of this page (no redeploy needed).",
     },
   ];
 }

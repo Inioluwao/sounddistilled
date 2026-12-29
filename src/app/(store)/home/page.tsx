@@ -15,8 +15,7 @@ import { businessJsonLd, JsonLd } from "@/components/store/JsonLd";
  * Idea: the page reads like a signal chain, from the client's tagline to plan, supply and run, then a chooser
  * that sends each kind of customer to the services and equipment that fit. Only the client's real services,
  * tagline and contact details are used: no made-up numbers, clients or reviews.
- * It lives at /home until launch; "/" switches to it from the Launch checklist (or USE_NEW_HOME_PAGE=true),
- * and Vercel preview builds always show it so it can be reviewed.
+ * It is the front page ("/", through src/proxy.ts) unless the owner puts the old site back from the Launch checklist.
  */
 export const metadata = { title: { absolute: "Soundistilled | Professional sound equipment and services" } };
 

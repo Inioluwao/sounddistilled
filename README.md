@@ -4,8 +4,8 @@ Guides: [developer guide](docs/DEVELOPER.md) (how the code works) and [admin gui
 (for the client, with annotated screenshots).
 
 The online store and admin portal for **Soundistilled** (professional sound equipment, Lagos).
-The original static site is kept unchanged in [`public/legacy-site/`](public/legacy-site/) and is
-still served at its old addresses (`/`, `/Contact.html`, `/imgs/...`) until the new storefront replaces it.
+The new store home page is the front page (since 2026-12-29). The original static site is kept unchanged in
+[`public/legacy-site/`](public/legacy-site/), and the owner can put it back from the Launch checklist.
 
 Built with Next.js (App Router, TypeScript) and Prisma on Postgres, hosted on Vercel with
 Neon Postgres for the database and Vercel Blob for product photos.
@@ -39,12 +39,12 @@ Neon Postgres for the database and Vercel Blob for product photos.
   - Policy pages: delivery, returns, terms and privacy, written here and shown in the shop footer
     and checkout once saved. Each has a full draft written for Soundistilled ("Load the full draft") for the client to check, especially the numbers of days and the warranty.
   - Launch checklist (owner only): what's still needed before going live, never showing secret values,
-    and the switch that makes the new store home page the front page (no redeploy).
+    and the switch between the new store home page and the old site as the front page (no redeploy).
   - Dashboard: paid sales for today, 7 and 30 days, best sellers, low stock, orders not paid
     after 3 days (they hold stock), reviews to approve.
   - Settings: shop-facing labels for official and non-official stock, currency
     (naira or US dollar), bank details for bank transfer.
-- **Storefront** at `/shop` (`/` still shows the original site until launch):
+- **Storefront**: home page at `/`, shop at `/shop`:
   search and filters, category pages, product pages with photos, specifications, option picker
   and (when on) reviews, delivery location chosen at checkout (prices follow each location's own price; an option's own
   price wins), menu and filters in side panels on phones, cart ("Ask for a quote" turns the cart into a quote request), checkout, order page

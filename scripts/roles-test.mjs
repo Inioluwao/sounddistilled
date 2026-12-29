@@ -144,13 +144,22 @@ ok((await admin.get("/admin")).status === 200, "admin's session works again");
 
 // Owner: front page launch switch (no redeploy).
 const before = (await client().get("/")).html;
-ok(!before.includes("Shop by category"), "front page is the old site");
-r = await owner.submit("/admin/launch", "Make the new store the front page");
-ok(r.loc.includes("msg=home-new"), "owner switches the front page");
-await new Promise((res) => setTimeout(res, 16000));
-ok((await client().get("/")).html.includes("Shop by category"), "front page is the new store");
+ok(before.includes("Shop by category"), "front page is the new store by default");
+let old = await client().get("/index.html");
+ok(old.status === 307 && new URL(old.loc, "http://x").pathname === "/", "old /index.html leads to the front page");
+old = await client().get("/Contact.html");
+ok(old.status === 307 && new URL(old.loc, "http://x").pathname === "/contact", "old /Contact.html leads to the contact page");
+ok((await owner.get("/admin/launch")).html.includes("new store home page</strong>"), "checklist says the new page is on");
 r = await owner.submit("/admin/launch", "Go back to the old front page");
-ok(r.loc.includes("msg=home-old"), "owner switches back");
+ok(r.loc.includes("msg=home-old"), "owner goes back to the old site");
+await new Promise((res) => setTimeout(res, 16000));
+ok((await client().get("/")).html.match(/Welcome to Soundistilled\s*</), "front page is the old site");
+ok((await client().get("/Contact.html")).status === 200, "old contact page is back too");
+ok((await owner.get("/admin/launch")).html.includes("old site</strong>"), "checklist says the old site is on");
+r = await owner.submit("/admin/launch", "Make the new store the front page");
+ok(r.loc.includes("msg=home-new"), "owner switches to the new page again");
+await new Promise((res) => setTimeout(res, 16000));
+ok((await client().get("/")).html.includes("Shop by category"), "front page is the new store again");
 ok((await admin.get("/admin/launch")).status !== 200, "admin can't open the switch");
 
 console.log(fails ? `\n${fails} check(s) failed` : "\nAll role checks passed");

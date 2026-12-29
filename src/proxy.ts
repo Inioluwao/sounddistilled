@@ -30,9 +30,15 @@ export async function proxy(request: NextRequest) {
     // Payment providers' webhooks keep working so money already paid is still recorded.
     if (pathname.startsWith("/api/payments/") && pathname.endsWith("-webhook")) return NextResponse.next();
     if (await siteIsOff()) return notFound();
-    // The owner's launch switch: the new store home page becomes the front page.
-    if ((pathname === "/" || pathname === "/index.html") && (await newHomeIsOn())) {
+    // The front page is the new store home page unless the owner went back to the old site (Launch checklist). The old
+    // site's two page addresses then lead to the new pages; not a permanent redirect, so going back still works.
+    const oldPage = pathname === "/index.html" || pathname === "/Contact.html";
+    if ((pathname === "/" || oldPage) && (await newHomeIsOn())) {
       const url = request.nextUrl.clone();
+      if (oldPage) {
+        url.pathname = pathname === "/index.html" ? "/" : "/contact";
+        return NextResponse.redirect(url);
+      }
       url.pathname = "/home";
       return NextResponse.rewrite(url);
     }

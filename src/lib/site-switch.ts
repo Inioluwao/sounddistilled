@@ -28,35 +28,34 @@ export async function setSiteOff(off: boolean) {
 }
 
 /**
- * Launch switch for the front page, kept as the `newHomePage` setting so the owner can flip it from the
- * Launch checklist without a redeploy. USE_NEW_HOME_PAGE=true in Vercel still forces it on, and preview
- * builds (VERCEL_ENV=preview) always show it. Preview and live share one database, so a setting can't do that.
+ * The front page. The new store home page has been the front page since 2026-12-29 (Nix: "no just swtich it now").
+ * The owner can go back to the old site, and return, from the Launch checklist without a redeploy. The choice is the
+ * `frontPage` setting ("new" or "old"); nothing saved means new. The setting used before that day, `newHomePage`, is
+ * ignored, so a "no" saved back then can't bring the old site back.
+ * Vercel preview builds (VERCEL_ENV=preview) always show the new page. Preview and live share one database.
  */
-export const NEW_HOME_KEY = "newHomePage";
+export const FRONT_PAGE_KEY = "frontPage";
 let homeCached: { value: boolean; at: number } | null = null;
 
 export async function newHomeIsOn(): Promise<boolean> {
-  if (process.env.USE_NEW_HOME_PAGE === "true") return true;
-  // Vercel preview builds always show the new home page so it can be reviewed (day 8). The live site waits for the switch.
-  if (previewShowsNewHome()) return true;
-  return storedNewHome();
+  return previewShowsNewHome() || (await storedNewHome());
 }
 
 /** The Launch checklist's switch as saved, which is what the live site follows. */
 export async function storedNewHome(): Promise<boolean> {
   if (homeCached && Date.now() - homeCached.at < CACHE_MS) return homeCached.value;
   try {
-    const row = await db.setting.findUnique({ where: { key: NEW_HOME_KEY } });
-    homeCached = { value: row?.value === "yes", at: Date.now() };
+    const row = await db.setting.findUnique({ where: { key: FRONT_PAGE_KEY } });
+    homeCached = { value: row?.value !== "old", at: Date.now() };
   } catch {
-    homeCached = { value: homeCached?.value ?? false, at: Date.now() };
+    homeCached = { value: homeCached?.value ?? true, at: Date.now() };
   }
   return homeCached.value;
 }
 
 export async function setNewHome(on: boolean) {
-  const value = on ? "yes" : "no";
-  await db.setting.upsert({ where: { key: NEW_HOME_KEY }, update: { value }, create: { key: NEW_HOME_KEY, value } });
+  const value = on ? "new" : "old";
+  await db.setting.upsert({ where: { key: FRONT_PAGE_KEY }, update: { value }, create: { key: FRONT_PAGE_KEY, value } });
   homeCached = { value: on, at: Date.now() };
 }
 

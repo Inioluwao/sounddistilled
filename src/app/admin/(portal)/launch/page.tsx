@@ -14,9 +14,7 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
   const params = await searchParams;
   const me = await requireAdmin();
   if (!me.isOwner) redirect("/admin?error=owner-only");
-  const [checks, stored] = await Promise.all([launchChecks(), storedNewHome()]);
-  const envForced = process.env.USE_NEW_HOME_PAGE === "true";
-  const newHome = envForced || stored;
+  const [checks, newHome] = await Promise.all([launchChecks(), storedNewHome()]);
   const required = checks.filter((c) => !c.optional);
   const left = required.filter((c) => !c.ok).length;
   return (
@@ -36,7 +34,7 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
             <>The live front page is the <strong>new store home page</strong>.</>
           ) : (
             <>
-              The live front page is still the <strong>old site</strong>. You can preview the new one at <Link href="/home">/home</Link>.
+              The live front page is the <strong>old site</strong>. The new one is at <Link href="/home">/home</Link>.
             </>
           )}
         </p>
@@ -45,16 +43,12 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
             This is a preview build, so its front page always shows the new home page. The switch below sets the live site&apos;s front page.
           </p>
         )}
-        {envForced ? (
-          <p className="muted">USE_NEW_HOME_PAGE is set to true in Vercel, so the new page stays on until that variable is removed.</p>
-        ) : (
-          <form action={setFrontPage}>
-            <input type="hidden" name="on" value={newHome ? "no" : "yes"} />
-            <SubmitButton className={newHome ? "btn" : "btn btn-primary"}>
-              {newHome ? "Go back to the old front page" : "Make the new store the front page"}
-            </SubmitButton>
-          </form>
-        )}
+        <form action={setFrontPage}>
+          <input type="hidden" name="on" value={newHome ? "no" : "yes"} />
+          <SubmitButton className={newHome ? "btn" : "btn btn-primary"}>
+            {newHome ? "Go back to the old front page" : "Make the new store the front page"}
+          </SubmitButton>
+        </form>
       </section>
       <ul className="launch-list">
         {checks.map((c) => (

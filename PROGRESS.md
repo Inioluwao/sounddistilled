@@ -4,7 +4,8 @@ Daily log for turning the Soundistilled site into a full online store.
 Each session reads this first and adds a dated entry. **Final draft target: 2026-12-29.**
 
 Branch: `claude/ecommerce-store-rjrhu6`. **Live** (`main`): `93cc249`, days 1 to 10, pushed 2026-12-29 02:39 Lagos on Nix's word
-("push to live site"). The live front page is still the old site until the Launch switch. To go back: `c4ddff5`.
+("push to live site"). The new home page is the live
+front page since 2026-12-29 (Nix 02:54 Lagos). To go back to the old front page: Admin > Launch checklist, "Go back to the old front page".
 
 ---
 
@@ -50,6 +51,11 @@ stopped on the usage limit before saving anything, so its work is in here.
   easily find it"): search for **`CARD-PAYMENTS-SWITCH`** (`src/lib/card-payments.ts`). Bank transfer stays.
 - **Checkout with no way to pay** (no bank details saved): says online ordering isn't open yet and offers the quote request.
 
+### New front page (Nix 02:54 Lagos: "no just swtich it now")
+- The new home page is the front page by default. Going back needs no code: Admin > Launch checklist. The choice is saved as
+  a new setting, `frontPage`; the old one, `newHomePage`, and `USE_NEW_HOME_PAGE` are ignored, so an old "no" can't hide it.
+- `/index.html` and `/Contact.html` lead to `/` and `/contact` while the new page is on.
+
 ### Tested (production build, fresh local database)
 - All 14 scripts in `scripts/` pass, one database copy and one server each, including the new `card-payments-test.mjs` (switch off and on) and `checkout-test.mjs`
   (browse, cart, wrong email, bank transfer order, private order link).
@@ -74,7 +80,6 @@ stopped on the usage limit before saving anything, so its work is in here.
 ### Next
 - **Bank details** in Admin > Settings: until they are saved, live checkout says "Online ordering isn't open yet".
 - Set the product "test" (2,000 naira) to Draft: it shows in the live shop.
-- The front-page switch, when Nix is ready.
 - Look at the restyled payment choices once bank details are in: only checked in code, the shared database has none.
 - Small rounded product and admin labels ("Out of stock" and the like) are kept as they are.
 
