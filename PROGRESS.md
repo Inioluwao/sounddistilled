@@ -9,8 +9,8 @@ Branch: `claude/ecommerce-store-rjrhu6` (main is untouched and still has the sta
 
 ## 2026-12-29 (day 10): icon-only pause button, browse-to-order test, guides, final draft
 
-**Status: the build is finished except the look-and-feel check on a preview** (phone and desktop sizes, Tab key, speed
-in a real browser) and two guide pictures. The Dec 28 run stopped on the usage limit before saving anything, so its work is in here.
+**Status: finished, ready for Nix's review.** Left over: two guide pictures are slightly old (below). The Dec 28 run
+stopped on the usage limit before saving anything, so its work is in here.
 
 ### Done
 - **Speaker button is icon only** (Nix 2026-12-27: "Make the pause/play just the button icon without text"): a 48 px round
@@ -20,6 +20,9 @@ in a real browser) and two guide pictures. The Dec 28 run stopped on the usage l
   the details and moves on to step 2.
 - **Enter key in the cart, fixed**: pressing Enter in a quantity box removed the first item. It now updates the quantities.
 - **Checkout without JavaScript, fixed**: since the two-step checkout (day 7) the payment step stayed hidden. Both steps show now.
+- **Checkout, choosing a state**: prices reload, and keyboard focus used to jump to the top of the page. It now stays where the
+  shopper was, and anything typed while the new prices load is kept.
+- **"Skip to content" link**: was pale pink on white, now dark text.
 - **Admin pages about 65 KB lighter each** (small logo file); staff message mentions entering sales.
 - **No more pill shapes in two home page spots** (Nix 2026-12-29 02:04 Lagos: "update these piill shape elements, use a
   different shape/style"): the service links in the Plan, Supply and Run cards are plain rows with a thin line between
@@ -41,9 +44,13 @@ in a real browser) and two guide pictures. The Dec 28 run stopped on the usage l
 - Page weight, compressed: about 180 KB of scripts, 10 KB of styles and 5 to 10 KB of page on every shop page; the home and
   services photos (480 KB) load only as they're scrolled to. Local server answers in under 30 ms.
 
+- In a real browser on the branch preview, at 500 and 1366 px: home, shop, product, cart and checkout up to the payment step.
+  Tab key and focus outlines, Enter in the cart and in checkout step 1, choosing a state. No order placed there: preview and
+  live share one database.
+
 ### Not done
-- Phone and desktop sizes, Tab key and speed in a real browser: waits for Nix's share link to the preview (it sits behind the
-  Vercel sign-in). `scripts/browser/` wasn't run today: no browser on this machine.
+- Widths under 500 px, a real phone, the 3D speaker (the test browser has no 3D graphics, so it showed the level meter) and
+  timed loading speed: not possible from this session's browser. `scripts/browser/` wasn't run today.
 - Two guide pictures are slightly old: `08-orders.png` (no Entered by column) and `12-users.png` (old Staff wording). The
   words under them are right. Retake with `scripts/guide/screenshots.mjs`.
 

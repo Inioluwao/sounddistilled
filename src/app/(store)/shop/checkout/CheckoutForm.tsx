@@ -43,6 +43,7 @@ export function CheckoutForm({
   const regionForm = useRef<HTMLFormElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
+  const reloading = useRef(false);
 
   // Put back what was typed before a location change reloaded the page.
   useEffect(() => {
@@ -55,6 +56,9 @@ export function CheckoutForm({
         const el = form.current.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
         if (el && typeof saved[name] === "string" && saved[name]) el.value = saved[name];
       }
+      // The reload drops keyboard focus to the top of the page: put it back where the shopper was.
+      const was = document.getElementById(saved.focus || "region-select");
+      if (was && document.activeElement === document.body) was.focus({ preventScroll: true });
     } catch {}
   }, []);
 
@@ -73,15 +77,21 @@ export function CheckoutForm({
     if (/name|phone|address|email/i.test(state.error) && !/pay/i.test(state.error)) setStep(1);
   }, [state]);
 
-  function onRegionChange() {
+  // Saved when the location changes, and again if the shopper keeps typing or moves on before the new prices arrive.
+  function saveDraft() {
     try {
-      const data: Record<string, string> = {};
+      const data: Record<string, string> = { focus: document.activeElement?.id ?? "" };
       for (const name of TEXT_FIELDS) {
         const el = form.current?.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | null;
         if (el) data[name] = el.value;
       }
       sessionStorage.setItem(SAVED, JSON.stringify(data));
     } catch {}
+  }
+
+  function onRegionChange() {
+    reloading.current = true;
+    saveDraft();
     regionForm.current?.requestSubmit();
   }
 
@@ -124,6 +134,8 @@ export function CheckoutForm({
         action={action}
         className="checkout-form"
         noValidate
+        onInput={() => reloading.current && saveDraft()}
+        onFocus={() => reloading.current && saveDraft()}
         onSubmit={(e) => {
           // Enter (or Go on a phone keyboard) in step 1 presses the form's only submit button, Place order,
           // even though it is out of sight. It should move on to payment instead.
