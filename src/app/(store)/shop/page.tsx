@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import { Catalog } from "@/components/store/Catalog";
 import { getCategoryList } from "@/lib/categories";
 
@@ -17,7 +18,10 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         <ul>
           {top.map((c) => (
             <li key={c.id}>
-              <Link href={`/shop/category/${c.slug}`}>{c.name}</Link>
+              <Link href={`/shop/category/${c.slug}`}>
+                {c.name}
+                <Icon name="arrow" />
+              </Link>
             </li>
           ))}
         </ul>

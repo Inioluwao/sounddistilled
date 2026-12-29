@@ -26,6 +26,9 @@ in a real browser) and two guide pictures. The Dec 28 run stopped on the usage l
   them and an arrow, lined up along the bottom of the cards; "Who are you setting up for?" is four square-edged tiles
   with the icon above the name (two by two on phones, so nothing scrolls sideways). The chosen tile has a bright bar
   along its foot and a tick. Links, keyboard use and what screen readers hear are unchanged.
+- **Same style for category links and checkout steps** (Nix 02:08 Lagos: "yes restyle"): the category links on the shop and
+  category pages are square-edged tiles with an arrow, two per row on phones; the checkout steps are two square-edged blocks, the
+  current one filled with a bright bar, a finished one with a tick (screen readers hear "done").
 - **Guides**: the client's guide explains the Entered by column and the other menu pages (customers, reviews, categories,
   locations and delivery fees, discounts); the developer guide matches the final home page, checkout and tests.
 
@@ -46,8 +49,7 @@ in a real browser) and two guide pictures. The Dec 28 run stopped on the usage l
 
 ### Next
 - Nix's look at the preview, then their word on merging to main.
-- Pill shapes left elsewhere, for Nix to decide: category links on the shop and category pages, the two step labels at
-  checkout, small product labels ("Non-official stock", "Out of stock"), small status labels in the admin.
+- Small rounded product and admin labels ("Out of stock" and the like) are kept as they are.
 
 ### Open questions for Nix
 - Merge this draft to the live site? Domain; how prices differ by location (TBD); what product "type" means.

@@ -134,7 +134,12 @@ export function CheckoutForm({
         }}
       >
         <ol className="checkout-steps" aria-label="Checkout steps">
-          <li aria-current={step === 1 ? "step" : undefined}>1. Delivery</li>
+          <li aria-current={step === 1 ? "step" : undefined}>
+            <span>
+              1. Delivery{step === 2 && <span className="visually-hidden"> (done)</span>}
+            </span>
+            {step === 2 && <Icon name="check" />}
+          </li>
           <li aria-current={step === 2 ? "step" : undefined}>2. Payment</li>
         </ol>
         {state.error && (
