@@ -2,7 +2,7 @@ import "server-only";
 import { db } from "./db";
 import { formatMoney } from "./money";
 import { LOW_STOCK_AT } from "./settings";
-import { orderLabel, PAYMENT_METHODS, type PaymentMethod } from "./payments";
+import { methodLabel, orderLabel } from "./payments";
 import { CONTACT, SERVICES } from "./site-content";
 import { absoluteUrl } from "./site-url";
 
@@ -96,7 +96,7 @@ type OrderForEmail = {
 
 const orderLink = (o: OrderForEmail) => absoluteUrl(`/shop/order/${o.id}?t=${o.accessToken}`);
 const itemLines = (o: OrderForEmail) => o.items.map((i) => `- ${i.quantity} × ${i.name}: ${formatMoney(i.lineTotal, o.currency)}`);
-const methodName = (m: string) => PAYMENT_METHODS[m as PaymentMethod] ?? m;
+const methodName = methodLabel;
 
 /** For the shop's new-order note: items from this order that are now sold out or running low. */
 async function stockWarnings(o: OrderForEmail): Promise<string[]> {

@@ -26,7 +26,7 @@ ok(r.loc.endsWith("/shop/cart?added=1"), "Add to cart goes to the cart");
 
 let cart = (await get("/shop/cart")).html;
 const lines = formWith(cart, 'name="qty-');
-const firstSubmit = lines.match(/<button type="submit"[\s\S]*?<\/button>/)[0];
+const firstSubmit = lines.match(/<button[^>]*type="submit"[\s\S]*?<\/button>/)[0];
 ok(firstSubmit.includes("Update quantities") && !/name="\$ACTION/.test(firstSubmit), "Enter in a quantity box updates the cart, it doesn't remove an item");
 const qty = lines.match(/name="(qty-[^"]+)"/)[1];
 r = await submit("/shop/cart", lines, { [qty]: "3" });

@@ -17,6 +17,7 @@ export default async function BrandsPage() {
   ]);
   return (
     <>
+      <div className="shop-band">
       <nav aria-label="Breadcrumb" className="store-breadcrumbs">
         <ol>
           <li>
@@ -27,6 +28,7 @@ export default async function BrandsPage() {
       </nav>
       <div className="store-page-head">
         <h1>Shop by brand</h1>
+      </div>
       </div>
       {brands.length === 0 && nonOfficial === 0 ? (
         <p className="muted">Products are on their way. Please check back soon.</p>

@@ -1,8 +1,10 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatMoney } from "@/lib/money";
 import { orderForCustomer } from "@/lib/order-access";
-import { orderLabel, PAYMENT_METHODS, type PaymentMethod } from "@/lib/payments";
+import { methodLabel, orderLabel } from "@/lib/payments";
+import { cardPaymentsOn } from "@/lib/card-payments";
 import { getSettings } from "@/lib/settings";
 import { CONTACT } from "@/lib/site-content";
 import { PrintButton } from "@/components/PrintButton";
@@ -30,7 +32,8 @@ export default async function OrderPage({ params, searchParams }: Props) {
   const money = (n: number) => formatMoney(n, order.currency);
   const label = orderLabel(order.number);
   const paid = order.paymentStatus === "PAID";
-  const online = order.paymentMethod === "PAYSTACK" || order.paymentMethod === "FLUTTERWAVE";
+  // CARD-PAYMENTS-SWITCH: "Pay now" shows only while card payments are on.
+  const online = cardPaymentsOn() && (order.paymentMethod === "PAYSTACK" || order.paymentMethod === "FLUTTERWAVE");
   return (
     <>
       <div className="store-page-head">
@@ -124,7 +127,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
           </dd>
           <dt>Payment</dt>
           <dd>
-            {PAYMENT_METHODS[order.paymentMethod as PaymentMethod] ?? order.paymentMethod} · {paid ? "Paid" : "Not paid yet"}
+            {methodLabel(order.paymentMethod)} · {paid ? "Paid" : "Not paid yet"}
           </dd>
           <dt>Deliver to</dt>
           <dd>
@@ -145,9 +148,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
         <form action={buyAgain}>
           <input type="hidden" name="orderId" value={order.id} />
           <input type="hidden" name="t" value={order.accessToken} />
-          <button type="submit" className="btn">
+          <SubmitButton className="btn" busyText="Adding to your cart">
             Buy these again
-          </button>
+          </SubmitButton>
         </form>
       </div>
     </>

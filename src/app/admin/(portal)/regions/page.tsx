@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { requireAdmin } from "@/lib/auth";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
@@ -55,9 +56,9 @@ export default async function RegionsPage({ searchParams }: { searchParams: Prom
             </select>
           </div>
           <div className="field">
-            <button type="submit" className="btn btn-primary">
+            <SubmitButton className="btn btn-primary">
               Add location
-            </button>
+            </SubmitButton>
           </div>
         </form>
       </section>
@@ -98,17 +99,17 @@ export default async function RegionsPage({ searchParams }: { searchParams: Prom
                       placeholder="To be confirmed"
                       style={{ width: 130 }}
                     />
-                    <button type="submit" className="btn-small">
+                    <SubmitButton className="btn-small">
                       Save <span className="visually-hidden">delivery fee for {r.name}</span>
-                    </button>
+                    </SubmitButton>
                   </form>
                 </td>
                 <td>{r.active ? "On" : <span className="muted">Off</span>}</td>
                 <td>
                   <form action={toggleRegion.bind(null, r.id)} className="actions">
-                    <button type="submit" className="btn-small">
+                    <SubmitButton className="btn-small">
                       {r.active ? "Turn off" : "Turn on"} <span className="visually-hidden">{r.name}</span>
-                    </button>
+                    </SubmitButton>
                     <ConfirmButton
                       className="btn btn-danger btn-small"
                       formAction={deleteRegion.bind(null, r.id)}

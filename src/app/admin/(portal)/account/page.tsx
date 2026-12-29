@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { Flash } from "@/components/Flash";
 import { requireProductAccess } from "@/lib/auth";
 import { siteIsOff } from "@/lib/site-switch";
@@ -49,9 +50,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 <input id="confirm-off" name="confirm" type="text" required autoComplete="off" pattern="TURN OFF" />
               </div>
             )}
-            <button type="submit" className={off ? "btn btn-primary" : "btn btn-danger"}>
+            <SubmitButton className={off ? "btn btn-primary" : "btn btn-danger"}>
               {off ? "Turn the site back on" : "Turn the site off"}
-            </button>
+            </SubmitButton>
           </form>
         </section>
       )}
@@ -63,9 +64,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <label htmlFor="my-name">Name</label>
             <input id="my-name" name="name" type="text" defaultValue={me.name ?? ""} autoComplete="name" />
           </div>
-          <button type="submit" className="btn btn-small">
+          <SubmitButton className="btn btn-small">
             Save name
-          </button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -86,9 +87,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             <label htmlFor="pw2">Type it again</label>
             <input id="pw2" name="confirm" type="password" required minLength={10} autoComplete="new-password" />
           </div>
-          <button type="submit" className="btn btn-primary">
+          <SubmitButton className="btn btn-primary">
             Save password
-          </button>
+          </SubmitButton>
         </form>
       </section>
     </>

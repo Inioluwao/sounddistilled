@@ -9,7 +9,7 @@ import { db } from "@/lib/db";
 import { checkLowStock } from "@/lib/low-stock";
 import { emailEnabled, sendOrderPlacedEmails } from "@/lib/email";
 import { parseAmount } from "@/lib/money";
-import { orderLabel, PAYMENT_METHODS } from "@/lib/payments";
+import { manualMethods, orderLabel, type PaymentMethod } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { priceFor } from "@/lib/storefront";
 import { MANUAL_ROWS } from "../labels";
@@ -30,7 +30,7 @@ export async function createManualOrder(_prev: ManualOrderState, formData: FormD
   if (!/^[+\d][\d\s()-]{6,19}$/.test(v("phone"))) return fail("Enter a valid phone number.");
   if (v("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) return fail("Enter a valid email address, or leave it empty.");
   const method = v("paymentMethod");
-  if (!(method in PAYMENT_METHODS)) return fail("Choose how the customer pays.");
+  if (!manualMethods().includes(method as PaymentMethod)) return fail("Choose how the customer pays.");
   const paid = v("paymentStatus") === "PAID";
 
   const region = v("regionId") ? await db.region.findUnique({ where: { id: v("regionId") } }) : null;

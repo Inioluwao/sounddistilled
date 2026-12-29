@@ -125,8 +125,7 @@ The last column, **Entered by**, shows who recorded each sale. Orders customers 
 
 1. **Status**: move the order along as you work on it: New, Being prepared, Sent out,
    Delivered. Choosing **Cancelled** puts the items back in stock.
-2. **Payment**: for bank transfers, choose **Paid** once the money is in your account. Card
-   payments through Paystack or Flutterwave are marked paid for you.
+2. **Payment**: for bank transfers, choose **Paid** once the money is in your account.
 3. **Delivery fee**: add or change it. Leave it empty while it's still to be agreed; 0 means free.
 4. Press **Save order**. When emails are switched on, a tick box lets you email the customer
    about the change.
@@ -196,7 +195,7 @@ Press **Advanced** to open the things you rarely change:
 ## 8. Policy pages
 
 The delivery, returns, terms and privacy pages appear in the shop's footer and at checkout once
-they are saved. Payment companies usually ask to see them before turning on card payments.
+they are saved.
 
 ![Policy pages](../public/admin-guide/14-policies.png)
 

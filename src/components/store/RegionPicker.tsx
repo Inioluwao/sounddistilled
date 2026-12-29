@@ -1,5 +1,6 @@
 "use client";
 
+import { SubmitButton } from "@/components/SubmitButton";
 import { usePathname, useSearchParams } from "next/navigation";
 import { setRegion } from "@/app/(store)/actions";
 
@@ -37,9 +38,9 @@ export function RegionPicker({
         ))}
       </select>
       <noscript>
-        <button type="submit" className="btn btn-small">
+        <SubmitButton className="btn btn-small">
           Update prices
-        </button>
+        </SubmitButton>
       </noscript>
     </form>
   );

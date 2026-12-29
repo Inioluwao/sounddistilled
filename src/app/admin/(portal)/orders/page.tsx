@@ -5,7 +5,7 @@ import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
 import { Flash } from "@/components/Flash";
 import { db } from "@/lib/db";
 import { formatMoney } from "@/lib/money";
-import { orderLabel, PAYMENT_METHODS, type PaymentMethod } from "@/lib/payments";
+import { methodLabel, orderLabel } from "@/lib/payments";
 import { PAYMENT_LABELS, STATUS_LABELS } from "./labels";
 
 export const metadata = { title: "Orders" };
@@ -128,7 +128,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     <td>{formatMoney(o.total, o.currency)}</td>
                     <td>
                       {PAYMENT_LABELS[o.paymentStatus] ?? o.paymentStatus}
-                      <div className="muted">{PAYMENT_METHODS[o.paymentMethod as PaymentMethod] ?? o.paymentMethod}</div>
+                      <div className="muted">{methodLabel(o.paymentMethod)}</div>
                     </td>
                     <td>{STATUS_LABELS[o.status] ?? o.status}</td>
                     {!me.isStaff && <td>{o.enteredByName ?? <span className="muted">Online</span>}</td>}

@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
@@ -71,19 +72,19 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
             <p style={{ whiteSpace: "pre-wrap" }}>{e.message}</p>
             <form className="actions">
               {e.status !== "REPLIED" && (
-                <button type="submit" className="btn btn-small" formAction={setEnquiryStatus.bind(null, e.id, "REPLIED")}>
+                <SubmitButton className="btn btn-small" formAction={setEnquiryStatus.bind(null, e.id, "REPLIED")}>
                   Mark replied
-                </button>
+                </SubmitButton>
               )}
               {e.status !== "CLOSED" && (
-                <button type="submit" className="btn btn-small" formAction={setEnquiryStatus.bind(null, e.id, "CLOSED")}>
+                <SubmitButton className="btn btn-small" formAction={setEnquiryStatus.bind(null, e.id, "CLOSED")}>
                   Close
-                </button>
+                </SubmitButton>
               )}
               {e.status !== "NEW" && (
-                <button type="submit" className="btn btn-small" formAction={setEnquiryStatus.bind(null, e.id, "NEW")}>
+                <SubmitButton className="btn btn-small" formAction={setEnquiryStatus.bind(null, e.id, "NEW")}>
                   Mark new
-                </button>
+                </SubmitButton>
               )}
               <ConfirmButton className="btn btn-danger btn-small" formAction={deleteEnquiry.bind(null, e.id)} message={`Delete the message from ${e.name}?`}>
                 Delete

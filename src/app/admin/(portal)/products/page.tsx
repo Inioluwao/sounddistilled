@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
 import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
@@ -125,9 +126,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           </select>
         </div>
         <div className="actions">
-          <button type="submit" className="btn btn-primary">
+          <SubmitButton className="btn btn-primary">
             Filter
-          </button>
+          </SubmitButton>
           {filtered && (
             <Link className="btn" href="/admin/products">
               Clear
@@ -163,12 +164,12 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
           <input type="hidden" name="back" value={backQuery} />
           <div className="bulk-bar">
             <span className="muted">With ticked products:</span>
-            <button type="submit" className="btn btn-small" formAction={bulkProducts.bind(null, "publish")}>
+            <SubmitButton className="btn btn-small" formAction={bulkProducts.bind(null, "publish")} busyText="Publishing">
               Publish
-            </button>
-            <button type="submit" className="btn btn-small" formAction={bulkProducts.bind(null, "draft")}>
+            </SubmitButton>
+            <SubmitButton className="btn btn-small" formAction={bulkProducts.bind(null, "draft")} busyText="Moving to draft">
               Move to draft
-            </button>
+            </SubmitButton>
             <ConfirmButton className="btn btn-danger btn-small" formAction={bulkProducts.bind(null, "delete")} message="Delete the ticked products and their photos? This can't be undone.">
               Delete
             </ConfirmButton>

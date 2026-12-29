@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { cardPaymentsOn } from "./card-payments";
 import { CONTACT } from "./site-content";
 
 /**
@@ -15,6 +16,8 @@ export const POLICIES = [
 ] as const;
 export type PolicySlug = (typeof POLICIES)[number]["slug"];
 export const MAX_POLICY_LENGTH = 20000;
+/** CARD-PAYMENTS-SWITCH: the drafts below mention card payments only while they are on. */
+const CARD = cardPaymentsOn();
 /** Parts of a starting draft still to fill in look like [[this]]; saving is refused while any are left. */
 export const PLACEHOLDER = /\[\[[^\]]*\]\]/;
 
@@ -90,7 +93,7 @@ This doesn't affect your right to a repair, replacement or refund for an item th
 New items from official stock come with the maker's warranty. We help you use it: contact us and we arrange the repair or replacement with the maker or its local agent. Non-official stock (items not bought from the maker's official sellers) has no maker's warranty. We give a 30-day shop warranty against faults on non-official stock, unless the product page says otherwise. Warranties don't cover damage from misuse, power surges, water or wrong connection.
 
 ## Refunds
-We refund the same way you paid: to your card or account for Paystack and Flutterwave payments, and to your bank account for bank transfers. Refunds are made within 7 working days of us approving them. Your bank may take a few more days to show the money.
+${CARD ? "We refund the same way you paid: to your card or account for Paystack and Flutterwave payments, and to your bank account for bank transfers." : "We refund to the bank account you paid from."} Refunds are made within 7 working days of us approving them. Your bank may take a few more days to show the money.
 
 ## Cancelling an order
 You can cancel free of charge before we send your order. Contact us as soon as you can. Once it has been sent, the rules above for returns apply.
@@ -107,7 +110,7 @@ By placing an order you agree to these terms. Please give correct contact and de
 Prices are in Nigerian naira (₦) unless the shop shows another currency, and include any taxes we must charge. Prices can differ by delivery location; the price for your location is shown at checkout. Delivery fees are shown at checkout or confirmed with you before dispatch. If a price on the site is clearly wrong, we tell you before we send anything, and you can choose to pay the correct price or cancel for a full refund.
 
 ## Paying
-You can pay by bank transfer to the shop's account, or by card, bank or USSD through Paystack or Flutterwave, where offered at checkout. Card payments are handled by those providers: we never see your card number. Your order is confirmed once your payment is received, or once we have confirmed your bank transfer. We may cancel an unpaid order after 3 days and put the items back in stock.
+${CARD ? "You can pay by bank transfer to the shop's account, or by card, bank or USSD through Paystack or Flutterwave, where offered at checkout. Card payments are handled by those providers: we never see your card number. Your order is confirmed once your payment is received, or once we have confirmed your bank transfer." : "You can pay by bank transfer to the shop's account. Your order is confirmed once we have confirmed your transfer."} We may cancel an unpaid order after 3 days and put the items back in stock.
 
 ## Stock and orders
 We try to keep stock levels correct, but an item can sell out after you order. If that happens we tell you and refund you in full, or offer a similar item if you'd like one.
@@ -141,8 +144,7 @@ We use your details to take and deliver your order, contact you about your order
 
 ## Who we share them with
 Only with the companies that help us run the shop, and only what they need:
-- Paystack or Flutterwave, to take card and bank payments. We never see or store your card number.
-- Our delivery partners, to deliver your order.
+${CARD ? "- Paystack or Flutterwave, to take card and bank payments. We never see or store your card number.\n" : ""}- Our delivery partners, to deliver your order.
 - Our hosting, database and email providers, which store and send information for us.
 We may also share details where the law requires it.
 

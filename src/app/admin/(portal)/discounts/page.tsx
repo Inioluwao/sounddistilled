@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
@@ -90,9 +91,9 @@ export default async function DiscountsPage({ searchParams }: { searchParams: Pr
               <input id="d-end" name="endsAt" type="date" />
             </div>
           </div>
-          <button type="submit" className="btn btn-primary">
+          <SubmitButton className="btn btn-primary">
             Add code
-          </button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -135,9 +136,9 @@ export default async function DiscountsPage({ searchParams }: { searchParams: Pr
                     <td>{state(c)}</td>
                     <td>
                       <form action={toggleDiscount.bind(null, c.id)} className="actions">
-                        <button type="submit" className="btn-small">
+                        <SubmitButton className="btn-small">
                           {c.active ? "Turn off" : "Turn on"} <span className="visually-hidden">{c.code}</span>
-                        </button>
+                        </SubmitButton>
                         <ConfirmButton className="btn btn-danger btn-small" formAction={deleteDiscount.bind(null, c.id)} message={`Delete the code ${c.code}?`}>
                           Delete <span className="visually-hidden">{c.code}</span>
                         </ConfirmButton>

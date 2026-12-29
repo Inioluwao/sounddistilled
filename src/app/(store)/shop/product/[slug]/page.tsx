@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -208,10 +209,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
               )}
               <label htmlFor="quantity">Quantity</label>
               <input id="quantity" name="quantity" type="number" min={1} max={Math.min(99, product.stock)} defaultValue={1} />
-              <button type="submit" className="btn btn-primary">
+              <SubmitButton className="btn btn-primary" busyText="Adding to your cart">
                 <Icon name="cart" />
                 Add to cart
-              </button>
+              </SubmitButton>
             </form>
           )}
           <div className="product-actions">

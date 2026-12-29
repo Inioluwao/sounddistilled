@@ -3,7 +3,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { emailEnabled } from "@/lib/email";
 import { formatMoney } from "@/lib/money";
-import { PAYMENT_METHODS } from "@/lib/payments";
+import { manualMethods, methodLabel } from "@/lib/payments";
 import { getSettings } from "@/lib/settings";
 import { MANUAL_ROWS } from "../labels";
 import { ManualOrderForm } from "./ManualOrderForm";
@@ -41,7 +41,7 @@ export default async function NewOrderPage() {
       <ManualOrderForm
         items={items}
         regions={regions.map((r) => ({ value: r.id, label: r.name }))}
-        methods={Object.entries(PAYMENT_METHODS).map(([value, label]) => ({ value, label }))}
+        methods={manualMethods().map((m) => ({ value: m, label: methodLabel(m) }))}
         rows={MANUAL_ROWS}
         currency={settings.currency}
         emailsOn={emailEnabled()}

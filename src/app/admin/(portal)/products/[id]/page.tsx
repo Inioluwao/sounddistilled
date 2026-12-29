@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -150,9 +151,9 @@ export default async function EditProductPage({
                 </table>
               </div>
               <div className="actions" style={{ marginTop: 12 }}>
-                <button type="submit" className="btn btn-primary">
+                <SubmitButton className="btn btn-primary">
                   Save location prices
-                </button>
+                </SubmitButton>
               </div>
             </details>
           </form>
@@ -232,9 +233,9 @@ export default async function EditProductPage({
             </table>
           </div>
           <div className="actions" style={{ marginTop: 12 }}>
-            <button type="submit" className="btn btn-primary">
+            <SubmitButton className="btn btn-primary">
               Save options
-            </button>
+            </SubmitButton>
           </div>
         </form>
       </section>
@@ -243,9 +244,9 @@ export default async function EditProductPage({
         <h2 id="copy-heading">Make a copy</h2>
         <p className="card-note">Starts a new draft with the same details, categories, location prices and options, for a similar product. Photos and SKUs aren&apos;t copied.</p>
         <form action={duplicateProduct.bind(null, product.id)}>
-          <button type="submit" className="btn">
+          <SubmitButton className="btn" busyText="Copying the product">
             Copy this product
-          </button>
+          </SubmitButton>
         </form>
       </section>
 

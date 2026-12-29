@@ -27,6 +27,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const children = list.filter((c) => c.parentId === category.id);
   return (
     <>
+      <div className="shop-band">
       <nav aria-label="Breadcrumb" className="store-breadcrumbs">
         <ol>
           <li>
@@ -57,6 +58,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           </ul>
         </nav>
       )}
+      </div>
       <Catalog
         params={await searchParams}
         basePath={`/shop/category/${category.slug}`}

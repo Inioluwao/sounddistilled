@@ -104,7 +104,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const discount = code ? discountAmount(code, cart.eligibleSubtotal) : 0;
   const deliveryFee = region?.deliveryFee ?? 0;
 
-  // Card payment test mode (preview builds only): show the payment step without saving an order or moving stock.
+  // CARD-PAYMENTS-SWITCH: card payment test mode (only with CARD_PAYMENTS=on, never on the live site): show the payment step without saving an order or moving stock.
   if (paymentTestMode() && (method === "PAYSTACK" || method === "FLUTTERWAVE")) redirect(`/shop/pay/test?method=${method}`);
 
   let order;

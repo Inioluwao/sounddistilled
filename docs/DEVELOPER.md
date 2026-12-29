@@ -69,6 +69,7 @@ src/
 | `settings.ts` | Shop settings stored in the `Setting` table, with defaults (labels, currency, bank details, reviews on or off, social links). |
 | `storefront.ts` | Shop queries: published products, the shopper's location (cookie `sd_region`), prices for a location, sorting. |
 | `cart.ts` | The cart, kept in the `sd_cart` cookie as product, option and quantity; prices are always looked up fresh. |
+| `card-payments.ts` | **`CARD-PAYMENTS-SWITCH`**: the one switch that hides Paystack and Flutterwave, with every file involved and the steps to turn them on. |
 | `payments.ts` | Payment ways, starting and checking Paystack/Flutterwave payments, marking orders paid. |
 | `email.ts` | All emails, sent through Resend's API. Off until `RESEND_API_KEY` is set. |
 | `discounts.ts` | Discount codes and their limits. Codes work only while `discountsEnabled` is on (Settings > Advanced, off by default) and only on products with `discountable` ticked (`cart.eligibleSubtotal`). |
@@ -136,15 +137,47 @@ and the admin's own files, and only the owner can sign in.
 3. `placeOrder` re-reads prices and stock from the database, takes stock in one transaction,
    creates the Order with status `PENDING` (shown as "New"), and sends the emails.
 4. Bank transfer: the order page shows the shop's bank details; an admin marks it paid.
-   Card: `/api/payments/start` sends the shopper to Paystack or Flutterwave; they come back to
+   Card (**hidden for now**, see the next section): `/api/payments/start` sends the shopper to Paystack or Flutterwave; they come back to
    `/api/payments/callback`, and the provider also calls the webhook. Both **check the payment
    with the provider** before `markPaid`, so a faked return can't mark an order paid.
-   **Test mode** (`paymentTestMode()` in `payments.ts`): with no Paystack or Flutterwave keys and not on the live
+   **Test mode** (`paymentTestMode()` in `payments.ts`): with `CARD_PAYMENTS=on`, no Paystack or Flutterwave keys and not on the live
    site (`VERCEL_ENV` isn't `production`), both card options show at checkout marked as a test. Choosing one runs
    every check, then `placeOrder` sends the shopper to `/shop/pay/test` instead of saving an order: no order, no
    stock change, no money, and no card fields. `PAYMENT_TEST_MODE=off` turns it off. Real keys turn it off too.
 5. Admin › Orders moves it through Being prepared, Sent out, Delivered (or Cancelled, which puts the
    stock and any discount use back).
+
+## Card payments: hidden for now (search for CARD-PAYMENTS-SWITCH)
+
+Paystack and Flutterwave are finished but switched off (Nix 2026-12-29). The switch is the environment variable
+`CARD_PAYMENTS`; anything but `on` is off. The note at the top of `src/lib/card-payments.ts` has the steps and lists every
+file. While it is off: checkout offers bank transfer only, nothing in the shop or the admin names either provider, the
+server refuses a card order, and `/shop/pay/test` is a 404. `scripts/card-payments-test.mjs` checks both states.
+
+With the switch off and **no bank details saved** there is no way to pay, so checkout shows "Online ordering isn't open
+yet" with a link to send the cart as a quote request. Saving the bank details in Settings opens it.
+
+When you turn it on, put these two lines back in `docs/ADMIN-GUIDE.md`:
+
+- "Working on an order", step 2, at the end: "Card payments through Paystack or Flutterwave are marked paid for you."
+- "Policy pages", after "once they are saved.": "Payment companies usually ask to see them before turning on card payments."
+
+## Loading signs and buttons
+
+- `BusyIndicator` (in both layouts) puts a bar at the top as soon as a link or a filter/search form is used, and after a third of
+  a second a label that screen readers hear once ("Loading page"). It clears when the new page shows.
+- **Use `SubmitButton`, not a plain `<button>`, in every form that runs a server action.** It shows a spinner, says what is
+  happening (`busyText`) through the same label, and ignores a second press while the first is running.
+- Anything else can call `busy(id, "text")` and `busy(id, null)` from `src/lib/busy.ts`.
+- With reduced motion on, the bar and spinners stay still.
+
+## Shop header and page band
+
+The header's source order is the order on screen: logo, links, search, account and cart. Wide screens show the links in
+the header (`.wide-only`); at 820 px and less the same links are in the Menu panel instead, and search is on its own row
+after the buttons. Don't reorder it with CSS `order` or `tabindex`: Tab would stop matching the eye.
+`.shop-band` is the violet area behind the title and category links on the shop, category and brand pages.
+`StarPicker` is the review rating: five real radio buttons drawn as stars.
 
 ## "Works well with" suggestions (src/lib/suggestions.ts)
 

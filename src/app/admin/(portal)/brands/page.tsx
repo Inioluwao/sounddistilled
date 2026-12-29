@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
@@ -40,9 +41,9 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
             </label>
             <textarea id="new-description" name="description" style={{ minHeight: 80 }} />
           </div>
-          <button type="submit" className="btn btn-primary">
+          <SubmitButton className="btn btn-primary">
             Add brand
-          </button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -93,9 +94,9 @@ export default async function BrandsPage({ searchParams }: { searchParams: Promi
                             <textarea id={`desc-${b.id}`} name="description" defaultValue={b.description ?? ""} style={{ minHeight: 80 }} />
                           </div>
                           <div className="actions">
-                            <button type="submit" className="btn btn-primary btn-small">
+                            <SubmitButton className="btn btn-primary btn-small">
                               Save
-                            </button>
+                            </SubmitButton>
                             <ConfirmButton
                               className="btn btn-danger btn-small"
                               formAction={deleteBrand.bind(null, b.id)}

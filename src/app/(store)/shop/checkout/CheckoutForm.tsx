@@ -1,8 +1,10 @@
 "use client";
 
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { placeOrder, setRegion, type CheckoutState } from "../../actions";
+import { busy } from "@/lib/busy";
 import { Icon, type IconName } from "@/components/Icon";
 
 const SAVED = "sd_checkout_draft";
@@ -25,7 +27,7 @@ export function CheckoutForm({
   testMode = false,
 }: {
   methods: { value: string; label: string; icon?: IconName; note?: string }[];
-  /** Card payments shown in test mode (preview builds only). */
+  /** CARD-PAYMENTS-SWITCH: card payments shown in test mode (never on the live site). */
   testMode?: boolean;
   initial?: Record<string, string>;
   policyLinks?: { slug: string; title: string }[];
@@ -34,7 +36,7 @@ export function CheckoutForm({
   /** e.g. "Delivery to Lagos: ₦5,000" or "We'll confirm the delivery cost with you". */
   deliveryNote: string;
 }) {
-  const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, {});
+  const [state, action] = useActionState<CheckoutState, FormData>(placeOrder, {});
   const v = state.values ?? initial ?? {};
   const [step, setStep] = useState<1 | 2>(1);
   const [stepError, setStepError] = useState<string | null>(null);
@@ -47,6 +49,7 @@ export function CheckoutForm({
 
   // Put back what was typed before a location change reloaded the page.
   useEffect(() => {
+    busy("checkout-region", null);
     try {
       const raw = sessionStorage.getItem(SAVED);
       if (!raw || !form.current) return;
@@ -92,6 +95,7 @@ export function CheckoutForm({
   function onRegionChange() {
     reloading.current = true;
     saveDraft();
+    busy("checkout-region", "Updating prices");
     regionForm.current?.requestSubmit();
   }
 
@@ -281,10 +285,10 @@ export function CheckoutForm({
               </div>
             )}
           </fieldset>
-          <button type="submit" className="btn btn-primary btn-block" disabled={pending || methods.length === 0}>
+          <SubmitButton className="btn btn-primary btn-block" disabled={methods.length === 0} busyText="Placing your order">
             <Icon name="lock" />
-            {pending ? "Placing your order…" : "Place order"}
-          </button>
+            Place order
+          </SubmitButton>
           {policyLinks.length > 0 && (
             <p className="muted checkout-policies">
               Before you order, see our{" "}

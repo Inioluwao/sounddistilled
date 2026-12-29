@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { requireCustomer } from "@/lib/customer";
 import { db } from "@/lib/db";
@@ -83,9 +84,9 @@ export default async function AccountPage({ searchParams }: Props) {
       </section>
 
       <form action={signOut}>
-        <button type="submit" className="btn">
+        <SubmitButton className="btn" busyText="Signing out">
           Sign out
-        </button>
+        </SubmitButton>
       </form>
     </>
   );

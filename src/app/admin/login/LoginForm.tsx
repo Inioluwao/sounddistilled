@@ -1,10 +1,11 @@
 "use client";
 
+import { SubmitButton } from "@/components/SubmitButton";
 import { useActionState } from "react";
 import { login, type LoginState } from "./actions";
 
 export function LoginForm() {
-  const [state, action, pending] = useActionState<LoginState, FormData>(login, {});
+  const [state, action] = useActionState<LoginState, FormData>(login, {});
   return (
     <form action={action} noValidate>
       {state.error && (
@@ -20,9 +21,9 @@ export function LoginForm() {
         <label htmlFor="password">Password</label>
         <input id="password" name="password" type="password" autoComplete="current-password" required />
       </div>
-      <button className="btn btn-primary" type="submit" disabled={pending}>
-        {pending ? "Signing in…" : "Sign in"}
-      </button>
+      <SubmitButton className="btn btn-primary" busyText="Signing in">
+        Sign in
+      </SubmitButton>
     </form>
   );
 }

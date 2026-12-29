@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { loadCart } from "@/lib/cart";
@@ -51,9 +52,9 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
         <div className="cart">
           <form action={updateCart} className="cart-lines">
             {/* Enter in a quantity box presses the form's first submit button. Without this one, that was "Remove". */}
-            <button type="submit" className="visually-hidden" tabIndex={-1} aria-hidden="true">
+            <SubmitButton className="visually-hidden" tabIndex={-1} aria-hidden="true" busyText="Updating your cart">
               Update quantities
-            </button>
+            </SubmitButton>
             <ul>
               {cart.lines.map((l) => (
                 <li key={l.key} className="cart-line">
@@ -72,15 +73,15 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                     <input id={`qty-${l.key}`} name={`qty-${l.key}`} type="number" min={0} max={99} defaultValue={l.quantity} />
                   </div>
                   <strong className="cart-line-total">{money(l.lineTotal)}</strong>
-                  <button type="submit" formAction={removeFromCart.bind(null, l.key)} className="btn-small">
+                  <SubmitButton formAction={removeFromCart.bind(null, l.key)} className="btn-small" busyText="Removing the item">
                     Remove<span className="visually-hidden"> {l.name}</span>
-                  </button>
+                  </SubmitButton>
                 </li>
               ))}
             </ul>
-            <button type="submit" className="btn">
+            <SubmitButton className="btn" busyText="Updating your cart">
               Update quantities
-            </button>
+            </SubmitButton>
           </form>
           <aside className="cart-summary" aria-labelledby="summary-heading">
             <h2 id="summary-heading">Summary</h2>
@@ -110,18 +111,18 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
                   Code {discount.code}: {discount.problem ?? discount.label}
                 </p>
                 {cart.eligibleSubtotal < cart.subtotal && <p className="muted">Some items in your cart aren&apos;t included in discount codes.</p>}
-                <button type="submit" className="btn-small">
+                <SubmitButton className="btn-small" busyText="Removing the code">
                   Remove code
-                </button>
+                </SubmitButton>
               </form>
             ) : (
               <form action={applyDiscount} className="discount-form">
                 <label htmlFor="discount-code">Discount code</label>
                 <div className="actions">
                   <input id="discount-code" name="code" autoComplete="off" autoCapitalize="characters" />
-                  <button type="submit" className="btn-small">
+                  <SubmitButton className="btn-small" busyText="Checking the code">
                     Apply
-                  </button>
+                  </SubmitButton>
                 </div>
               </form>
             )}

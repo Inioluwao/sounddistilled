@@ -1,5 +1,6 @@
 import "server-only";
 import { db } from "./db";
+import { cardPaymentsOn } from "./card-payments";
 import { getSettings } from "./settings";
 import { filledPolicies, POLICIES } from "./policies";
 import { usesVercelBlob } from "./storage";
@@ -36,10 +37,12 @@ export async function launchChecks(): Promise<Check[]> {
   const onVercel = Boolean(process.env.VERCEL);
   const siteOff = await siteIsOff();
   const newHome = process.env.USE_NEW_HOME_PAGE === "true" || (await storedNewHome());
+  // CARD-PAYMENTS-SWITCH: nothing here mentions card payments while they are off.
+  const card = cardPaymentsOn();
   const methods = [
     settings.bankAccountNumber.trim() ? "bank transfer" : null,
-    set("PAYSTACK_SECRET_KEY") ? "Paystack" : null,
-    set("FLUTTERWAVE_SECRET_KEY") ? "Flutterwave" : null,
+    card && set("PAYSTACK_SECRET_KEY") ? "Paystack" : null,
+    card && set("FLUTTERWAVE_SECRET_KEY") ? "Flutterwave" : null,
   ].filter(Boolean) as string[];
   const secret = process.env.SESSION_SECRET?.trim() ?? "";
   const from = process.env.EMAIL_FROM?.trim() ?? "";
@@ -74,27 +77,31 @@ export async function launchChecks(): Promise<Check[]> {
       title: "At least one way to pay",
       ok: methods.length > 0,
       status: methods.length ? `Checkout offers ${methods.join(", ")}.` : "Checkout has no way to pay yet.",
-      fix: "Add the shop's bank details in Settings, or add PAYSTACK_SECRET_KEY / FLUTTERWAVE_SECRET_KEY in Vercel and redeploy.",
+      fix: `Add the shop's bank details in Settings${card ? ", or add PAYSTACK_SECRET_KEY / FLUTTERWAVE_SECRET_KEY in Vercel and redeploy" : ""}.`,
       href: "/admin/settings",
     },
-    {
-      id: "webhooks",
-      title: "Card payments are confirmed automatically",
-      optional: true,
-      ok: !set("FLUTTERWAVE_SECRET_KEY") || set("FLUTTERWAVE_WEBHOOK_HASH"),
-      status:
-        set("FLUTTERWAVE_SECRET_KEY") && !set("FLUTTERWAVE_WEBHOOK_HASH")
-          ? "Flutterwave is on but FLUTTERWAVE_WEBHOOK_HASH is missing, so payments only confirm when the customer returns to the shop."
-          : "Nothing missing. Remember to give Paystack and Flutterwave the webhook addresses listed in README.",
-      fix: "Set a secret hash in Flutterwave's webhook settings and add the same value as FLUTTERWAVE_WEBHOOK_HASH in Vercel.",
-    },
+    ...(card
+      ? [
+          {
+            id: "webhooks",
+            title: "Card payments are confirmed automatically",
+            optional: true,
+            ok: !set("FLUTTERWAVE_SECRET_KEY") || set("FLUTTERWAVE_WEBHOOK_HASH"),
+            status:
+              set("FLUTTERWAVE_SECRET_KEY") && !set("FLUTTERWAVE_WEBHOOK_HASH")
+                ? "Flutterwave is on but FLUTTERWAVE_WEBHOOK_HASH is missing, so payments only confirm when the customer returns to the shop."
+                : "Nothing missing. Remember to give Paystack and Flutterwave the webhook addresses listed in README.",
+            fix: "Set a secret hash in Flutterwave's webhook settings and add the same value as FLUTTERWAVE_WEBHOOK_HASH in Vercel.",
+          },
+        ]
+      : []),
     {
       id: "policies",
       title: "Delivery, returns, terms and privacy pages are written",
       optional: true,
       ok: policies.length === POLICIES.length,
       status: `${policies.length} of ${POLICIES.length} pages are written.`,
-      fix: "Open each one in Policy pages, press Load the full draft, have the client check it (especially the days and the warranty), then save. Paystack and Flutterwave usually ask to see them before turning on live payments.",
+      fix: "Open each one in Policy pages, press Load the full draft, have the client check it (especially the days and the warranty), then save.",
       href: "/admin/policies",
     },
     {

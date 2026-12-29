@@ -1,6 +1,8 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { Flash } from "@/components/Flash";
+import { cardPaymentsOn } from "@/lib/card-payments";
 import { getPolicies, isPolicySlug, POLICIES, POLICY_DRAFTS } from "@/lib/policies";
 import { savePolicy } from "./actions";
 import { PolicyEditor } from "./PolicyEditor";
@@ -20,8 +22,9 @@ export default async function PoliciesPage({ searchParams }: { searchParams: Pro
       </div>
       <Flash params={params} />
       <p className="muted">
-        Delivery, returns, terms and privacy pages for the shop. A page shows in the shop footer once it has text. Paystack and Flutterwave
-        usually ask to see these before turning on live payments.
+        Delivery, returns, terms and privacy pages for the shop. A page shows in the shop footer once it has text.
+        {/* CARD-PAYMENTS-SWITCH */}
+        {cardPaymentsOn() && " Paystack and Flutterwave usually ask to see these before turning on live payments."}
       </p>
       <section className="card">
         <div className="table-wrap">
@@ -64,9 +67,9 @@ export default async function PoliciesPage({ searchParams }: { searchParams: Pro
           <input type="hidden" name="slug" value={editing.slug} />
           <PolicyEditor initial={texts[editing.slug]} draft={POLICY_DRAFTS[editing.slug]} title="Page text" />
           <p className="actions">
-            <button type="submit" className="btn btn-primary">
+            <SubmitButton className="btn btn-primary">
               Save page
-            </button>
+            </SubmitButton>
             <Link href="/admin/policies" className="btn">
               Cancel
             </Link>

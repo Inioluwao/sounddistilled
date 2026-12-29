@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { requireAdmin } from "@/lib/auth";
 import { Flash } from "@/components/Flash";
 import { CURRENCIES, getSettings, SOCIAL_LINKS } from "@/lib/settings";
@@ -113,9 +114,9 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         </div>
           </div>
         </details>
-        <button type="submit" className="btn btn-primary">
+        <SubmitButton className="btn btn-primary">
           Save settings
-        </button>
+        </SubmitButton>
       </form>
     </>
   );

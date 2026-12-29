@@ -3,7 +3,7 @@ import { getCurrentAdmin } from "@/lib/auth";
 import { toCsv } from "@/lib/csv";
 import { db } from "@/lib/db";
 import { toInputAmount } from "@/lib/money";
-import { orderLabel, PAYMENT_METHODS, type PaymentMethod } from "@/lib/payments";
+import { methodLabel, orderLabel } from "@/lib/payments";
 import { PAYMENT_LABELS, STATUS_LABELS } from "@/app/admin/(portal)/orders/labels";
 
 /** All orders as a spreadsheet (CSV), newest first, for the client's books. */
@@ -21,7 +21,7 @@ export async function GET() {
       o.createdAt.toLocaleString("en-GB", { timeZone: "Africa/Lagos" }),
       STATUS_LABELS[o.status] ?? o.status,
       PAYMENT_LABELS[o.paymentStatus] ?? o.paymentStatus,
-      PAYMENT_METHODS[o.paymentMethod as PaymentMethod] ?? o.paymentMethod,
+      methodLabel(o.paymentMethod),
       o.customerName,
       o.email,
       o.phone,

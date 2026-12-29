@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
@@ -49,9 +50,9 @@ export default async function LaunchPage({ searchParams }: { searchParams: Promi
         ) : (
           <form action={setFrontPage}>
             <input type="hidden" name="on" value={newHome ? "no" : "yes"} />
-            <button type="submit" className={newHome ? "btn" : "btn btn-primary"}>
+            <SubmitButton className={newHome ? "btn" : "btn btn-primary"}>
               {newHome ? "Go back to the old front page" : "Make the new store the front page"}
-            </button>
+            </SubmitButton>
           </form>
         )}
       </section>

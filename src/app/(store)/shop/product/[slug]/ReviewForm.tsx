@@ -1,11 +1,13 @@
 "use client";
 
+import { SubmitButton } from "@/components/SubmitButton";
 import { useActionState } from "react";
 import { Icon } from "@/components/Icon";
+import { StarPicker } from "@/components/store/StarPicker";
 import { submitReview, type ReviewState } from "./review-actions";
 
 export function ReviewForm({ productId }: { productId: string }) {
-  const [state, action, pending] = useActionState<ReviewState, FormData>(submitReview, {});
+  const [state, action] = useActionState<ReviewState, FormData>(submitReview, {});
   if (state.sent)
     return (
       <p className="notice notice-success" role="status">
@@ -28,17 +30,7 @@ export function ReviewForm({ productId }: { productId: string }) {
         <label htmlFor="review-name">Your name</label>
         <input id="review-name" name="name" type="text" autoComplete="name" maxLength={80} required defaultValue={v.name} />
       </div>
-      <fieldset className="review-stars">
-        <legend>Rating</legend>
-        {[5, 4, 3, 2, 1].map((n) => (
-          <span key={n} className="field-check">
-            <input id={`review-rating-${n}`} type="radio" name="rating" value={n} defaultChecked={v.rating === String(n)} required />
-            <label htmlFor={`review-rating-${n}`}>
-              {n} star{n === 1 ? "" : "s"}
-            </label>
-          </span>
-        ))}
-      </fieldset>
+      <StarPicker chosen={v.rating} />
       <div className="field">
         <label htmlFor="review-body">Your review</label>
         <textarea id="review-body" name="body" rows={4} maxLength={2000} required defaultValue={v.body} />
@@ -47,10 +39,10 @@ export function ReviewForm({ productId }: { productId: string }) {
         <label htmlFor="review-website">Leave this empty</label>
         <input id="review-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
-      <button type="submit" className="btn" disabled={pending}>
+      <SubmitButton className="btn" busyText="Sending your review">
         <Icon name="chat" />
-        {pending ? "Sending…" : "Send review"}
-      </button>
+        Send review
+      </SubmitButton>
     </form>
     </details>
   );

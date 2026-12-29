@@ -1,11 +1,12 @@
 "use client";
 
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { useActionState } from "react";
 import { importProducts, type ImportState } from "./actions";
 
 export function ImportForm() {
-  const [state, action, pending] = useActionState<ImportState, FormData>(importProducts, {});
+  const [state, action] = useActionState<ImportState, FormData>(importProducts, {});
   const r = state.report;
   const errors = r?.rows.filter((x) => x.action === "error") ?? [];
   return (
@@ -38,17 +39,17 @@ export function ImportForm() {
         <div className="actions">
           {state.fileText ? (
             <>
-              <button type="submit" className="btn btn-primary" disabled={pending || !r || r.created + r.updated === 0}>
-                {pending ? "Importing…" : `Import ${r ? r.created + r.updated : 0} products`}
-              </button>
+              <SubmitButton className="btn btn-primary" disabled={!r || r.created + r.updated === 0} busyText="Importing">
+                {`Import ${r ? r.created + r.updated : 0} products`}
+              </SubmitButton>
               <Link href="/admin/products/import" className="btn">
                 Choose another file
               </Link>
             </>
           ) : (
-            <button type="submit" className="btn btn-primary" disabled={pending}>
-              {pending ? "Checking…" : "Check file"}
-            </button>
+            <SubmitButton className="btn btn-primary" busyText="Checking">
+              Check file
+            </SubmitButton>
           )}
         </div>
         <p className="muted">Nothing is saved until you press Import.</p>

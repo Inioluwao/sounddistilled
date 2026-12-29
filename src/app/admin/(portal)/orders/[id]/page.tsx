@@ -1,10 +1,11 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { requireProductAccess } from "@/lib/auth";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Flash } from "@/components/Flash";
 import { db } from "@/lib/db";
 import { formatMoney, toInputAmount } from "@/lib/money";
-import { orderLabel, PAYMENT_METHODS, type PaymentMethod } from "@/lib/payments";
+import { methodLabel, orderLabel } from "@/lib/payments";
 import { emailEnabled } from "@/lib/email";
 import { updateOrder } from "../actions";
 import { PAYMENT_LABELS, STATUS_LABELS } from "../labels";
@@ -60,7 +61,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             {order.paidAt && ` · paid ${order.paidAt.toLocaleString("en-NG", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Lagos" })}`}
           </p>
           <p className="muted">
-            {PAYMENT_METHODS[order.paymentMethod as PaymentMethod] ?? order.paymentMethod}
+            {methodLabel(order.paymentMethod)}
             {order.paymentRef && ` · reference ${order.paymentRef}`}
           </p>
         </section>
@@ -147,9 +148,9 @@ export default async function OrderPage({ params, searchParams }: Props) {
           <p className="muted">Customer emails are off until the email service (Resend) is set up.</p>
         )}
         <p className="muted">Cancelling an order puts its items back in stock.</p>
-        <button type="submit" className="btn btn-primary">
+        <SubmitButton className="btn btn-primary">
           Save order
-        </button>
+        </SubmitButton>
       </form>
       )}
     </>

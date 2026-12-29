@@ -1,5 +1,6 @@
 "use client";
 
+import { SubmitButton } from "@/components/SubmitButton";
 import { useActionState } from "react";
 import { createManualOrder, type ManualOrderState } from "./actions";
 
@@ -20,7 +21,7 @@ export function ManualOrderForm({
   currency: string;
   emailsOn: boolean;
 }) {
-  const [state, action, pending] = useActionState<ManualOrderState, FormData>(createManualOrder, {});
+  const [state, action] = useActionState<ManualOrderState, FormData>(createManualOrder, {});
   const v = state.values ?? {};
   return (
     <form action={action} className="card" noValidate>
@@ -152,9 +153,9 @@ export function ManualOrderForm({
         </div>
       )}
       <div className="actions">
-        <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? "Saving…" : "Save order"}
-        </button>
+        <SubmitButton className="btn btn-primary">
+          Save order
+        </SubmitButton>
       </div>
     </form>
   );

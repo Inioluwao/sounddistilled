@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
@@ -80,9 +81,9 @@ export default async function CategoriesPage({
                 <input id={`order-${c.id}`} name="sortOrder" type="number" defaultValue={c.sortOrder} />
               </div>
               <div className="actions">
-                <button type="submit" className="btn btn-primary btn-small">
+                <SubmitButton className="btn btn-primary btn-small">
                   Save
-                </button>
+                </SubmitButton>
                 <ConfirmButton
                   className="btn btn-danger btn-small"
                   formAction={deleteCategory.bind(null, c.id)}
@@ -117,9 +118,9 @@ export default async function CategoriesPage({
             <ParentSelect id="new-parent" current={null} />
           </div>
           <div className="field">
-            <button type="submit" className="btn btn-primary">
+            <SubmitButton className="btn btn-primary">
               Add category
-            </button>
+            </SubmitButton>
           </div>
         </form>
       </section>

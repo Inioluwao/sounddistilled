@@ -35,8 +35,22 @@ stopped on the usage limit before saving anything, so its work is in here.
 - **Guides**: the client's guide explains the Entered by column and the other menu pages (customers, reviews, categories,
   locations and delivery fees, discounts); the developer guide matches the final home page, checkout and tests.
 
+### Nix's review, 02:27 Lagos (all five done)
+- **Shop header on its own band** ("let the highlighted area have a separate colored background"): title, text and category
+  links on the shop, category and brand pages sit on violet, edge to edge (`.shop-band`). The header now lines up with it.
+- **Tab order** ("the search bar receives focus before the navaigation links"): the header's source order now matches the
+  screen on wide and narrow layouts; no `order` or `tabindex` tricks.
+- **Loading signs** ("add a loading indicator where necessary, with announcements"): `BusyIndicator` (links, search, filters) and
+  `SubmitButton` (every form that saves or sends, shop and admin). Announced once, politely; no double sends; still with reduced
+  motion.
+- **Review stars** ("dynamically updating stars for the reviews. style the radio options"): `StarPicker`, real radio buttons
+  drawn as stars, with the choice in words beside them. All shop radio buttons, checkout included, have one style.
+- **Paystack and Flutterwave hidden** ("remove the payment/flutter wave features from site visibility. add a note so you can
+  easily find it"): search for **`CARD-PAYMENTS-SWITCH`** (`src/lib/card-payments.ts`). Bank transfer stays.
+- **Checkout with no way to pay** (no bank details saved): says online ordering isn't open yet and offers the quote request.
+
 ### Tested (production build, fresh local database)
-- All 13 scripts in `scripts/` pass, one database copy and one server each, including the new `checkout-test.mjs`
+- All 14 scripts in `scripts/` pass, one database copy and one server each, including the new `card-payments-test.mjs` (switch off and on) and `checkout-test.mjs`
   (browse, cart, wrong email, bank transfer order, private order link).
 - Enter key: the real checkout and cart pages run in jsdom (empty form, filled form, step 2, cart).
 - axe-core (its rules that need no layout), one main heading, heading order, titles and duplicate ids on 42 shop and

@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { ADMIN_PAGE_SIZE, AdminPager, pageFrom } from "@/components/AdminPager";
@@ -58,21 +59,21 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Prom
                 <div className="actions">
                   {r.status === "PENDING" ? (
                     <form action={moderateReview.bind(null, r.id, "approve")}>
-                      <button type="submit" className="btn btn-small btn-primary">
+                      <SubmitButton className="btn btn-small btn-primary" busyText="Approving">
                         Approve<span className="visually-hidden"> review by {r.name}</span>
-                      </button>
+                      </SubmitButton>
                     </form>
                   ) : (
                     <form action={moderateReview.bind(null, r.id, "hide")}>
-                      <button type="submit" className="btn btn-small">
+                      <SubmitButton className="btn btn-small" busyText="Hiding">
                         Hide<span className="visually-hidden"> review by {r.name}</span>
-                      </button>
+                      </SubmitButton>
                     </form>
                   )}
                   <form action={moderateReview.bind(null, r.id, "delete")}>
-                    <button type="submit" className="btn btn-small btn-danger">
+                    <SubmitButton className="btn btn-small btn-danger" busyText="Deleting">
                       Delete<span className="visually-hidden"> review by {r.name}</span>
-                    </button>
+                    </SubmitButton>
                   </form>
                 </div>
               </li>

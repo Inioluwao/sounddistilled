@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
 import { db } from "@/lib/db";
@@ -55,9 +56,9 @@ export default async function SeriesPage({ searchParams }: { searchParams: Promi
             </label>
             <textarea id="new-description" name="description" style={{ minHeight: 80 }} />
           </div>
-          <button type="submit" className="btn btn-primary">
+          <SubmitButton className="btn btn-primary">
             Add series
-          </button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -105,9 +106,9 @@ export default async function SeriesPage({ searchParams }: { searchParams: Promi
                             <textarea id={`desc-${s.id}`} name="description" defaultValue={s.description ?? ""} style={{ minHeight: 80 }} />
                           </div>
                           <div className="actions">
-                            <button type="submit" className="btn btn-primary btn-small">
+                            <SubmitButton className="btn btn-primary btn-small">
                               Save
-                            </button>
+                            </SubmitButton>
                             <ConfirmButton
                               className="btn btn-danger btn-small"
                               formAction={deleteSeries.bind(null, s.id)}

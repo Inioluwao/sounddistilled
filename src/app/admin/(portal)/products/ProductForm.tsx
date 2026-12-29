@@ -1,5 +1,6 @@
 "use client";
 
+import { SubmitButton } from "@/components/SubmitButton";
 import { useActionState, useMemo, useState } from "react";
 import type { ProductFormState } from "./actions";
 
@@ -56,7 +57,7 @@ export function ProductForm({
   /** True when the product has options: stock is then set per option. */
   stockFromOptions?: boolean;
 }) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const [state, formAction] = useActionState(action, {});
   const [brandId, setBrandId] = useState(initial.brandId);
   const [categoryFilter, setCategoryFilter] = useState("");
   const errors = state.errors ?? {};
@@ -307,9 +308,9 @@ export function ProductForm({
       </details>
 
       <div className="actions">
-        <button type="submit" className="btn btn-primary" disabled={pending}>
-          {pending ? "Saving…" : submitLabel}
-        </button>
+        <SubmitButton className="btn btn-primary">
+          {submitLabel}
+        </SubmitButton>
         <a className="btn" href="/admin/products">
           Cancel
         </a>

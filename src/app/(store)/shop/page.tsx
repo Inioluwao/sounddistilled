@@ -10,6 +10,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const top = (await getCategoryList()).filter((c) => c.depth === 0);
   return (
     <>
+      {/* Coloured header area, so it stands apart from the products below (Nix 2026-12-29). */}
+      <div className="shop-band">
       <div className="store-page-head">
         <h1>Shop</h1>
         <p>Professional audio equipment for churches, venues, studios and events.</p>
@@ -26,6 +28,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           ))}
         </ul>
       </nav>
+      </div>
       <Catalog params={params} basePath="/shop" heading="All products" />
     </>
   );

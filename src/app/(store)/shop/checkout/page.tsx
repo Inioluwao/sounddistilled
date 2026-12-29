@@ -7,7 +7,9 @@ import { getSettings } from "@/lib/settings";
 import { activeRegions, getShopperRegion } from "@/lib/storefront";
 import { getCurrentCustomer } from "@/lib/customer";
 import { cartDiscount, discountsOn } from "@/lib/discounts";
+import { CONTACT } from "@/lib/site-content";
 import { filledPolicies } from "@/lib/policies";
+import { Icon } from "@/components/Icon";
 import { CheckoutForm } from "./CheckoutForm";
 
 export const metadata = { title: "Checkout" };
@@ -19,6 +21,7 @@ export default async function CheckoutPage() {
   const money = (n: number) => formatMoney(n, settings.currency);
   const discount = await cartDiscount(cart.eligibleSubtotal, settings.currency, discountsOn(settings));
   const off = discount?.amount ?? 0;
+  // CARD-PAYMENTS-SWITCH: availableMethods leaves card payments out while they are off (src/lib/card-payments.ts).
   const testMode = paymentTestMode();
   const methods = availableMethods(settings).map((m) => ({
     value: m,
@@ -26,6 +29,8 @@ export default async function CheckoutPage() {
     icon: m === "BANK_TRANSFER" ? ("bank" as const) : ("card" as const),
     note: testMode && m !== "BANK_TRANSFER" ? "Test mode: no money is taken" : undefined,
   }));
+  // No way to pay is set up yet (no bank details in Admin > Settings): say so at once instead of after the whole form.
+  const closed = methods.length === 0;
   return (
     <>
       <nav aria-label="Breadcrumb" className="store-breadcrumbs">
@@ -38,7 +43,7 @@ export default async function CheckoutPage() {
       </nav>
       <div className="store-page-head">
         <h1>Checkout</h1>
-        {customer ? (
+        {closed ? null : customer ? (
           <p>Signed in as {customer.email}. This order will show in your account.</p>
         ) : (
           <p>
@@ -49,6 +54,22 @@ export default async function CheckoutPage() {
       </div>
       <div className="cart">
         <div className="checkout-main">
+        {closed ? (
+          <section className="card" aria-labelledby="closed-heading">
+            <h2 id="closed-heading">Online ordering isn&apos;t open yet</h2>
+            <p>You can still order: send us what&apos;s in your cart, or call us, and we&apos;ll arrange payment and delivery with you.</p>
+            <div className="product-actions">
+              <Link href="/contact?quote=cart" className="btn btn-primary">
+                <Icon name="chat" />
+                Send us your cart
+              </Link>
+              <a href={`tel:${CONTACT.phone.replace(/\s/g, "")}`} className="btn">
+                <Icon name="phone" />
+                Call {CONTACT.phone}
+              </a>
+            </div>
+          </section>
+        ) : (
         <CheckoutForm
           regions={regions.map((r) => ({ code: r.code, name: r.name }))}
           currentRegion={region?.code ?? null}
@@ -66,6 +87,7 @@ export default async function CheckoutPage() {
           policyLinks={policies.map((p) => ({ slug: p.slug, title: p.title }))}
           initial={customer ? { customerName: customer.name, email: customer.email, phone: customer.phone ?? "", address: customer.address ?? "", city: customer.city ?? "" } : undefined}
         />
+        )}
         </div>
         <aside className="cart-summary" aria-labelledby="summary-heading">
           <h2 id="summary-heading">Your order</h2>

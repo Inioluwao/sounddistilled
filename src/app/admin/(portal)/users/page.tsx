@@ -1,3 +1,4 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
@@ -81,9 +82,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                 </label>
               ))}
             </fieldset>
-            <button type="submit" className="btn btn-primary">
+            <SubmitButton className="btn btn-primary" busyText="Adding the user">
               Add user
-            </button>
+            </SubmitButton>
           </form>
         </section>
       )}
@@ -129,9 +130,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                                       <label htmlFor={`name-${u.id}`}>Name</label>
                                       <input id={`name-${u.id}`} name="name" type="text" defaultValue={u.name ?? ""} />
                                     </div>
-                                    <button type="submit" className="btn btn-small">
+                                    <SubmitButton className="btn btn-small">
                                       Save name
-                                    </button>
+                                    </SubmitButton>
                                   </form>
                                   <form action={changePassword.bind(null, u.id)}>
                                     <h3>Set a new password</h3>
@@ -145,9 +146,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                                       <label htmlFor={`pw2-${u.id}`}>Type it again</label>
                                       <input id={`pw2-${u.id}`} name="confirm" type="password" required minLength={10} autoComplete="new-password" />
                                     </div>
-                                    <button type="submit" className="btn btn-primary btn-small">
+                                    <SubmitButton className="btn btn-primary btn-small">
                                       Save password
-                                    </button>
+                                    </SubmitButton>
                                   </form>
                                 </>
                               )}
@@ -160,16 +161,16 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                                     </label>
                                   ))}
                                 </fieldset>
-                                <button type="submit" className="btn btn-small">
+                                <SubmitButton className="btn btn-small">
                                   Save role
-                                </button>
+                                </SubmitButton>
                               </form>
                               <div className="actions">
                                 {me.isOwner && (
                                   <form action={setDisabled.bind(null, u.id, !u.disabled)}>
-                                    <button type="submit" className="btn btn-small">
+                                    <SubmitButton className="btn btn-small">
                                       {u.disabled ? "Turn account back on" : "Disable account"}
-                                    </button>
+                                    </SubmitButton>
                                   </form>
                                 )}
                                 {me.canRemoveUsers && (

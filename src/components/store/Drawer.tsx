@@ -100,6 +100,9 @@ export function Drawer({
       // A click on the dim backdrop (the dialog box itself, outside its panel) closes it too.
       if (e.target === dialog) dialog.close();
     };
+    // Sending a form from the panel (filters, sign out) closes it, so the loading sign on the page can be seen and heard.
+    const onSubmit = () => setTimeout(() => dialog.open && dialog.close());
+    dialog.addEventListener("submit", onSubmit);
     dialog.addEventListener("close", onClose);
     dialog.addEventListener("click", onClick);
     // Turning the phone sideways into desktop width: don't leave a modal open.
@@ -107,6 +110,7 @@ export function Drawer({
     const onWide = () => wide.matches && dialog.open && dialog.close();
     wide.addEventListener("change", onWide);
     return () => {
+      dialog.removeEventListener("submit", onSubmit);
       dialog.removeEventListener("close", onClose);
       dialog.removeEventListener("click", onClick);
       wide.removeEventListener("change", onWide);

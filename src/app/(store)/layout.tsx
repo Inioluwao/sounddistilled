@@ -1,6 +1,7 @@
 import { Icon } from "@/components/Icon";
 import Link from "next/link";
 import { StoreFrame } from "@/components/store/StoreFrame";
+import { BusyIndicator } from "@/components/BusyIndicator";
 import { Drawer } from "@/components/store/Drawer";
 import { CONTACT } from "@/lib/site-content";
 import { loadCart } from "@/lib/cart";
@@ -14,11 +15,40 @@ export const dynamic = "force-dynamic";
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const region = await getShopperRegion();
   const [cart, customer, settings, policies] = await Promise.all([loadCart(region?.id ?? null), getCurrentCustomer(), getSettings(), filledPolicies()]);
+  const links = (
+    <ul>
+      <li>
+        <Link href="/">Home</Link>
+      </li>
+      <li>
+        <Link href="/shop">Shop</Link>
+      </li>
+      <li>
+        <Link href="/services">Services</Link>
+      </li>
+      <li>
+        <Link href="/contact">Contact</Link>
+      </li>
+    </ul>
+  );
+  const account = (
+    <>
+      <Link href={customer ? "/account" : "/account/sign-in"} className="store-cart-link">
+        <Icon name="user" />
+        {customer ? "Your account" : "Sign in"}
+      </Link>
+      <Link href="/shop/cart" className="store-cart-link">
+        <Icon name="cart" />
+        Cart{cart.count > 0 && <span className="cart-count"> ({cart.count})</span>}
+      </Link>
+    </>
+  );
   return (
     <StoreFrame>
       <a href="#main" className="skip-link">
         Skip to content
       </a>
+      <BusyIndicator />
       <header className="store-header">
         {settings.announcement && <p className="store-announcement">{settings.announcement}</p>}
         <div className="store-header-inner">
@@ -26,16 +56,12 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             <img src="/logo-small.jpeg" alt="" width={44} height={44} />
             <span>Soundistilled</span>
           </Link>
-          <form action="/shop" method="get" role="search" className="store-search">
-            <label htmlFor="store-q" className="visually-hidden">
-              Search products
-            </label>
-            <input id="store-q" name="q" type="search" placeholder="Search products" />
-            <button type="submit">
-              <Icon name="search" />
-              <span className="search-label">Search</span>
-            </button>
-          </form>
+          {/* The order here is the order on screen, and so the Tab order (Nix 2026-12-29: the search box took focus before
+              the links in front of it). Wide screens: brand, links, search, account and cart. Phones: brand, Menu, search;
+              the links are in the Menu panel. globals.css shows one set of links or the other, never both. */}
+          <nav aria-label="Main" className="store-nav wide-only">
+            {links}
+          </nav>
           {/* Nix 2026-12-23: on phones, the menu links, account and cart sit in a side panel opened by the menu button. */}
           <Drawer
             title="Menu"
@@ -49,33 +75,22 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             buttonClassName="store-menu-button"
             className="store-menu"
           >
-            <nav aria-label="Main" className="store-nav">
-              <ul>
-                <li>
-                  <Link href="/">Home</Link>
-                </li>
-                <li>
-                  <Link href="/shop">Shop</Link>
-                </li>
-                <li>
-                  <Link href="/services">Services</Link>
-                </li>
-                <li>
-                  <Link href="/contact">Contact</Link>
-                </li>
-              </ul>
+            <nav aria-label="Main menu" className="store-nav">
+              {links}
             </nav>
-            <div className="store-menu-links">
-              <Link href={customer ? "/account" : "/account/sign-in"} className="store-cart-link">
-                <Icon name="user" />
-                {customer ? "Your account" : "Sign in"}
-              </Link>
-              <Link href="/shop/cart" className="store-cart-link">
-                <Icon name="cart" />
-                Cart{cart.count > 0 && <span className="cart-count"> ({cart.count})</span>}
-              </Link>
-            </div>
+            <div className="store-menu-links">{account}</div>
           </Drawer>
+          <form action="/shop" method="get" role="search" className="store-search">
+            <label htmlFor="store-q" className="visually-hidden">
+              Search products
+            </label>
+            <input id="store-q" name="q" type="search" placeholder="Search products" />
+            <button type="submit">
+              <Icon name="search" />
+              <span className="search-label">Search</span>
+            </button>
+          </form>
+          <div className="store-menu-links wide-only">{account}</div>
         </div>
       </header>
       <main id="main" className="store-main">

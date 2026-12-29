@@ -1,5 +1,6 @@
 "use client";
 
+import { SubmitButton } from "@/components/SubmitButton";
 import { Icon } from "@/components/Icon";
 
 import Link from "next/link";
@@ -13,7 +14,7 @@ function Notice({ state, id }: { state: FormState; id: string }) {
 }
 
 export function SignInForm({ next }: { next: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(signIn, {});
+  const [state, action] = useActionState<FormState, FormData>(signIn, {});
   return (
     <form action={action} className="checkout-form" noValidate>
       <Notice state={state} id="signin-msg" />
@@ -26,7 +27,7 @@ export function SignInForm({ next }: { next: string }) {
         <label htmlFor="si-password">Password</label>
         <input id="si-password" name="password" type="password" autoComplete="current-password" required />
       </div>
-      <button type="submit" className="btn btn-primary" disabled={pending}><Icon name="user" />{pending ? "Signing in…" : "Sign in"}</button>
+      <SubmitButton className="btn btn-primary" busyText="Signing in"><Icon name="user" />Sign in</SubmitButton>
       <p>
         <Link href="/account/reset">Forgot your password?</Link>
       </p>
@@ -35,7 +36,7 @@ export function SignInForm({ next }: { next: string }) {
 }
 
 export function RegisterForm({ next }: { next: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(register, {});
+  const [state, action] = useActionState<FormState, FormData>(register, {});
   const v = state.values ?? {};
   return (
     <form action={action} className="checkout-form" noValidate>
@@ -59,7 +60,7 @@ export function RegisterForm({ next }: { next: string }) {
         <label htmlFor="reg-password">Password <span className="hint">At least 8 characters</span></label>
         <input id="reg-password" name="password" type="password" autoComplete="new-password" minLength={8} required />
       </div>
-      <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Creating…" : "Create account"}</button>
+      <SubmitButton className="btn btn-primary" busyText="Creating">Create account</SubmitButton>
     </form>
   );
 }
@@ -67,7 +68,7 @@ export function RegisterForm({ next }: { next: string }) {
 type Details = { name: string; phone: string | null; address: string | null; city: string | null };
 
 export function DetailsForm({ initial }: { initial: Details }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(updateDetails, {});
+  const [state, action] = useActionState<FormState, FormData>(updateDetails, {});
   const v = state.values ?? { name: initial.name, phone: initial.phone ?? "", address: initial.address ?? "", city: initial.city ?? "" };
   return (
     <form action={action} className="checkout-form" noValidate>
@@ -90,13 +91,13 @@ export function DetailsForm({ initial }: { initial: Details }) {
         <label htmlFor="d-city">Town or city</label>
         <input id="d-city" name="city" autoComplete="address-level2" defaultValue={v.city} />
       </div>
-      <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Saving…" : "Save details"}</button>
+      <SubmitButton className="btn btn-primary">Save details</SubmitButton>
     </form>
   );
 }
 
 export function PasswordForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(changePassword, {});
+  const [state, action] = useActionState<FormState, FormData>(changePassword, {});
   return (
     <form action={action} className="checkout-form" noValidate>
       <Notice state={state} id="pw-msg" />
@@ -110,13 +111,13 @@ export function PasswordForm() {
           <input id="pw-new" name="password" type="password" autoComplete="new-password" minLength={8} required />
         </div>
       </div>
-      <button type="submit" className="btn" disabled={pending}>{pending ? "Changing…" : "Change password"}</button>
+      <SubmitButton className="btn" busyText="Changing">Change password</SubmitButton>
     </form>
   );
 }
 
 export function RequestResetForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(requestReset, {});
+  const [state, action] = useActionState<FormState, FormData>(requestReset, {});
   if (state.ok) return <Notice state={state} id="reset-msg" />;
   return (
     <form action={action} className="checkout-form" noValidate>
@@ -125,13 +126,13 @@ export function RequestResetForm() {
         <label htmlFor="rr-email">Email</label>
         <input id="rr-email" name="email" type="email" autoComplete="email" required defaultValue={state.values?.email} />
       </div>
-      <button type="submit" className="btn btn-primary" disabled={pending}><Icon name="mail" />{pending ? "Sending…" : "Email me a link"}</button>
+      <SubmitButton className="btn btn-primary" busyText="Sending"><Icon name="mail" />Email me a link</SubmitButton>
     </form>
   );
 }
 
 export function NewPasswordForm({ token }: { token: string }) {
-  const [state, action, pending] = useActionState<FormState, FormData>(resetPassword, {});
+  const [state, action] = useActionState<FormState, FormData>(resetPassword, {});
   return (
     <form action={action} className="checkout-form" noValidate>
       <Notice state={state} id="np-msg" />
@@ -140,7 +141,7 @@ export function NewPasswordForm({ token }: { token: string }) {
         <label htmlFor="np-password">New password <span className="hint">At least 8 characters</span></label>
         <input id="np-password" name="password" type="password" autoComplete="new-password" minLength={8} required />
       </div>
-      <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Saving…" : "Set new password"}</button>
+      <SubmitButton className="btn btn-primary">Set new password</SubmitButton>
     </form>
   );
 }

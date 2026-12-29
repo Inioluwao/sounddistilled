@@ -1,5 +1,7 @@
 "use client";
 
+import { SubmitButton } from "./SubmitButton";
+
 /** A submit button that asks "Are you sure?" before a destructive action. */
 export function ConfirmButton({
   message,
@@ -13,15 +15,15 @@ export function ConfirmButton({
   formAction?: (formData: FormData) => void | Promise<void>;
 }) {
   return (
-    <button
-      type="submit"
+    <SubmitButton
       className={className}
       formAction={formAction}
+      busyText="Deleting"
       onClick={(e) => {
         if (!window.confirm(message)) e.preventDefault();
       }}
     >
       {children}
-    </button>
+    </SubmitButton>
   );
 }

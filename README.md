@@ -49,10 +49,9 @@ Neon Postgres for the database and Vercel Blob for product photos.
   and (when on) reviews, delivery location chosen at checkout (prices follow each location's own price; an option's own
   price wins), menu and filters in side panels on phones, cart ("Ask for a quote" turns the cart into a quote request), checkout, order page
   (progress steps, Buy these again), Share on WhatsApp, social links in the footer (Settings).
-- **Payments**: bank transfer (shows the shop's bank details), Paystack and
-  Flutterwave (each appears at checkout once its key is set; payments are checked
-  with the provider before an order counts as paid, plus webhooks).
-  See `.env.example`. See [PROGRESS.md](PROGRESS.md).
+- **Payments**: bank transfer (shows the shop's bank details). Paystack and Flutterwave are built but
+  **hidden for now**: search the code for `CARD-PAYMENTS-SWITCH`, or open `src/lib/card-payments.ts`,
+  for how to turn them on. See [PROGRESS.md](PROGRESS.md).
 
 ## Vercel setup
 

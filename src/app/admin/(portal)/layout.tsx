@@ -1,8 +1,10 @@
+import { SubmitButton } from "@/components/SubmitButton";
 import Link from "next/link";
 import { requireProductAccess } from "@/lib/auth";
 import { logout } from "../login/actions";
 import { AdminNav } from "./AdminNav";
 import { getSettings } from "@/lib/settings";
+import { BusyIndicator } from "@/components/BusyIndicator";
 import { Drawer } from "@/components/store/Drawer";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +16,7 @@ export default async function PortalLayout({ children }: { children: React.React
       <a href="#main" className="skip-link">
         Skip to content
       </a>
+      <BusyIndicator />
       <aside className="admin-sidebar">
         <Link href={admin.isStaff ? "/admin/products" : "/admin"} className="admin-brand">
           <img src="/logo-small.jpeg" alt="" width={44} height={44} />
@@ -37,9 +40,9 @@ export default async function PortalLayout({ children }: { children: React.React
             Signed in as <Link href="/admin/account">{admin.name ?? admin.email}</Link>
           </span>
           <form action={logout}>
-            <button type="submit" className="btn-small">
+            <SubmitButton className="btn-small" busyText="Signing out">
               Sign out
-            </button>
+            </SubmitButton>
           </form>
         </div>
         </Drawer>

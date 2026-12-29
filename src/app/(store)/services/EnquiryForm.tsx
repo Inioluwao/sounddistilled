@@ -1,12 +1,13 @@
 "use client";
 
+import { SubmitButton } from "@/components/SubmitButton";
 import { Icon } from "@/components/Icon";
 
 import { useActionState } from "react";
 import { sendEnquiry, type EnquiryState } from "./actions";
 
 export function EnquiryForm({ service, eventDetails, initialMessage }: { service: string; eventDetails?: boolean; initialMessage?: string }) {
-  const [state, action, pending] = useActionState<EnquiryState, FormData>(sendEnquiry, {});
+  const [state, action] = useActionState<EnquiryState, FormData>(sendEnquiry, {});
   if (state.sent) {
     return (
       <div className="notice notice-success" role="status">
@@ -61,10 +62,10 @@ export function EnquiryForm({ service, eventDetails, initialMessage }: { service
           <label htmlFor="enq-website">Leave this empty</label>
           <input id="enq-website" name="website" tabIndex={-1} autoComplete="off" />
         </div>
-        <button type="submit" className="btn btn-primary" disabled={pending}>
+        <SubmitButton className="btn btn-primary" busyText="Sending">
           <Icon name="chat" />
-          {pending ? "Sending…" : "Send message"}
-        </button>
+          Send message
+        </SubmitButton>
       </fieldset>
     </form>
   );

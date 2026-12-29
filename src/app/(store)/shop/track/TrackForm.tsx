@@ -1,12 +1,13 @@
 "use client";
 
+import { SubmitButton } from "@/components/SubmitButton";
 import { Icon } from "@/components/Icon";
 
 import { useActionState } from "react";
 import { trackOrder, type TrackState } from "./actions";
 
 export function TrackForm() {
-  const [state, action, pending] = useActionState<TrackState, FormData>(trackOrder, {});
+  const [state, action] = useActionState<TrackState, FormData>(trackOrder, {});
   const v = state.values;
   return (
     <form action={action} className="checkout-form" noValidate>
@@ -25,10 +26,10 @@ export function TrackForm() {
         <label htmlFor="track-email">Email used for the order</label>
         <input id="track-email" name="email" type="email" autoComplete="email" required defaultValue={v?.email} />
       </div>
-      <button type="submit" className="btn btn-primary" disabled={pending}>
+      <SubmitButton className="btn btn-primary" busyText="Looking">
         <Icon name="search" />
-        {pending ? "Looking…" : "Find my order"}
-      </button>
+        Find my order
+      </SubmitButton>
     </form>
   );
 }

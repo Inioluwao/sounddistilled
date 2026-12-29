@@ -15,8 +15,8 @@ async function post(path, fieldName, fields, html) {
   const r = await fetch(BASE + path, { method: "POST", body: fd, headers: { cookie: ch(), origin: BASE }, redirect: "manual" });
   store(r); return { status: r.status, loc: r.headers.get("location"), text: await r.text() };
 }
-// Day 8 checks: new home page, icons next to button text, reviews on by default, card payment test mode.
-// Run with a local server that has no Paystack/Flutterwave keys (test mode on). Needs: a published product
+// Day 8 checks: new home page, icons next to button text, reviews on by default, bank transfer order.
+// Needs: a published product
 // with slug "test-speaker", DATABASE_URL (test database).
 // Usage: BASE_URL=http://localhost:3000 DATABASE_URL=... node scripts/day8-test.mjs
 import { execFileSync } from "node:child_process";
@@ -45,22 +45,10 @@ ok(/<\/svg>Share/.test(product) && /<\/svg>Ask about this on WhatsApp/.test(prod
 sql(`delete from "Setting" where key='reviewsEnabled'`);
 ok((await get("/shop/product/test-speaker")).text.includes("Write a review"), "reviews on when nothing is saved");
 
-// Card payment test mode
+// Checkout (card payments have their own script, card-payments-test.mjs)
 const p = await get("/shop/product/test-speaker");
 await post("/shop/product/test-speaker", "productId", { quantity: "1" }, p.text.match(/<form class="add-to-cart"[\s\S]*?<\/form>/)[0]);
-const checkout = (await get("/shop/checkout")).text;
-ok(checkout.includes('value="PAYSTACK"') && checkout.includes('value="FLUTTERWAVE"') && checkout.includes("Test mode: no money is taken"), "checkout: card options shown in test mode");
-const orders = sql(`select count(*) from "Order"`);
-const stock = sql(`select stock from "Product" where slug='test-speaker'`);
-let r = await post("/shop/checkout", "customerName", { customerName: "Test Mode", email: "tm@example.com", phone: "+2348000000008", address: "8 Road", city: "Lagos", notes: "", paymentMethod: "PAYSTACK" }, checkout);
-ok(r.loc === "/shop/pay/test?method=PAYSTACK", "Paystack in test mode goes to the test payment page");
-ok(sql(`select count(*) from "Order"`) === orders && sql(`select stock from "Product" where slug='test-speaker'`) === stock, "test mode saves no order and moves no stock");
-const pay = (await get("/shop/pay/test?method=PAYSTACK")).text;
-ok(/Paying with (<!-- -->)?Paystack/.test(pay) && pay.includes("no money is taken") && !/name="card|cvv|expiry/i.test(pay), "test page: provider, warning, no card fields");
-ok((await get("/shop/pay/test?method=FLUTTERWAVE&result=paid")).text.includes("Payment received"), "test page: success view");
-ok((await get("/shop/pay/test?method=FLUTTERWAVE&result=failed")).text.includes("didn&#x27;t go through"), "test page: failed view");
-ok((await get("/shop/cart")).text.includes("Test Speaker"), "cart kept after the test payment");
-r = await post("/shop/checkout", "customerName", { customerName: "Bank Buyer", email: "bb@example.com", phone: "+2348000000009", address: "9 Road", city: "Lagos", notes: "", paymentMethod: "BANK_TRANSFER" });
+const r = await post("/shop/checkout", "customerName", { customerName: "Bank Buyer", email: "bb@example.com", phone: "+2348000000009", address: "9 Road", city: "Lagos", notes: "", paymentMethod: "BANK_TRANSFER" });
 ok(r.loc?.startsWith("/shop/order/"), "bank transfer still places a real order");
 
 console.log(fails ? `${fails} failed` : "all passed");

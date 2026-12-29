@@ -11,6 +11,7 @@ import { getShopperRegion } from "@/lib/storefront";
 export const metadata = { title: "Card payment (test mode)", robots: { index: false } };
 
 /**
+ * CARD-PAYMENTS-SWITCH: only exists while card payments are on (src/lib/card-payments.ts); 404 otherwise.
  * Test-mode card payment step (day 8). Shows what a shopper sees between "Place order" and the order page when
  * Paystack or Flutterwave is chosen. It saves nothing, moves no stock and takes no money, and it only exists
  * while paymentTestMode() is on (preview builds and local runs with no payment keys). It collects no card details:

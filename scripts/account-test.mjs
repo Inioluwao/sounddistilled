@@ -23,7 +23,8 @@ async function submit(path, fieldName, fields, ip = "9.9.9.9") {
   const r = await fetch(BASE + path, { method: "POST", body: fd, headers: { cookie: cookieHeader(), origin: BASE, "x-forwarded-for": ip }, redirect: "manual" });
   store(r);
   const body = await r.text();
-  const alert = body.match(/role="(?:alert|status)"[^>]*>([^<]*)/)?.[1];
+  // The first message with words in it (the loading sign near the top is an empty status).
+  const alert = body.match(/role="(?:alert|status)"[^>]*>([^<]+)/)?.[1];
   return { status: r.status, loc: r.headers.get("location"), alert: alert && unesc(alert) };
 }
 let fails = 0;
