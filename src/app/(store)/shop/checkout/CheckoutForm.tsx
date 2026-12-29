@@ -115,7 +115,24 @@ export function CheckoutForm({
       <form id="checkout-region" ref={regionForm} action={setRegion} hidden>
         <input type="hidden" name="back" value="/shop/checkout" />
       </form>
-      <form ref={form} action={action} className="checkout-form" noValidate>
+      {/* Without JavaScript the steps can't switch, so both show as one page. */}
+      <noscript>
+        <style>{".checkout-form > div[hidden] { display: block; } .checkout-next, .checkout-review { display: none; }"}</style>
+      </noscript>
+      <form
+        ref={form}
+        action={action}
+        className="checkout-form"
+        noValidate
+        onSubmit={(e) => {
+          // Enter (or Go on a phone keyboard) in step 1 presses the form's only submit button, Place order,
+          // even though it is out of sight. It should move on to payment instead.
+          if (step === 1) {
+            e.preventDefault();
+            next();
+          }
+        }}
+      >
         <ol className="checkout-steps" aria-label="Checkout steps">
           <li aria-current={step === 1 ? "step" : undefined}>1. Delivery</li>
           <li aria-current={step === 2 ? "step" : undefined}>2. Payment</li>
@@ -190,7 +207,7 @@ export function CheckoutForm({
               <textarea id="notes" name="notes" defaultValue={v.notes} style={{ minHeight: 70 }} />
             </div>
           </fieldset>
-          <button type="button" className="btn btn-primary btn-block" onClick={next}>
+          <button type="button" className="btn btn-primary btn-block checkout-next" onClick={next}>
             Continue to payment
             <Icon name="arrow" />
           </button>

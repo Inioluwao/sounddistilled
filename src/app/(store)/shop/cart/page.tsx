@@ -50,6 +50,10 @@ export default async function CartPage({ searchParams }: { searchParams: Promise
       ) : (
         <div className="cart">
           <form action={updateCart} className="cart-lines">
+            {/* Enter in a quantity box presses the form's first submit button. Without this one, that was "Remove". */}
+            <button type="submit" className="visually-hidden" tabIndex={-1} aria-hidden="true">
+              Update quantities
+            </button>
             <ul>
               {cart.lines.map((l) => (
                 <li key={l.key} className="cart-line">
