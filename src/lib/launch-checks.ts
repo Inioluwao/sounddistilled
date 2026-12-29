@@ -1,4 +1,5 @@
 import "server-only";
+import { BANK_DETAILS_EDITOR_EMAIL } from "./bank-details";
 import { db } from "./db";
 import { cardPaymentsOn } from "./card-payments";
 import { getSettings } from "./settings";
@@ -77,7 +78,7 @@ export async function launchChecks(): Promise<Check[]> {
       title: "At least one way to pay",
       ok: methods.length > 0,
       status: methods.length ? `Checkout offers ${methods.join(", ")}.` : "Checkout has no way to pay yet.",
-      fix: `Add the shop's bank details in Settings${card ? ", or add PAYSTACK_SECRET_KEY / FLUTTERWAVE_SECRET_KEY in Vercel and redeploy" : ""}.`,
+      fix: `Sign in as ${BANK_DETAILS_EDITOR_EMAIL} and add the shop's bank details in Settings${card ? ", or add PAYSTACK_SECRET_KEY / FLUTTERWAVE_SECRET_KEY in Vercel and redeploy" : ""}.`,
       href: "/admin/settings",
     },
     ...(card

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/Flash";
 import { ownerId, requireAdmin, ROLES, roleLabel } from "@/lib/auth";
+import { isBankEditorEmail } from "@/lib/bank-details";
 import { db } from "@/lib/db";
 import { changePassword, createUser, deleteUser, renameUser, setDisabled, setRole } from "./actions";
 
@@ -118,7 +119,9 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
                         <td>{roleLabel(u.role)}</td>
                         <td>{u.createdAt.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</td>
                         <td>
-                          {(
+                          {isBankEditorEmail(u.email) && !me.isOwner ? (
+                            <span className="muted">Changes the bank details, so only the store owner can manage it.</span>
+                          ) : (
                             <details className="inline-edit">
                               <summary>
                                 Manage <span className="visually-hidden">{u.email}</span>

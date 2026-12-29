@@ -69,6 +69,7 @@ src/
 | `settings.ts` | Shop settings stored in the `Setting` table, with defaults (labels, currency, bank details, reviews on or off, social links). |
 | `storefront.ts` | Shop queries: published products, the shopper's location (cookie `sd_region`), prices for a location, sorting. |
 | `cart.ts` | The cart, kept in the `sd_cart` cookie as product, option and quantity; prices are always looked up fresh. |
+| `bank-details.ts` | **`BANK_DETAILS_EDITOR_EMAIL`**: the only account that may change the bank details, and the check for it. |
 | `card-payments.ts` | **`CARD-PAYMENTS-SWITCH`**: the one switch that hides Paystack and Flutterwave, with every file involved and the steps to turn them on. |
 | `payments.ts` | Payment ways, starting and checking Paystack/Flutterwave payments, marking orders paid. |
 | `email.ts` | All emails, sent through Resend's API. Off until `RESEND_API_KEY` is set. |
@@ -123,6 +124,13 @@ and **every server action** calls one of them first. **When you add an admin pag
 call `requireAdmin()` unless it is product work**, and add its address to `auth-paths.ts` if staff
 should reach it. `scripts/roles-test.mjs` checks all of this.
 
+**Bank details have one editor** (Nix 2026-12-29): the Admin account with the email `BANK_DETAILS_EDITOR_EMAIL` in
+`src/lib/bank-details.ts`. `saveSettings` refuses anyone else's change to them, the owner's included, and leaves them alone in
+other saves. Only the owner can add, rename, remove, or set the password or role of that account, so another admin can't
+take it over. The owner still could, by setting its password in Users and signing in with it (the Activity log records the
+password change), and so could anyone with access to Vercel or the database. If no usable account has that email, Settings says
+so and tells the owner what to do. `scripts/bank-details-test.mjs` checks all of this.
+
 While the site is off, the proxy answers 404 for every page except the admin, payment webhooks
 and the admin's own files, and only the owner can sign in.
 
@@ -155,7 +163,8 @@ file. While it is off: checkout offers bank transfer only, nothing in the shop o
 server refuses a card order, and `/shop/pay/test` is a 404. `scripts/card-payments-test.mjs` checks both states.
 
 With the switch off and **no bank details saved** there is no way to pay, so checkout shows "Online ordering isn't open
-yet" with a link to send the cart as a quote request. Saving the bank details in Settings opens it.
+yet" with a link to send the cart as a quote request. Saving the bank details in Settings opens it (only
+`BANK_DETAILS_EDITOR_EMAIL` can).
 
 When you turn it on, put these two lines back in `docs/ADMIN-GUIDE.md`:
 

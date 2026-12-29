@@ -56,8 +56,14 @@ stopped on the usage limit before saving anything, so its work is in here.
   a new setting, `frontPage`; the old one, `newHomePage`, and `USE_NEW_HOME_PAGE` are ignored, so an old "no" can't hide it.
 - `/index.html` and `/Contact.html` lead to `/` and `/contact` while the new page is on.
 
+### Test product and bank details (Nix 03:03 Lagos: "ok set to draft for me; ensure only the soundistilled emal can edit account details")
+- The product "test" (2,000 naira) is set to Draft by a one-time data step (`20261229030000_test_product_to_draft`). Not
+  deleted; it can be published again.
+- Only soundistilledventures@gmail.com can change the bank details ("account details" read as these). Checked on the server;
+  the owner and other admins see them read-only. Only the owner can add or manage that account. See `src/lib/bank-details.ts`.
+
 ### Tested (production build, fresh local database)
-- All 14 scripts in `scripts/` pass, one database copy and one server each, including the new `card-payments-test.mjs` (switch off and on) and `checkout-test.mjs`
+- All 15 scripts in `scripts/` pass, one database copy and one server each, including the new `bank-details-test.mjs`, `card-payments-test.mjs` (switch off and on) and `checkout-test.mjs`
   (browse, cart, wrong email, bank transfer order, private order link).
 - Enter key: the real checkout and cart pages run in jsdom (empty form, filled form, step 2, cart).
 - axe-core (its rules that need no layout), one main heading, heading order, titles and duplicate ids on 42 shop and
@@ -78,8 +84,8 @@ stopped on the usage limit before saving anything, so its work is in here.
   words under them are right. Retake with `scripts/guide/screenshots.mjs`.
 
 ### Next
-- **Bank details** in Admin > Settings: until they are saved, live checkout says "Online ordering isn't open yet".
-- Set the product "test" (2,000 naira) to Draft: it shows in the live shop.
+- **Bank details** in Admin > Settings, signed in as soundistilledventures@gmail.com: until they are saved, live checkout says
+  "Online ordering isn't open yet". If that account doesn't exist yet, the owner adds it as an Admin in Users.
 - Look at the restyled payment choices once bank details are in: only checked in code, the shared database has none.
 - Small rounded product and admin labels ("Out of stock" and the like) are kept as they are.
 

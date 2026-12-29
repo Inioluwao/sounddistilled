@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { type CurrentAdmin, ownerId, requireAdmin, requireProductAccess, type Role, roleLabel, startSession } from "@/lib/auth";
 import { logActivity } from "@/lib/activity";
+import { isBankEditorEmail } from "@/lib/bank-details";
 import { db } from "@/lib/db";
 
 const back = (query: string, to = "/admin/users"): never => redirect(`${to}?${query}`);
@@ -18,12 +19,14 @@ function roleFrom(formData: FormData): Role {
 
 /**
  * Loads another user that `me` may manage. Never the owner, never yourself (your own
- * account is on My account), and never someone holding a right you don't hold.
+ * account is on My account). The account that may change the bank details is the owner's to
+ * manage, so another admin can't take it over (src/lib/bank-details.ts).
  */
 async function managedUser(id: string, me: CurrentAdmin) {
   if (id === me.id || id === (await ownerId())) back("error=not-found");
   const user = await db.adminUser.findUnique({ where: { id } });
   if (!user) back("error=not-found");
+  if (isBankEditorEmail(user!.email) && !me.isOwner) back("error=bank-account-owner-only");
   return user!;
 }
 
@@ -35,6 +38,7 @@ export async function createUser(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
   if (!EMAIL_RE.test(email)) back("error=bad-email");
+  if (isBankEditorEmail(email) && !me.isOwner) back("error=bank-account-owner-only");
   if (password.length < MIN_PASSWORD) back("error=short-password");
   if (password !== confirm) back("error=password-mismatch");
   if (await db.adminUser.findUnique({ where: { email } })) back("error=email-taken");

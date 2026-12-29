@@ -1,3 +1,5 @@
+import { BANK_DETAILS_EDITOR_EMAIL } from "./bank-details";
+
 // Fixed messages shown after an action redirects back with ?msg= or ?error=.
 // Only known keys are shown, so nothing from the address bar is ever printed on the page.
 const MESSAGES: Record<string, string> = {
@@ -56,6 +58,8 @@ const ERRORS: Record<string, string> = {
   "bad-url": "Social page addresses must start with https://, for example https://instagram.com/yourshop.",
   "policy-placeholders": "Fill in every part in [[double brackets]] first, then save again.",
   "not-allowed": "Your account doesn't have permission to do that. Ask the store owner.",
+  "bank-locked": `Nothing was saved: your account can't change the bank details. Only ${BANK_DETAILS_EDITOR_EMAIL} can.`,
+  "bank-account-owner-only": "Only the store owner can add or manage that account, because it can change the bank details.",
   "owner-only": "Only the store owner can do that.",
   "staff-only-products": "Your account is a Staff account, so it can only work on products, categories, brands and series, and enter sales.",
   "confirm-site-off": "Type TURN OFF in the box to turn the site off.",

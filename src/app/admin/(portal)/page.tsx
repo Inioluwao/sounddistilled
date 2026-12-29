@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
+import { BANK_DETAILS_EDITOR_EMAIL } from "@/lib/bank-details";
 import { db } from "@/lib/db";
 import { lowStockList } from "@/lib/low-stock";
 import { formatMoney } from "@/lib/money";
@@ -156,7 +157,7 @@ export default async function DashboardPage() {
             set it to published.
           </li>
           <li>
-            In <Link href="/admin/settings">Settings</Link>, add the bank details for bank transfer payments.
+            In <Link href="/admin/settings">Settings</Link>, add the bank details for bank transfer payments. Only {BANK_DETAILS_EDITOR_EMAIL} can do this.
           </li>
           <li>
             Give the client their own sign-in under <Link href="/admin/users">Users</Link>.

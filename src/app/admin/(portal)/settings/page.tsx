@@ -1,15 +1,25 @@
 import { SubmitButton } from "@/components/SubmitButton";
-import { requireAdmin } from "@/lib/auth";
+import Link from "next/link";
+import { ownerId, requireAdmin } from "@/lib/auth";
+import { BANK_DETAILS_EDITOR_EMAIL, bankEditorProblem, canEditBankDetails } from "@/lib/bank-details";
 import { Flash } from "@/components/Flash";
 import { CURRENCIES, getSettings, SOCIAL_LINKS } from "@/lib/settings";
 import { saveSettings } from "./actions";
 
 export const metadata = { title: "Settings" };
 
+const BANK_PROBLEMS = {
+  missing: "there is no account with that email.",
+  disabled: "the account with that email is disabled.",
+  staff: "the account with that email has the Staff role, and it needs to be an Admin.",
+};
+
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const params = await searchParams;
   const settings = await getSettings();
+  const mayEditBank = canEditBankDetails(me);
+  const bankProblem = mayEditBank ? null : await bankEditorProblem(await ownerId());
   return (
     <>
       <div className="page-head">
@@ -50,24 +60,58 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             </div>
           ))}
         </div>
-        <h3>Bank transfer details</h3>
+        <h3 id="bank">Bank transfer details</h3>
         <p className="card-note">
-          Shown to customers who choose bank transfer at checkout. Leave the account number empty to turn bank transfer off.
+          Shown to customers who choose bank transfer at checkout.{" "}
+          {mayEditBank
+            ? "Leave the account number empty to turn bank transfer off. Only your account can change these."
+            : `Only ${BANK_DETAILS_EDITOR_EMAIL} can change these.`}
         </p>
-        <div className="field-row">
-          <div className="field">
-            <label htmlFor="bankName">Bank</label>
-            <input id="bankName" name="bankName" type="text" defaultValue={settings.bankName} />
+        {mayEditBank ? (
+          <div className="field-row">
+            <div className="field">
+              <label htmlFor="bankName">Bank</label>
+              <input id="bankName" name="bankName" type="text" defaultValue={settings.bankName} />
+            </div>
+            <div className="field">
+              <label htmlFor="bankAccountName">Account name</label>
+              <input id="bankAccountName" name="bankAccountName" type="text" defaultValue={settings.bankAccountName} />
+            </div>
+            <div className="field">
+              <label htmlFor="bankAccountNumber">Account number</label>
+              <input id="bankAccountNumber" name="bankAccountNumber" type="text" inputMode="numeric" defaultValue={settings.bankAccountNumber} />
+            </div>
           </div>
-          <div className="field">
-            <label htmlFor="bankAccountName">Account name</label>
-            <input id="bankAccountName" name="bankAccountName" type="text" defaultValue={settings.bankAccountName} />
-          </div>
-          <div className="field">
-            <label htmlFor="bankAccountNumber">Account number</label>
-            <input id="bankAccountNumber" name="bankAccountNumber" type="text" inputMode="numeric" defaultValue={settings.bankAccountNumber} />
-          </div>
-        </div>
+        ) : (
+          <>
+            {bankProblem && (
+              <p className="notice notice-info">
+                Nobody can change them yet: {BANK_PROBLEMS[bankProblem]}{" "}
+                {me.isOwner ? (
+                  <>
+                    {bankProblem === "missing" ? "Add it as an Admin" : "Put that right"} in <Link href="/admin/users">Users</Link>, then sign in with it.
+                  </>
+                ) : (
+                  "Ask the store owner to put that right."
+                )}
+              </p>
+            )}
+            <dl className="read-only">
+              <div>
+                <dt>Bank</dt>
+                <dd>{settings.bankName || "Not set"}</dd>
+              </div>
+              <div>
+                <dt>Account name</dt>
+                <dd>{settings.bankAccountName || "Not set"}</dd>
+              </div>
+              <div>
+                <dt>Account number</dt>
+                <dd>{settings.bankAccountNumber || "Not set"}</dd>
+              </div>
+            </dl>
+          </>
+        )}
         <details className="accordion settings-advanced">
           <summary>Advanced</summary>
           <div className="accordion-body">

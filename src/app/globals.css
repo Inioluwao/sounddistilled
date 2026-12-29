@@ -1012,3 +1012,8 @@ button[data-loading]::after, .btn[data-loading]::after, .product-card a[data-loa
   .star path { stroke: CanvasText; }
   .star:has(input:checked) path, .star:has(~ .star input:checked) path { fill: Highlight !important; }
 }
+
+/* Admin: details an account can see but not change (bank details in Settings). */
+.read-only { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 0 0 20px; }
+.read-only dt { font-weight: 600; }
+.read-only dd { margin: 2px 0 0; overflow-wrap: anywhere; }

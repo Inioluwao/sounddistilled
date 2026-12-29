@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { logActivity } from "@/lib/activity";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { CURRENCIES, SETTING_DEFAULTS, type SettingKey } from "@/lib/settings";
+import { BANK_DETAIL_KEYS, canEditBankDetails } from "@/lib/bank-details";
+import { CURRENCIES, getSettings, SETTING_DEFAULTS, type SettingKey } from "@/lib/settings";
 
 const httpsOnly = (value: string) => {
   try {
@@ -17,9 +18,19 @@ const httpsOnly = (value: string) => {
 
 export async function saveSettings(formData: FormData) {
   const me = await requireAdmin();
-  const values = {} as Record<SettingKey, string>;
+  const values: Partial<Record<SettingKey, string>> = {};
+  // Bank details: only one account may change them (src/lib/bank-details.ts). Anyone else's save leaves them as they are,
+  // and a save that tries to change them is refused whole. A form without the fields never blanks them.
+  const isBankKey = (key: SettingKey) => (BANK_DETAIL_KEYS as readonly string[]).includes(key);
+  const current = await getSettings();
+  let bankChanged = false;
   for (const key of Object.keys(SETTING_DEFAULTS) as SettingKey[]) {
     let value = String(formData.get(key) ?? "").trim().slice(0, 120) || SETTING_DEFAULTS[key];
+    if (isBankKey(key)) {
+      if (!formData.has(key) || value === current[key]) continue;
+      if (!canEditBankDetails(me)) redirect("/admin/settings?error=bank-locked#bank");
+      bankChanged = true;
+    }
     if (key === "currency" && !CURRENCIES.some((c) => c.code === value)) value = "NGN";
     if (key === "reviewsEnabled" || key === "discountsEnabled") value = String(formData.get(key) ?? "") === "yes" ? "yes" : "no";
     if (key === "lowStockDefault") {
@@ -34,6 +45,6 @@ export async function saveSettings(formData: FormData) {
     await db.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
   }
   revalidatePath("/", "layout");
-  await logActivity(me, "Changed shop settings", "/admin/settings");
+  await logActivity(me, bankChanged ? "Changed the bank transfer details" : "Changed shop settings", "/admin/settings");
   redirect("/admin/settings?msg=saved");
 }

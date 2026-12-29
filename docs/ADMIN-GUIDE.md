@@ -167,7 +167,8 @@ Only people added here can sign in to the portal. There is no public sign-up.
 3. Press **Add user**.
 
 Under **Other users**, press **Manage** next to someone to rename them, set a new password, change
-their role, or remove them.
+their role, or remove them. Only the store owner can add or manage soundistilledventures@gmail.com,
+because that account changes the bank details.
 
 ## 7. Settings
 
@@ -176,7 +177,8 @@ their role, or remove them.
 1. **Shop currency**: naira or US dollars. Changing it doesn't convert prices already typed in.
 2. **Bank**, **Account name** and
 3. **Account number**: shown to customers who choose bank transfer. Leave the account number
-   empty to turn bank transfer off.
+   empty to turn bank transfer off. **Only the account soundistilledventures@gmail.com can change
+   these three.** Everyone else sees them without boxes to type in, and can still change the rest.
 4. Press **Save settings**.
 
 **Basic** also has the shop announcement line (for example "Free delivery in Lagos this week")
