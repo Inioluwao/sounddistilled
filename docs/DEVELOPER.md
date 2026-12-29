@@ -1,7 +1,7 @@
 # Developer guide
 
 How the Soundistilled store's code is put together, for Nix. Updated at the end of each build day
-(last update: 2026-12-24, day 6). The day-by-day story is in [PROGRESS.md](../PROGRESS.md); setup
+(last update: 2026-12-29, final draft). The day-by-day story is in [PROGRESS.md](../PROGRESS.md); setup
 steps for Vercel are in the [README](../README.md#vercel-setup).
 
 ## The big picture
@@ -128,9 +128,11 @@ and the admin's own files, and only the owner can sign in.
 ## How a purchase flows
 
 1. Product page → **Add to cart** (`addToCart` in `(store)/actions.ts`) writes the cart cookie.
-2. Checkout page: the shopper picks a **delivery location** first (`setRegion`, which sets the
-   `sd_region` cookie and reloads with that location's prices and delivery fee), then fills in
-   the form.
+2. Checkout page (`CheckoutForm.tsx`), one form in two steps. **Delivery**: details and address; choosing a
+   **State or area** (`setRegion`) sets the `sd_region` cookie and reloads with that location's prices
+   and delivery fee, keeping what was typed. **Payment**: check the address, choose how to pay, Place order.
+   Enter in step 1 moves on to step 2 (the form's `onSubmit` stops it placing the order early). Without
+   JavaScript both steps show at once.
 3. `placeOrder` re-reads prices and stock from the database, takes stock in one transaction,
    creates the Order with status `PENDING` (shown as "New"), and sends the emails.
 4. Bank transfer: the order page shows the shop's bank details; an admin marks it paid.
@@ -163,22 +165,27 @@ orders are logged in the server actions.
 
 ## Home page (src/app/(store)/home/page.tsx)
 
-Redesigned on day 8. Sections: hero with the client's tagline, search and a level meter (still when the visitor asks
-for reduced motion, hidden in forced colours), "Plan, Supply, Run" linking the six services, the "Who are you setting
-up for?" chooser (`SetupChooser.tsx`, ARIA tabs: arrows, Home, End; audiences and their services/category slugs in
-`AUDIENCES`, a renamed category is just skipped), featured products, categories, services and a contact band.
+Sections: hero (only the client's title, the tagline, **Shop now** and the 3D speaker), "Plan, Supply, Run" linking the
+six services, the "Who are you setting up for?" chooser (`SetupChooser.tsx`, ARIA tabs: arrows, Home, End; audiences and
+their services/category slugs in `AUDIENCES`, a renamed category is just skipped), featured products, categories,
+services and a contact band with the location.
 `/` shows it once the Launch checklist switch is on (or `USE_NEW_HOME_PAGE=true`); Vercel preview builds always show
 it (`previewShowsNewHome()` in `site-switch.ts`), because preview and live share one database.
+
 The hero's 3D speaker is `HeroScene.tsx` (three.js, pinned 0.187.0, loaded with a dynamic import after the page is
-up; with reduced motion, forced colours or no WebGL it never loads and the CSS level meter stays).
-Icons: `src/components/Icon.tsx`, drawn for this shop, always `aria-hidden` next to visible text.
+up). With reduced motion, forced colours, data saver or no WebGL it never loads and the CSS level meter stays. The round
+button on it pauses and plays the animation: it shows only an icon, with the name ("Pause animation" / "Play animation")
+in visually hidden text and a tooltip. The choice is kept in `localStorage` (`sd-hero-paused`), and visitors who
+ask for reduced motion get a still picture and no button.
+Icons: `src/components/Icon.tsx`, drawn for this shop, always `aria-hidden`; the button's text, visible or
+visually hidden, is what screen readers say.
 
 ## Shop look: dark style and textures
 
 `src/components/store/StoreFrame.tsx` wraps every shop page in `.store-themed` (dark colours
-set as CSS variables at the end of `globals.css`) plus one texture class. Nix is choosing between
-textures: foam (shop and categories), grille (product pages), waves (cart), metal (checkout and
-order pages), desk (everything else). Once chosen, set `FORCED` in that file to use one everywhere.
+set as CSS variables at the end of `globals.css`) plus one texture class per page: foam (shop and
+categories), grille (product pages), waves (cart), metal (checkout and order pages), desk (everything
+else). Nix chose to keep one per page; `FORCED` in that file would use a single one everywhere.
 The textures are CSS gradients only, no images.
 
 ## Running it on your computer
@@ -200,7 +207,9 @@ BASE_URL=http://localhost:3000 ADMIN_EMAIL=you@example.com ADMIN_PASSWORD=yourpa
 ```
 
 The other scripts in `scripts/` work the same way (`smoke-test`, `policies-test`, `variants-test`
-and so on); the first lines of each say what it needs.
+and so on); the first lines of each say what it needs. Always use a local test database: some place
+orders, and preview and live share the real one. To run several at once, give each its own copy of the
+database and its own server, since a few of them switch the site off or change settings.
 
 ## Deploying
 
@@ -228,6 +237,8 @@ migrations additive (new tables or columns with defaults), never renames or drop
 ## Conventions
 
 - Money is always integers in kobo/cents. Never use floats for money.
+- Enter in a text box presses the form's **first** submit button, even a hidden one. If that would delete or
+  remove something, put a hidden button for the safe action first, as the cart page does.
 - Keep pages accessible: every field has a label, errors are tied to their field, focus is
   visible, and anything that opens (like the side panels) traps focus and closes with Esc. The
   side panels use `components/store/Drawer.tsx`; reuse it.

@@ -15,6 +15,7 @@ portal itself: press **Help** in the menu.
 - [Settings](#7-settings)
 - [Policy pages](#8-policy-pages)
 - [Your account and password](#9-your-account-and-password)
+- [Other pages in the menu](#10-other-pages-in-the-menu)
 - [Quick answers](#quick-answers)
 
 ## 1. Signing in
@@ -115,6 +116,9 @@ start a similar one, or **Delete product**.
 2. Press an order number to open it.
 3. **Enter an order** records a sale made by phone, WhatsApp or in the shop.
 
+The last column, **Entered by**, shows who recorded each sale. Orders customers placed themselves say
+**Online**. **Download all orders** saves them as a spreadsheet.
+
 ### Working on an order
 
 ![An order](../public/admin-guide/09-order.png)
@@ -209,6 +213,17 @@ they are saved. Payment companies usually ask to see them before turning on card
 2. then your new password twice (at least 10 characters).
 3. Press **Save password**. Your other devices are signed out; this one stays signed in.
 4. **Sign out** when you finish, especially on a shared computer.
+
+## 10. Other pages in the menu
+
+- **Customers**: people who made an account in the shop, with their orders. Guests show only under **Orders**.
+- **Reviews**: read each new review, then approve it to show it on the product page, or delete it.
+- **Categories**, **Brands** and **Series**: add, rename or delete them. A category can sit inside
+  another one, for example "Active speakers" inside "Speakers".
+- **Locations**: the states and areas customers can choose at checkout. Type a **Delivery fee** and press
+  **Save**; 0 means free, and empty shows "To be confirmed" so you can agree it with the customer.
+  **Turn off** a location to stop offering it.
+- **Discounts**: shows only when discount codes are on (Settings > Advanced).
 
 ## Quick answers
 
