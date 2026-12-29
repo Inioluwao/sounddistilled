@@ -54,6 +54,7 @@ export function SetupChooser({ panels }: { panels: ChooserPanel[] }) {
           >
             <Icon name={p.icon} />
             {p.label}
+            {i === active && <Icon name="check" className="chooser-tick" />}
           </button>
         ))}
       </div>

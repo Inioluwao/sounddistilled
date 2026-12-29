@@ -156,7 +156,10 @@ export default async function HomePage() {
               <ul className="h2-chain-links">
                 {c.services.map((slug) => (
                   <li key={slug}>
-                    <Link href={`/services/${slug}`}>{service(slug).name}</Link>
+                    <Link href={`/services/${slug}`}>
+                      {service(slug).name}
+                      <Icon name="arrow" />
+                    </Link>
                   </li>
                 ))}
               </ul>

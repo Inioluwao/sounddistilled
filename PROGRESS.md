@@ -21,6 +21,11 @@ in a real browser) and two guide pictures. The Dec 28 run stopped on the usage l
 - **Enter key in the cart, fixed**: pressing Enter in a quantity box removed the first item. It now updates the quantities.
 - **Checkout without JavaScript, fixed**: since the two-step checkout (day 7) the payment step stayed hidden. Both steps show now.
 - **Admin pages about 65 KB lighter each** (small logo file); staff message mentions entering sales.
+- **No more pill shapes in two home page spots** (Nix 2026-12-29 02:04 Lagos: "update these piill shape elements, use a
+  different shape/style"): the service links in the Plan, Supply and Run cards are plain rows with a thin line between
+  them and an arrow, lined up along the bottom of the cards; "Who are you setting up for?" is four square-edged tiles
+  with the icon above the name (two by two on phones, so nothing scrolls sideways). The chosen tile has a bright bar
+  along its foot and a tick. Links, keyboard use and what screen readers hear are unchanged.
 - **Guides**: the client's guide explains the Entered by column and the other menu pages (customers, reviews, categories,
   locations and delivery fees, discounts); the developer guide matches the final home page, checkout and tests.
 
@@ -41,6 +46,8 @@ in a real browser) and two guide pictures. The Dec 28 run stopped on the usage l
 
 ### Next
 - Nix's look at the preview, then their word on merging to main.
+- Pill shapes left elsewhere, for Nix to decide: category links on the shop and category pages, the two step labels at
+  checkout, small product labels ("Non-official stock", "Out of stock"), small status labels in the admin.
 
 ### Open questions for Nix
 - Merge this draft to the live site? Domain; how prices differ by location (TBD); what product "type" means.
