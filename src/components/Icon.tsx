@@ -1,6 +1,7 @@
 /**
  * Small line icons drawn for this shop (Nix 2026-12-25: "Use icons alongside some buttons").
- * Icons are decoration only: they are hidden from screen readers and every button keeps its text.
+ * Icons are decoration only: they are hidden from screen readers and every button keeps its text
+ * (on the speaker's Pause/Play button that text is visually hidden).
  */
 export type IconName =
   | "cart"

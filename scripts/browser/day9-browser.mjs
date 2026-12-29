@@ -46,6 +46,13 @@ for (const forced of [false, true]) {
   const pause = page.getByRole("button", { name: "Pause animation" });
   await pause.waitFor();
   ok(true, `${name}: Pause animation button`);
+  // Icon only (Nix 2026-12-27), with the name kept for screen readers and a comfortable touch size.
+  const look = await pause.evaluate((b) => {
+    const r = b.getBoundingClientRect();
+    const words = b.querySelector("span").getBoundingClientRect();
+    return { w: r.width, h: r.height, words: words.width * words.height, title: b.title };
+  });
+  ok(look.words <= 1 && look.w >= 44 && look.w <= 56 && look.h === look.w && look.title === "Pause animation", `${name}: icon only, ${look.w}x${look.h} px`);
   await pause.focus();
   await page.keyboard.press("Enter");
   ok(await page.getByRole("button", { name: "Play animation" }).isVisible(), `${name}: Enter pauses, button says Play`);

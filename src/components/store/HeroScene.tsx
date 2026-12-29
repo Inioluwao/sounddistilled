@@ -13,6 +13,7 @@ import { Icon } from "@/components/Icon";
  * - Pause / Play button (Nix 2026-12-26 15:12 Lagos: "add a way to pause the speaker animation"): stops the speaker, the
  *   sound-wave rings and the CSS level meter, and the browser remembers the choice (localStorage). Visitors who ask for
  *   less motion already get the still version, so they don't see the button.
+ *   Icon only (Nix 2026-12-27: "just the button icon without text"); the name is there for screen readers and as a tooltip.
  */
 const PAUSE_KEY = "sd-hero-paused";
 export function HeroScene({ fallback }: { fallback: React.ReactNode }) {
@@ -236,15 +237,16 @@ export function HeroScene({ fallback }: { fallback: React.ReactNode }) {
     };
   }, []);
 
+  const label = paused ? "Play animation" : "Pause animation";
   return (
     <div className={paused ? "h2-scene-wrap is-paused" : "h2-scene-wrap"}>
       <div ref={host} className={live ? "h2-scene is-live" : "h2-scene"} aria-hidden="true">
         {!live && fallback}
       </div>
       {canPause && (
-        <button type="button" className="h2-pause" onClick={toggle}>
+        <button type="button" className="h2-pause" onClick={toggle} title={label}>
           <Icon name={paused ? "play" : "pause"} />
-          {paused ? "Play animation" : "Pause animation"}
+          <span className="visually-hidden">{label}</span>
         </button>
       )}
     </div>
